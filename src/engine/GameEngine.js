@@ -38,6 +38,7 @@ export class GameEngine {
     this.flags = this._createDefaultFlags();
     this.arc2Flags = this._createDefaultArc2Flags();
     this.arc3Flags = this._createDefaultArc3Flags();
+    this.arc4Flags = this._createDefaultArc4Flags();
 
     this.boarState = { step: 'shield', hits: 0, telegraph: 2.2, sleeping: false };
     this.altarState = { phase: 'insight', sequenceVisible: false, litPillars: [], windHits: 0, windTelegraph: 2.2, firefliesDone: false, vinesDone: false };
@@ -45,6 +46,8 @@ export class GameEngine {
     this.mirrorState = { phase: 'insight', sequenceVisible: false, litMirrors: [], windHits: 0, windTelegraph: 2.2, bubblesDone: false, vinesDone: false };
     this.golemState = { step: 'shield', hits: 0, telegraph: 2.2, sleeping: false };
     this.chronosState = { phase: 'insight', sequenceVisible: false, litHourglasses: [], windHits: 0, windTelegraph: 2.2, birdsDone: false, vinesDone: false };
+    this.echoGolemState = { step: 'shield', hits: 0, telegraph: 2.2, sleeping: false };
+    this.muralState = { phase: 'insight', sequenceVisible: false, litCrystals: [], windHits: 0, windTelegraph: 2.2, glowDone: false, mossDone: false };
     this.windActive = false;
     this.windClock = 0;
 
@@ -154,6 +157,29 @@ export class GameEngine {
     };
   }
 
+  _createDefaultArc4Flags() {
+    return {
+      openingShown: false,
+      illusionRevealed: false,
+      glowwormIntroShown: false,
+      nests: ['mist', 'mist', 'mist'],
+      glowwormDone: false,
+      lakeIntroShown: false,
+      moss: ['bare', 'bare', 'bare'],
+      mossDone: false,
+      dwarvenIntroShown: false,
+      sprite1: false,
+      sprite2: false,
+      sprite3: false,
+      spritesRescued: 0,
+      echoIntroShown: false,
+      echoCalmed: false,
+      muralIntroShown: false,
+      muralRevealed: false,
+      arcCompleted: false
+    };
+  }
+
   getAllStickers() {
     return Object.values(this.arcs).flatMap((a) => a.stickers || []);
   }
@@ -246,6 +272,16 @@ export class GameEngine {
         this.arc3Flags.openingShown = true;
         this.playDialogue('arc3_opening');
       }
+    } else if (targetArcId === 'arc-04') {
+      this.flags.hasGear = true;
+      this.arc4Flags = this._createDefaultArc4Flags();
+      this.echoGolemState = { step: 'shield', hits: 0, telegraph: 2.2, sleeping: false };
+      this.muralState = { phase: 'insight', sequenceVisible: false, litCrystals: [], windHits: 0, windTelegraph: 2.2, glowDone: false, mossDone: false };
+      this.enterZone(nextArc.startZone, nextArc.startPosition.x, nextArc.startPosition.y, 'right', false);
+      if (!this.arc4Flags.openingShown) {
+        this.arc4Flags.openingShown = true;
+        this.playDialogue('arc4_opening');
+      }
     } else {
       this.enterZone(nextArc.startZone, nextArc.startPosition.x, nextArc.startPosition.y, 'up', false);
     }
@@ -273,6 +309,7 @@ export class GameEngine {
     this.flags = { ...this._createDefaultFlags(), ...(saved.flags || {}) };
     this.arc2Flags = { ...this._createDefaultArc2Flags(), ...(saved.arc2Flags || {}) };
     this.arc3Flags = { ...this._createDefaultArc3Flags(), ...(saved.arc3Flags || {}) };
+    this.arc4Flags = { ...this._createDefaultArc4Flags(), ...(saved.arc4Flags || {}) };
     this.boarState = saved.boarState || { step: 'shield', hits: 0, telegraph: 2.2, sleeping: Boolean(this.flags.boarCalmed) };
     this.altarState = saved.altarState || {
       phase: this.flags.forestHealed ? 'done' : 'insight',
@@ -290,6 +327,12 @@ export class GameEngine {
       phase: this.arc3Flags.riverFreed ? 'done' : 'insight',
       sequenceVisible: false, litHourglasses: [], windHits: 0, windTelegraph: 2.2,
       birdsDone: this.arc3Flags.riverFreed, vinesDone: this.arc3Flags.riverFreed
+    };
+    this.echoGolemState = saved.echoGolemState || { step: 'shield', hits: 0, telegraph: 2.2, sleeping: Boolean(this.arc4Flags.echoCalmed) };
+    this.muralState = saved.muralState || {
+      phase: this.arc4Flags.muralRevealed ? 'done' : 'insight',
+      sequenceVisible: false, litCrystals: [], windHits: 0, windTelegraph: 2.2,
+      glowDone: this.arc4Flags.muralRevealed, mossDone: this.arc4Flags.muralRevealed
     };
 
     const zid = saved.zoneId && this.arc.zones[saved.zoneId] ? saved.zoneId : this.arc.startZone;
@@ -324,12 +367,15 @@ export class GameEngine {
       flags: this.flags,
       arc2Flags: this.arc2Flags,
       arc3Flags: this.arc3Flags,
+      arc4Flags: this.arc4Flags,
       boarState: this.boarState,
       altarState: this.altarState,
       turtleState: this.turtleState,
       mirrorState: this.mirrorState,
       golemState: this.golemState,
       chronosState: this.chronosState,
+      echoGolemState: this.echoGolemState,
+      muralState: this.muralState,
       pos: { x: Math.round(this.party.leader.x), y: Math.round(this.party.leader.y) }
     });
   }
@@ -422,6 +468,22 @@ export class GameEngine {
       this.arc3Flags.villageIntroShown = true;
       this.stage = Math.max(this.stage, 6);
       this.playDialogue('village_enter');
+    } else if (zoneId === 'glowworm_cavern' && !this.arc4Flags.glowwormIntroShown) {
+      this.arc4Flags.glowwormIntroShown = true;
+      this.stage = Math.max(this.stage, 3);
+      this.playDialogue('glowworm_enter');
+    } else if (zoneId === 'underground_lake' && !this.arc4Flags.lakeIntroShown) {
+      this.arc4Flags.lakeIntroShown = true;
+      this.stage = Math.max(this.stage, 4);
+      this.playDialogue('lake_enter');
+    } else if (zoneId === 'dwarven_city' && !this.arc4Flags.dwarvenIntroShown) {
+      this.arc4Flags.dwarvenIntroShown = true;
+      this.stage = Math.max(this.stage, 5);
+      this.playDialogue('dwarven_enter');
+    } else if (zoneId === 'hall_of_echoes' && !this.arc4Flags.echoIntroShown) {
+      this.arc4Flags.echoIntroShown = true;
+      this.stage = Math.max(this.stage, 6);
+      this.playDialogue('echo_enter');
     }
   }
 
@@ -531,12 +593,12 @@ export class GameEngine {
     this.audio.playSFX(`power_${charId}`);
     this.renderer.spawnSparkles(x, y - 20, meta.aura, 18);
 
-    if (charId === 'aisy') this.renderer.spawnWave(x, y - 16, 220, '#FFE066', 6);
-    if (charId === 'salma') this.renderer.spawnWave(x, y - 16, 110, '#5BC0EB', 6);
-    if (charId === 'mikayla') this.renderer.spawnWave(x, y - 16, 170, '#FFADAD', 7);
-    if (charId === 'fatima') this.renderer.spawnWave(x, y - 16, 185, '#95D5B2', 6);
+    if (charId === 'aisy') this.renderer.spawnWave(x, y - 16, 260, '#FFE066', 6);
+    if (charId === 'salma') this.renderer.spawnWave(x, y - 16, 125, '#5BC0EB', 6);
+    if (charId === 'mikayla') this.renderer.spawnWave(x, y - 16, 280, '#FFADAD', 7);
+    if (charId === 'fatima') this.renderer.spawnWave(x, y - 16, 260, '#95D5B2', 6);
     if (charId === 'kana') {
-      this.renderer.spawnWave(x, y - 16, 240, '#FFF3B0', 10);
+      this.renderer.spawnWave(x, y - 16, 310, '#FFF3B0', 10);
       // GDD: Ancient Light also gently heals & recovers the team
       if (this.party.isBouncing()) {
         this.party.bounceTimer = 0;
@@ -562,6 +624,10 @@ export class GameEngine {
   }
 
   _applyPowerToWorld(charId, x, y) {
+    if (this.arcId === 'arc-04') {
+      this._applyArc4Power(charId, x, y);
+      return;
+    }
     if (this.arcId === 'arc-03') {
       this._applyArc3Power(charId, x, y);
       return;
@@ -596,32 +662,39 @@ export class GameEngine {
     }
 
     if (this.zoneId === 'fairy_meadow') {
+      let changed = false;
+      let playBloomHint = false;
+      let allBloomedNow = false;
       z.props.lotuses.forEach((lot, idx) => {
-        if (Math.hypot(x - lot.x, y - lot.y) < 175) {
+        if (Math.hypot(x - lot.x, y - lot.y) < 390) {
           const st = this.flags.lotuses[idx];
           if (charId === 'kana' && st === 'mist') {
             this.flags.lotuses[idx] = 'wilted';
-            this.audio.playSFX('puzzle_solve');
+            changed = true;
             this.renderer.spawnSparkles(lot.x, lot.y, '#FFF3B0', 20);
-            if (idx === 0) this.playDialogue('lotus_hint_bloom');
-            this.persistSave();
+            if (idx === 0) playBloomHint = true;
           } else if (charId === 'mikayla' && st === 'wilted') {
             this.flags.lotuses[idx] = 'bloom';
-            this.audio.playSFX('puzzle_solve');
+            changed = true;
             this.renderer.spawnSparkles(lot.x, lot.y, '#FFADAD', 24);
             if (this.flags.lotuses.every((v) => v === 'bloom')) {
               this.flags.lotusDone = true;
-              this.playDialogue('lotus_done');
+              allBloomedNow = true;
             }
-            this.persistSave();
           }
         }
       });
+      if (changed) {
+        this.audio.playSFX('puzzle_solve');
+        if (allBloomedNow) this.playDialogue('lotus_done');
+        else if (playBloomHint) this.playDialogue('lotus_hint_bloom');
+        this.persistSave();
+      }
     }
 
     if (this.zoneId === 'old_tree_village') {
       const rg = z.props.rootGate;
-      if (!this.flags.rootGateAwake && charId === 'fatima' && Math.hypot(x - rg.x, y - rg.y) < 185) {
+      if (!this.flags.rootGateAwake && charId === 'fatima' && Math.hypot(x - rg.x, y - rg.y) < 245) {
         this.flags.rootGateAwake = true;
         this.stage = Math.max(this.stage, 5);
         this.audio.playSFX('puzzle_solve');
@@ -629,15 +702,15 @@ export class GameEngine {
         this.playDialogue('root_gate_awake');
         this.persistSave();
       }
-      if (charId === 'aisy' && !this.flags.sq1 && Math.hypot(x - z.props.squirrel1Bush.x, y - z.props.squirrel1Bush.y) < 160) {
+      if (charId === 'aisy' && !this.flags.sq1 && Math.hypot(x - z.props.squirrel1Bush.x, y - z.props.squirrel1Bush.y) < 235) {
         this.flags.sq1 = true;
         this._recordSquirrelRescued('squirrel_1', z.props.squirrel1Bush);
       }
-      if (charId === 'fatima' && !this.flags.sq2 && Math.hypot(x - z.props.squirrel2Hollow.x, y - z.props.squirrel2Hollow.y) < 160) {
+      if (charId === 'fatima' && !this.flags.sq2 && Math.hypot(x - z.props.squirrel2Hollow.x, y - z.props.squirrel2Hollow.y) < 235) {
         this.flags.sq2 = true;
         this._recordSquirrelRescued('squirrel_2', z.props.squirrel2Hollow);
       }
-      if (charId === 'mikayla' && !this.flags.sq3 && Math.hypot(x - z.props.squirrel3Scared.x, y - z.props.squirrel3Scared.y) < 160) {
+      if (charId === 'mikayla' && !this.flags.sq3 && Math.hypot(x - z.props.squirrel3Scared.x, y - z.props.squirrel3Scared.y) < 235) {
         this.flags.sq3 = true;
         this._recordSquirrelRescued('squirrel_3', z.props.squirrel3Scared);
       }
@@ -645,7 +718,7 @@ export class GameEngine {
 
     if (this.zoneId === 'broken_bridge_altar') {
       const bs = z.props.bridgeSpot;
-      if (!this.flags.bridgeBuilt && charId === 'mikayla' && Math.hypot(x - bs.x, y - (bs.y + 85)) < 190) {
+      if (!this.flags.bridgeBuilt && charId === 'mikayla' && (Math.hypot(x - bs.x, y - bs.y) < 260 || Math.hypot(x - bs.x, y - (bs.y + 85)) < 260)) {
         this.flags.bridgeBuilt = true;
         this.audio.playSFX('puzzle_solve');
         this.renderer.spawnSparkles(bs.x, bs.y, '#74C69D', 28);
@@ -653,7 +726,7 @@ export class GameEngine {
         this.persistSave();
       }
       const bp = z.props.boar;
-      if (!this.boarState.sleeping && this.flags.bridgeBuilt && Math.hypot(x - bp.x, y - bp.y) < 250) {
+      if (!this.boarState.sleeping && this.flags.bridgeBuilt && Math.hypot(x - bp.x, y - bp.y) < 290) {
         if (this.boarState.step === 'light' && charId === 'kana') {
           this.boarState.step = 'bloom';
           this.audio.playSFX('puzzle_solve');
@@ -679,7 +752,7 @@ export class GameEngine {
       }
 
       const ac = z.props.altarCenter;
-      if (this.boarState.sleeping && !this.flags.forestHealed && Math.hypot(x - ac.x, y - ac.y) < 380) {
+      if (this.boarState.sleeping && !this.flags.forestHealed && Math.hypot(x - ac.x, y - ac.y) < 400) {
         if (this.altarState.phase === 'insight' && charId === 'aisy') {
           this.altarState.sequenceVisible = true;
           this.audio.playSFX('puzzle_solve');
@@ -696,11 +769,176 @@ export class GameEngine {
           this.audio.playSFX('puzzle_solve');
           this.renderer.spawnSparkles(ac.x, ac.y - 20, '#FFADAD', 36);
           this.playDialogue('altar_vines_done');
-        } else if (this.altarState.phase === 'light' && charId === 'kana' && Math.hypot(x - ac.x, y - (ac.y + 88)) < 140) {
+        } else if (this.altarState.phase === 'light' && charId === 'kana' && (Math.hypot(x - ac.x, y - (ac.y + 88)) < 205 || Math.hypot(x - ac.x, y - ac.y) < 205)) {
           this._completeAltarFinale();
         }
       }
     }
+  }
+
+  _applyArc4Power(charId, x, y) {
+    const z = this.getCurrentZone();
+
+    if (this.zoneId === 'crystal_entrance' && charId === 'aisy' && !this.arc4Flags.illusionRevealed) {
+      const iw = z.props.illusionWall;
+      if (Math.hypot(x - iw.x, y - iw.y) < 340) {
+        this.arc4Flags.illusionRevealed = true;
+        this.stage = Math.max(this.stage, 2);
+        this.audio.playSFX('puzzle_solve');
+        this.renderer.spawnSparkles(iw.x, iw.y, '#4CE0D2', 28);
+        this.playDialogue('illusion_revealed');
+        this.persistSave();
+      }
+    }
+
+    if (this.zoneId === 'glowworm_cavern') {
+      let changed = false;
+      let playHint = false;
+      let allLitNow = false;
+      z.props.nests.forEach((n, idx) => {
+        if (Math.hypot(x - n.x, y - n.y) < 260) {
+          const st = this.arc4Flags.nests[idx];
+          if (charId === 'kana' && st === 'mist') {
+            this.arc4Flags.nests[idx] = 'clear';
+            changed = true;
+            this.renderer.spawnSparkles(n.x, n.y, '#FFF3B0', 20);
+            if (idx === 0) playHint = true;
+          } else if (charId === 'fatima' && st === 'clear') {
+            this.arc4Flags.nests[idx] = 'lit';
+            changed = true;
+            this.renderer.spawnSparkles(n.x, n.y, '#4CE0D2', 24);
+            this.unlockSticker('glowworm');
+            if (this.arc4Flags.nests.every((v) => v === 'lit')) {
+              this.arc4Flags.glowwormDone = true;
+              allLitNow = true;
+            }
+          }
+        }
+      });
+      if (changed) {
+        this.audio.playSFX('puzzle_solve');
+        if (allLitNow) this.playDialogue('glowworm_done');
+        else if (playHint) this.playDialogue('glowworm_hint_call');
+        this.persistSave();
+      }
+    }
+
+    if (this.zoneId === 'underground_lake' && charId === 'mikayla') {
+      let changed = false;
+      let allDoneNow = false;
+      z.props.mossPads.forEach((pad, idx) => {
+        if (this.arc4Flags.moss[idx] !== 'bloom' && Math.hypot(x - pad.x, y - pad.y) < 390) {
+          this.arc4Flags.moss[idx] = 'bloom';
+          changed = true;
+          this.renderer.spawnSparkles(pad.x, pad.y, '#4CE0D2', 22);
+          if (this.arc4Flags.moss.every((v) => v === 'bloom')) {
+            this.arc4Flags.mossDone = true;
+            allDoneNow = true;
+          }
+        }
+      });
+      if (changed) {
+        this.audio.playSFX('puzzle_solve');
+        if (allDoneNow) this.playDialogue('moss_done');
+        this.persistSave();
+      }
+    }
+
+    if (this.zoneId === 'dwarven_city') {
+      if (charId === 'aisy' && !this.arc4Flags.sprite1 && Math.hypot(x - z.props.sprite1Rune.x, y - z.props.sprite1Rune.y) < 240) {
+        this.arc4Flags.sprite1 = true;
+        this._recordSpriteRescued('sprite_1', z.props.sprite1Rune);
+      }
+      if (charId === 'fatima' && !this.arc4Flags.sprite2 && Math.hypot(x - z.props.sprite2Cart.x, y - z.props.sprite2Cart.y) < 240) {
+        this.arc4Flags.sprite2 = true;
+        this._recordSpriteRescued('sprite_2', z.props.sprite2Cart);
+      }
+      if (charId === 'mikayla' && !this.arc4Flags.sprite3 && Math.hypot(x - z.props.sprite3Echo.x, y - z.props.sprite3Echo.y) < 240) {
+        this.arc4Flags.sprite3 = true;
+        this._recordSpriteRescued('sprite_3', z.props.sprite3Echo);
+      }
+    }
+
+    if (this.zoneId === 'hall_of_echoes') {
+      const ep = z.props.echoGolem;
+      if (!this.echoGolemState.sleeping && Math.hypot(x - ep.x, y - ep.y) < 290) {
+        if (this.echoGolemState.step === 'light' && charId === 'kana') {
+          this.echoGolemState.step = 'bloom';
+          this.audio.playSFX('puzzle_solve');
+          this.renderer.spawnSparkles(ep.x, ep.y - 20, '#FFF3B0', 22);
+          if (this.echoGolemState.hits === 0) this.playDialogue('echo_light_ok');
+        } else if (this.echoGolemState.step === 'bloom' && charId === 'mikayla') {
+          this.echoGolemState.hits += 1;
+          this.renderer.spawnSparkles(ep.x, ep.y - 20, '#FFADAD', 26);
+          if (this.echoGolemState.hits >= 3) {
+            this.echoGolemState.sleeping = true;
+            this.arc4Flags.echoCalmed = true;
+            this.stage = Math.max(this.stage, 7);
+            this.audio.playSFX('puzzle_solve');
+            this.unlockSticker('echo_golem');
+            this.playDialogue('echo_calmed');
+            this.persistSave();
+          } else {
+            this.echoGolemState.step = 'shield';
+            this.echoGolemState.telegraph = 2.0;
+            this.onToast(`Echo Golem mulai tenang (${this.echoGolemState.hits}/3)!`);
+          }
+        }
+      }
+
+      const ac = z.props.altarCenter;
+      if (this.echoGolemState.sleeping && !this.arc4Flags.muralRevealed && Math.hypot(x - ac.x, y - ac.y) < 395) {
+        if (this.muralState.phase === 'insight' && charId === 'aisy') {
+          this.muralState.sequenceVisible = true;
+          this.audio.playSFX('puzzle_solve');
+          this.onToast('Selaraskan 5 Kristal Gema: 1 → 2 → 3 → 4 → 5!');
+        } else if (this.muralState.phase === 'glow' && charId === 'fatima') {
+          this.muralState.glowDone = true;
+          this.muralState.phase = 'moss';
+          this.audio.playSFX('puzzle_solve');
+          this.renderer.spawnSparkles(ac.x, ac.y - 20, '#4CE0D2', 36);
+          this.playDialogue('mural_glow_done');
+        } else if (this.muralState.phase === 'moss' && charId === 'mikayla') {
+          this.muralState.mossDone = true;
+          this.muralState.phase = 'light';
+          this.audio.playSFX('puzzle_solve');
+          this.renderer.spawnSparkles(ac.x, ac.y - 20, '#C8A2FF', 36);
+          this.playDialogue('mural_moss_done');
+        } else if (this.muralState.phase === 'light' && charId === 'kana' && Math.hypot(x - ac.x, y - ac.y) < 215) {
+          this._completeMuralFinale();
+        }
+      }
+    }
+  }
+
+  _recordSpriteRescued(dialogueKey, pos) {
+    this.arc4Flags.spritesRescued = [this.arc4Flags.sprite1, this.arc4Flags.sprite2, this.arc4Flags.sprite3].filter(Boolean).length;
+    this.audio.playSFX('puzzle_solve');
+    this.renderer.spawnSparkles(pos.x, pos.y - 16, '#C8A2FF', 24);
+    this.playDialogue(dialogueKey, () => {
+      if (this.arc4Flags.spritesRescued >= 3) {
+        this.unlockSticker('crystal_sprite');
+        this.playDialogue('sprites_complete');
+      }
+    });
+    this.persistSave();
+  }
+
+  _completeMuralFinale() {
+    this.muralState.phase = 'done';
+    this.arc4Flags.muralRevealed = true;
+    this.stage = 8;
+    this.audio.playSFX('shatter');
+    this.audio.playBGM('cave_crystal');
+    this.cam.shake = 10;
+    const ac = this.getCurrentZone().props.altarCenter;
+    this.renderer.spawnWave(ac.x, ac.y - 30, 380, '#FFE066', 14);
+    this.renderer.spawnSparkles(ac.x, ac.y - 30, '#4CE0D2', 44);
+    this.unlockSticker('mural_five');
+    this._maybeShowChapter('epilog_4');
+    this.playDialogue('mural_revealed', () => {
+      this.playDialogue('mural_resolution', () => this.persistSave());
+    });
   }
 
   _applyArc3Power(charId, x, y) {
@@ -709,7 +947,7 @@ export class GameEngine {
     // 1. Singing River: Aisy reads clock stone & Kana unfreezes leaf boat
     if (this.zoneId === 'singing_river') {
       const cs = z.props.clockStone;
-      if (charId === 'aisy' && !this.arc3Flags.clockRead && Math.hypot(x - cs.x, y - cs.y) < 220) {
+      if (charId === 'aisy' && !this.arc3Flags.clockRead && Math.hypot(x - cs.x, y - cs.y) < 265) {
         this.arc3Flags.clockRead = true;
         this.stage = Math.max(this.stage, 2);
         this.audio.playSFX('puzzle_solve');
@@ -718,7 +956,7 @@ export class GameEngine {
         this.persistSave();
       }
       const lb = z.props.leafBoat;
-      if (charId === 'kana' && !this.arc3Flags.boatUnfrozen && Math.hypot(x - lb.x, y - lb.y) < 240) {
+      if (charId === 'kana' && !this.arc3Flags.boatUnfrozen && Math.hypot(x - lb.x, y - lb.y) < 320) {
         this.arc3Flags.boatUnfrozen = true;
         this.audio.playSFX('puzzle_solve');
         this.renderer.spawnSparkles(lb.x, lb.y, '#FFE066', 30);
@@ -729,34 +967,41 @@ export class GameEngine {
 
     // 2. Crocodile Marsh: Mikayla calms crocs -> Fatima talks to form safe bridge
     if (this.zoneId === 'crocodile_marsh') {
+      let changed = false;
+      let playCalmHint = false;
+      let allBridgedNow = false;
       z.props.crocs.forEach((c, idx) => {
-        if (Math.hypot(x - c.x, y - c.y) < 185) {
+        if (Math.hypot(x - c.x, y - c.y) < 390) {
           const st = this.arc3Flags.crocs[idx];
           if (charId === 'mikayla' && st === 'restless') {
             this.arc3Flags.crocs[idx] = 'calmed';
-            this.audio.playSFX('puzzle_solve');
+            changed = true;
             this.renderer.spawnSparkles(c.x, c.y, '#FFADAD', 20);
-            if (idx === 0) this.playDialogue('croc_calm_hint');
-            this.persistSave();
+            if (idx === 0) playCalmHint = true;
           } else if (charId === 'fatima' && st === 'calmed') {
             this.arc3Flags.crocs[idx] = 'bridge';
-            this.audio.playSFX('puzzle_solve');
+            changed = true;
             this.renderer.spawnSparkles(c.x, c.y, '#95D5B2', 24);
             this.unlockSticker('marsh_croc');
             if (this.arc3Flags.crocs.every((v) => v === 'bridge')) {
               this.arc3Flags.crocsDone = true;
-              this.playDialogue('croc_bridge_done');
+              allBridgedNow = true;
             }
-            this.persistSave();
           }
         }
       });
+      if (changed) {
+        this.audio.playSFX('puzzle_solve');
+        if (allBridgedNow) this.playDialogue('croc_bridge_done');
+        else if (playCalmHint) this.playDialogue('croc_calm_hint');
+        this.persistSave();
+      }
     }
 
     // 3. Waterfall of Secrets: Mikayla grows vines -> Kana parts water curtain
     if (this.zoneId === 'waterfall_secrets') {
       const vs = z.props.vineSpot;
-      if (charId === 'mikayla' && !this.arc3Flags.waterfallVines && Math.hypot(x - vs.x, y - vs.y) < 200) {
+      if (charId === 'mikayla' && !this.arc3Flags.waterfallVines && Math.hypot(x - vs.x, y - vs.y) < 260) {
         this.arc3Flags.waterfallVines = true;
         this.audio.playSFX('puzzle_solve');
         this.renderer.spawnSparkles(vs.x, vs.y, '#74C69D', 24);
@@ -764,7 +1009,7 @@ export class GameEngine {
         this.persistSave();
       }
       const sd = z.props.secretDoor;
-      if (charId === 'kana' && this.arc3Flags.waterfallVines && !this.arc3Flags.waterfallOpen && Math.hypot(x - sd.x, y - sd.y) < 220) {
+      if (charId === 'kana' && this.arc3Flags.waterfallVines && !this.arc3Flags.waterfallOpen && Math.hypot(x - sd.x, y - sd.y) < 280) {
         this.arc3Flags.waterfallOpen = true;
         this.audio.playSFX('door');
         this.renderer.spawnSparkles(sd.x, sd.y, '#FFE066', 32);
@@ -781,15 +1026,15 @@ export class GameEngine {
         this.playDialogue('canyon_revealed');
         this.persistSave();
       }
-      if (charId === 'kana' && !this.arc3Flags.bird1 && Math.hypot(x - z.props.bird1.x, y - z.props.bird1.y) < 180) {
+      if (charId === 'kana' && !this.arc3Flags.bird1 && Math.hypot(x - z.props.bird1.x, y - z.props.bird1.y) < 240) {
         this.arc3Flags.bird1 = true;
         this._recordBirdRescued('bird_1', z.props.bird1);
       }
-      if (charId === 'fatima' && !this.arc3Flags.bird2 && Math.hypot(x - z.props.bird2.x, y - z.props.bird2.y) < 180) {
+      if (charId === 'fatima' && !this.arc3Flags.bird2 && Math.hypot(x - z.props.bird2.x, y - z.props.bird2.y) < 240) {
         this.arc3Flags.bird2 = true;
         this._recordBirdRescued('bird_2', z.props.bird2);
       }
-      if (charId === 'mikayla' && !this.arc3Flags.bird3 && Math.hypot(x - z.props.bird3.x, y - z.props.bird3.y) < 180) {
+      if (charId === 'mikayla' && !this.arc3Flags.bird3 && Math.hypot(x - z.props.bird3.x, y - z.props.bird3.y) < 240) {
         this.arc3Flags.bird3 = true;
         this._recordBirdRescued('bird_3', z.props.bird3);
       }
@@ -798,7 +1043,7 @@ export class GameEngine {
     // 5. The Lost Village: Tide Golem 3-cycle + Chronos 5-sister finale
     if (this.zoneId === 'lost_village') {
       const gp = z.props.golem;
-      if (!this.golemState.sleeping && Math.hypot(x - gp.x, y - gp.y) < 250) {
+      if (!this.golemState.sleeping && Math.hypot(x - gp.x, y - gp.y) < 290) {
         if (this.golemState.step === 'light' && charId === 'kana') {
           this.golemState.step = 'bloom';
           this.audio.playSFX('puzzle_solve');
@@ -841,7 +1086,7 @@ export class GameEngine {
           this.audio.playSFX('puzzle_solve');
           this.renderer.spawnSparkles(ac.x, ac.y - 20, '#FFADAD', 36);
           this.playDialogue('chronos_vines_done');
-        } else if (this.chronosState.phase === 'light' && charId === 'kana' && Math.hypot(x - ac.x, y - (ac.y + 92)) < 150) {
+        } else if (this.chronosState.phase === 'light' && charId === 'kana' && (Math.hypot(x - ac.x, y - (ac.y + 92)) < 210 || Math.hypot(x - ac.x, y - ac.y) < 210)) {
           this._completeChronosFinale();
         }
       }
@@ -885,7 +1130,7 @@ export class GameEngine {
     // 1. Moonlight Shore: Kana lights Moon Beacon -> crystal bridge opens
     if (this.zoneId === 'moonlight_shore' && charId === 'kana' && !this.arc2Flags.beaconLit) {
       const b = z.props.beacon;
-      if (Math.hypot(x - b.x, y - b.y) < 220) {
+      if (Math.hypot(x - b.x, y - b.y) < 275) {
         this.arc2Flags.beaconLit = true;
         this.audio.playSFX('puzzle_solve');
         this.renderer.spawnSparkles(b.x, b.y - 60, '#CCF8FF', 30);
@@ -906,37 +1151,44 @@ export class GameEngine {
 
     // 3. Mermaid's Garden: 3 coral lotus pads + 3 Lumi-Fish
     if (this.zoneId === 'mermaids_garden') {
+      let changed = false;
+      let playBloomHint = false;
+      let allBloomedNow = false;
       z.props.lotuses.forEach((lot, idx) => {
-        if (Math.hypot(x - lot.x, y - lot.y) < 175) {
+        if (Math.hypot(x - lot.x, y - lot.y) < 390) {
           const st = this.arc2Flags.corals[idx];
           if (charId === 'kana' && st === 'mist') {
             this.arc2Flags.corals[idx] = 'wilted';
-            this.audio.playSFX('puzzle_solve');
+            changed = true;
             this.renderer.spawnSparkles(lot.x, lot.y, '#FFF3B0', 20);
-            if (idx === 0) this.playDialogue('coral_hint_bloom');
-            this.persistSave();
+            if (idx === 0) playBloomHint = true;
           } else if (charId === 'mikayla' && st === 'wilted') {
             this.arc2Flags.corals[idx] = 'bloom';
-            this.audio.playSFX('puzzle_solve');
+            changed = true;
             this.renderer.spawnSparkles(lot.x, lot.y, '#FFD6E0', 24);
             if (this.arc2Flags.corals.every((v) => v === 'bloom')) {
               this.arc2Flags.coralDone = true;
-              this.playDialogue('coral_done');
+              allBloomedNow = true;
             }
-            this.persistSave();
           }
         }
       });
+      if (changed) {
+        this.audio.playSFX('puzzle_solve');
+        if (allBloomedNow) this.playDialogue('coral_done');
+        else if (playBloomHint) this.playDialogue('coral_hint_bloom');
+        this.persistSave();
+      }
 
-      if (charId === 'aisy' && !this.arc2Flags.fish1 && Math.hypot(x - z.props.fish1Kelp.x, y - z.props.fish1Kelp.y) < 165) {
+      if (charId === 'aisy' && !this.arc2Flags.fish1 && Math.hypot(x - z.props.fish1Kelp.x, y - z.props.fish1Kelp.y) < 235) {
         this.arc2Flags.fish1 = true;
         this._recordFishRescued('fish_1', z.props.fish1Kelp);
       }
-      if (charId === 'fatima' && !this.arc2Flags.fish2 && Math.hypot(x - z.props.fish2Shell.x, y - z.props.fish2Shell.y) < 165) {
+      if (charId === 'fatima' && !this.arc2Flags.fish2 && Math.hypot(x - z.props.fish2Shell.x, y - z.props.fish2Shell.y) < 235) {
         this.arc2Flags.fish2 = true;
         this._recordFishRescued('fish_2', z.props.fish2Shell);
       }
-      if (charId === 'mikayla' && !this.arc2Flags.fish3 && Math.hypot(x - z.props.fish3Bubble.x, y - z.props.fish3Bubble.y) < 165) {
+      if (charId === 'mikayla' && !this.arc2Flags.fish3 && Math.hypot(x - z.props.fish3Bubble.x, y - z.props.fish3Bubble.y) < 235) {
         this.arc2Flags.fish3 = true;
         this._recordFishRescued('fish_3', z.props.fish3Bubble);
       }
@@ -945,7 +1197,7 @@ export class GameEngine {
     // 4. Sunken Palace: Clam Gate + Tide Turtle 3-cycle calm battle
     if (this.zoneId === 'sunken_palace') {
       const cg = z.props.clamGate;
-      if (!this.arc2Flags.clamAwake && charId === 'fatima' && Math.hypot(x - cg.x, y - cg.y) < 190) {
+      if (!this.arc2Flags.clamAwake && charId === 'fatima' && Math.hypot(x - cg.x, y - cg.y) < 245) {
         this.arc2Flags.clamAwake = true;
         this.stage = Math.max(this.stage, 6);
         this.audio.playSFX('puzzle_solve');
@@ -954,7 +1206,7 @@ export class GameEngine {
         this.persistSave();
       }
       const tp = z.props.turtle;
-      if (this.arc2Flags.clamAwake && !this.turtleState.sleeping && Math.hypot(x - tp.x, y - tp.y) < 250) {
+      if (this.arc2Flags.clamAwake && !this.turtleState.sleeping && Math.hypot(x - tp.x, y - tp.y) < 290) {
         if (this.turtleState.step === 'light' && charId === 'kana') {
           this.turtleState.step = 'bloom';
           this.audio.playSFX('puzzle_solve');
@@ -1000,7 +1252,7 @@ export class GameEngine {
           this.audio.playSFX('puzzle_solve');
           this.renderer.spawnSparkles(ac.x, ac.y - 20, '#FFD6E0', 36);
           this.playDialogue('mirror_vines_done');
-        } else if (this.mirrorState.phase === 'light' && charId === 'kana' && Math.hypot(x - ac.x, y - (ac.y + 92)) < 150) {
+        } else if (this.mirrorState.phase === 'light' && charId === 'kana' && (Math.hypot(x - ac.x, y - (ac.y + 92)) < 210 || Math.hypot(x - ac.x, y - ac.y) < 210)) {
           this._completeMirrorFinale();
         }
       }
@@ -1089,6 +1341,9 @@ export class GameEngine {
       }
     }
 
+    if (this.arcId === 'arc-04') {
+      return this._computeArc4InteractTarget(z, d);
+    }
     if (this.arcId === 'arc-03') {
       return this._computeArc3InteractTarget(z, d);
     }
@@ -1198,6 +1453,52 @@ export class GameEngine {
       }
     }
 
+    return null;
+  }
+
+  _computeArc4InteractTarget(z, d) {
+    if (this.zoneId === 'hall_of_echoes') {
+      if (this.echoGolemState.sleeping && !this.arc4Flags.muralRevealed && this.muralState.phase === 'insight' && this.muralState.sequenceVisible) {
+        for (const p of z.props.crystals) {
+          if (!this.muralState.litCrystals.includes(p.id) && d(p.x, p.y) < 95) {
+            return {
+              x: p.x, y: p.y, label: `Kristal ${p.id}`,
+              onInteract: () => {
+                const expected = this.muralState.litCrystals.length + 1;
+                if (p.id === expected) {
+                  this.muralState.litCrystals.push(p.id);
+                  this.audio.playSFX('puzzle_solve');
+                  this.renderer.spawnSparkles(p.x, p.y - 40, '#C8A2FF', 20);
+                  if (this.muralState.litCrystals.length === 5) {
+                    this.muralState.phase = 'waves';
+                    this.muralState.windTelegraph = 2.2;
+                    this.playDialogue('crystals_done');
+                  }
+                } else {
+                  this.audio.playSFX('bounce');
+                  this.onToast(`Coba Kristal Gema nomor ${expected} dulu, ya!`);
+                }
+              }
+            };
+          }
+        }
+      }
+      if (this.arc4Flags.muralRevealed && d(z.props.campfire.x, z.props.campfire.y) < 115) {
+        return {
+          x: z.props.campfire.x, y: z.props.campfire.y, label: 'Kemah Gua',
+          onInteract: () => {
+            this.stage = 9;
+            this.arc4Flags.arcCompleted = true;
+            this.persistSave();
+            this.playDialogue('cave_cliffhanger', () => {
+              this.mode = 'CLIFFHANGER';
+              this.onShowCliffhanger();
+              this.emitHUD();
+            });
+          }
+        };
+      }
+    }
     return null;
   }
 
@@ -1332,6 +1633,36 @@ export class GameEngine {
   }
 
   _computeSmartHint() {
+    if (this.arcId === 'arc-04') {
+      if (this.zoneId === 'crystal_entrance') return { char: 'aisy', icon: '🧭' };
+      if (this.zoneId === 'glowworm_cavern') {
+        const idx = this.arc4Flags.nests.findIndex((s) => s !== 'lit');
+        if (idx >= 0) return this.arc4Flags.nests[idx] === 'mist' ? { char: 'kana', icon: '✨' } : { char: 'fatima', icon: '🔔' };
+        return { char: 'aisy', icon: '➡️' };
+      }
+      if (this.zoneId === 'underground_lake') return this.arc4Flags.mossDone ? { char: 'aisy', icon: '➡️' } : { char: 'mikayla', icon: '🌸' };
+      if (this.zoneId === 'dwarven_city') {
+        if (!this.arc4Flags.sprite1) return { char: 'aisy', icon: '🧭' };
+        if (!this.arc4Flags.sprite2) return { char: 'fatima', icon: '🔔' };
+        if (!this.arc4Flags.sprite3) return { char: 'mikayla', icon: '🌸' };
+        return { char: 'aisy', icon: '➡️' };
+      }
+      if (this.zoneId === 'hall_of_echoes') {
+        if (!this.echoGolemState.sleeping) {
+          if (this.echoGolemState.step === 'shield') return { char: 'salma', icon: '🛡️' };
+          if (this.echoGolemState.step === 'light') return { char: 'kana', icon: '✨' };
+          return { char: 'mikayla', icon: '🌸' };
+        }
+        if (!this.arc4Flags.muralRevealed) {
+          if (this.muralState.phase === 'insight') return { char: 'aisy', icon: '🧭' };
+          if (this.muralState.phase === 'waves') return { char: 'salma', icon: '🛡️' };
+          if (this.muralState.phase === 'glow') return { char: 'fatima', icon: '🔔' };
+          if (this.muralState.phase === 'moss') return { char: 'mikayla', icon: '🌸' };
+          return { char: 'kana', icon: '✨' };
+        }
+        return { char: 'kana', icon: '🔥' };
+      }
+    }
     if (this.arcId === 'arc-03') {
       if (this.zoneId === 'singing_river') return this.arc3Flags.clockRead ? { char: 'kana', icon: '✨' } : { char: 'aisy', icon: '🧭' };
       if (this.zoneId === 'crocodile_marsh') {
@@ -1431,8 +1762,78 @@ export class GameEngine {
     return { char: 'aisy', icon: '✨' };
   }
 
+  _resolveSteppingRiverCollision(x, y, radius, river, pads, unlockedList, prevX) {
+    const westEdge = river.x - radius;
+    const eastEdge = river.x + river.w + radius;
+    if (x <= westEdge || x >= eastEdge) return { x, y };
+
+    const padY = pads[0].y;
+    const bandHalfH = (pads[0].r || 58) + 14;
+    const yMin = padY - bandHalfH;
+    const yMax = padY + bandHalfH;
+
+    let maxWestX = westEdge;
+    for (let i = 0; i < pads.length; i++) {
+      if (unlockedList[i]) {
+        maxWestX = i === pads.length - 1 ? eastEdge : Math.max(maxWestX, pads[i].x + pads[i].r - 4);
+      } else {
+        break;
+      }
+    }
+
+    let minEastX = eastEdge;
+    for (let i = pads.length - 1; i >= 0; i--) {
+      if (unlockedList[i]) {
+        minEastX = i === 0 ? westEdge : Math.min(minEastX, pads[i].x - pads[i].r + 4);
+      } else {
+        break;
+      }
+    }
+
+    const wasInRiver = prevX > westEdge + 2 && prevX < eastEdge - 2;
+    if (wasInRiver) {
+      y = Math.max(yMin, Math.min(yMax, y));
+      if (maxWestX < minEastX) {
+        if (prevX <= maxWestX + 8) x = Math.min(x, maxWestX);
+        else if (prevX >= minEastX - 8) x = Math.max(x, minEastX);
+        else x = Math.abs(x - maxWestX) <= Math.abs(x - minEastX) ? maxWestX : minEastX;
+      }
+      return { x, y };
+    }
+
+    if (y >= yMin && y <= yMax) {
+      if (maxWestX >= minEastX) return { x, y };
+      if (prevX <= westEdge + 2) x = Math.min(x, maxWestX);
+      else x = Math.max(x, minEastX);
+      return { x, y };
+    }
+
+    x = prevX <= river.x + river.w / 2 ? westEdge : eastEdge;
+    return { x, y };
+  }
+
+  _resolveBridgeRiverCollision(x, y, radius, river, unlocked, y1, y2, prevX) {
+    const westEdge = river.x - radius;
+    const eastEdge = river.x + river.w + radius;
+    if (x <= westEdge || x >= eastEdge) return { x, y };
+
+    const yMin = y1 - 8;
+    const yMax = y2 + 8;
+    if (unlocked) {
+      if (prevX > westEdge + 2 && prevX < eastEdge - 2) {
+        y = Math.max(yMin, Math.min(yMax, y));
+        return { x, y };
+      }
+      if (y >= yMin && y <= yMax) return { x, y };
+    }
+
+    x = prevX <= river.x + river.w / 2 ? westEdge : eastEdge;
+    return { x, y };
+  }
+
   _resolveCollision(tx, ty, radius) {
     const z = this.getCurrentZone();
+    const prevX = this.party.leader.x;
     let x = Math.max(radius + 14, Math.min(z.width - radius - 14, tx));
     let y = Math.max(radius + 14, Math.min(z.height - radius - 14, ty));
     const boxes = [...(z.walls || [])];
@@ -1441,28 +1842,29 @@ export class GameEngine {
       const rg = z.props.rootGate;
       boxes.push({ x: rg.x - rg.w / 2, y: rg.y - rg.h / 2, w: rg.w, h: rg.h });
     }
+    if (this.zoneId === 'crystal_entrance' && !this.arc4Flags.illusionRevealed) {
+      const iw = z.props.illusionWall;
+      boxes.push({ x: iw.x - iw.w / 2, y: iw.y - iw.h / 2, w: iw.w, h: iw.h });
+    }
+    if (this.zoneId === 'underground_lake' && z.river) {
+      ({ x, y } = this._resolveSteppingRiverCollision(
+        x, y, radius, z.river, z.props.mossPads, this.arc4Flags.moss.map((s) => s === 'bloom'), prevX
+      ));
+    }
+    if (this.zoneId === 'hall_of_echoes' && !this.echoGolemState.sleeping) {
+      const tb = z.props.thornBarrier;
+      boxes.push({ x: tb.x - tb.w / 2, y: tb.y - tb.h / 2, w: tb.w, h: tb.h });
+    }
     if (this.zoneId === 'singing_river' && z.river) {
-      const { x: rx, w: rw } = z.river;
       const lb = z.props.leafBoat;
-      if (x + radius > rx && x - radius < rx + rw) {
-        const onBoat = this.arc3Flags.boatUnfrozen && y >= lb.y1 && y <= lb.y2;
-        if (!onBoat) {
-          if (Math.abs(x - rx) < Math.abs(x - (rx + rw))) x = Math.min(x, rx - radius);
-          else x = Math.max(x, rx + rw + radius);
-        }
-      }
+      ({ x, y } = this._resolveBridgeRiverCollision(
+        x, y, radius, z.river, this.arc3Flags.boatUnfrozen, lb.y1, lb.y2, prevX
+      ));
     }
     if (this.zoneId === 'crocodile_marsh' && z.river) {
-      const { x: rx, w: rw } = z.river;
-      if (x + radius > rx && x - radius < rx + rw) {
-        const onCroc = z.props.crocs.some((c, idx) =>
-          this.arc3Flags.crocs[idx] === 'bridge' && Math.hypot(x - c.x, y - c.y) <= c.r + 10
-        );
-        if (!onCroc) {
-          if (Math.abs(x - rx) < Math.abs(x - (rx + rw))) x = Math.min(x, rx - radius);
-          else x = Math.max(x, rx + rw + radius);
-        }
-      }
+      ({ x, y } = this._resolveSteppingRiverCollision(
+        x, y, radius, z.river, z.props.crocs, this.arc3Flags.crocs.map((s) => s === 'bridge'), prevX
+      ));
     }
     if (this.zoneId === 'lost_village' && !this.golemState.sleeping) {
       const tb = z.props.thornBarrier;
@@ -1473,35 +1875,23 @@ export class GameEngine {
       boxes.push({ x: cg.x - cg.w / 2, y: cg.y - cg.h / 2, w: cg.w, h: cg.h });
     }
     if (this.zoneId === 'moonlight_shore' && z.river) {
-      const { x: rx, w: rw } = z.river;
       const br = z.props.bridgeRect;
-      if (x + radius > rx && x - radius < rx + rw) {
-        const onBridge = this.arc2Flags.beaconLit && y >= br.y && y <= br.y + br.h;
-        if (!onBridge) {
-          if (Math.abs(x - rx) < Math.abs(x - (rx + rw))) x = Math.min(x, rx - radius);
-          else x = Math.max(x, rx + rw + radius);
-        }
-      }
+      ({ x, y } = this._resolveBridgeRiverCollision(
+        x, y, radius, z.river, this.arc2Flags.beaconLit, br.y, br.y + br.h, prevX
+      ));
     }
     if (this.zoneId === 'mermaids_garden' && z.river) {
-      const { x: rx, w: rw } = z.river;
-      if (x + radius > rx && x - radius < rx + rw) {
-        const onPad = z.props.lotuses.some((lot, idx) =>
-          this.arc2Flags.corals[idx] === 'bloom' && Math.hypot(x - lot.x, y - lot.y) <= lot.r + 8
-        );
-        if (!onPad) {
-          if (Math.abs(x - rx) < Math.abs(x - (rx + rw))) x = Math.min(x, rx - radius);
-          else x = Math.max(x, rx + rw + radius);
-        }
-      }
+      ({ x, y } = this._resolveSteppingRiverCollision(
+        x, y, radius, z.river, z.props.lotuses, this.arc2Flags.corals.map((s) => s === 'bloom'), prevX
+      ));
     }
     if (this.zoneId === 'broken_bridge_altar') {
       if (!this.flags.bridgeBuilt) {
         boxes.push({ x: 0, y: z.chasm.y, w: z.width, h: z.chasm.h });
       } else {
         const bx = z.props.bridgeSpot.x;
-        boxes.push({ x: 0, y: z.chasm.y, w: bx - 72, h: z.chasm.h });
-        boxes.push({ x: bx + 72, y: z.chasm.y, w: z.width - (bx + 72), h: z.chasm.h });
+        boxes.push({ x: 0, y: z.chasm.y, w: bx - 84, h: z.chasm.h });
+        boxes.push({ x: bx + 84, y: z.chasm.y, w: z.width - (bx + 84), h: z.chasm.h });
       }
       if (!this.boarState.sleeping) {
         const tb = z.props.thornBarrier;
@@ -1510,16 +1900,9 @@ export class GameEngine {
     }
 
     if (this.zoneId === 'fairy_meadow') {
-      const { x: rx, w: rw } = z.river;
-      if (x + radius > rx && x - radius < rx + rw) {
-        const onPad = z.props.lotuses.some((lot, idx) =>
-          this.flags.lotuses[idx] === 'bloom' && Math.hypot(x - lot.x, y - lot.y) <= lot.r + 8
-        );
-        if (!onPad) {
-          if (Math.abs(x - rx) < Math.abs(x - (rx + rw))) x = Math.min(x, rx - radius);
-          else x = Math.max(x, rx + rw + radius);
-        }
-      }
+      ({ x, y } = this._resolveSteppingRiverCollision(
+        x, y, radius, z.river, z.props.lotuses, this.flags.lotuses.map((s) => s === 'bloom'), prevX
+      ));
     }
 
     for (const b of boxes) {
@@ -1648,6 +2031,10 @@ export class GameEngine {
   }
 
   _updateZoneTriggers(dt) {
+    if (this.arcId === 'arc-04') {
+      this._updateArc4Triggers(dt);
+      return;
+    }
     if (this.arcId === 'arc-03') {
       this._updateArc3Triggers(dt);
       return;
@@ -1742,6 +2129,80 @@ export class GameEngine {
           } else if (!this.party.isBouncing() && this.party.triggerBounce(l.x - ac.x, l.y - ac.y)) {
             this.audio.playSFX('bounce');
             this.cam.shake = 6;
+          }
+        }
+      }
+    }
+  }
+
+  _updateArc4Triggers(dt) {
+    const z = this.getCurrentZone();
+    const l = this.party.leader;
+
+    if (this.zoneId === 'crystal_entrance' && this.arc4Flags.illusionRevealed && this.portalCooldown <= 0 &&
+        Math.hypot(l.x - z.props.portalExit.x, l.y - z.props.portalExit.y) < z.props.portalExit.r) {
+      this.enterZone('glowworm_cavern', 245, 460, 'right');
+    }
+    if (this.zoneId === 'glowworm_cavern' && this.arc4Flags.glowwormDone && this.portalCooldown <= 0 &&
+        Math.hypot(l.x - z.props.portalExit.x, l.y - z.props.portalExit.y) < z.props.portalExit.r) {
+      this.enterZone('underground_lake', 245, 460, 'right');
+    }
+    if (this.zoneId === 'underground_lake') {
+      this.windClock += dt;
+      this.windActive = !this.arc4Flags.mossDone && (this.windClock % 3.6) < 2.2;
+      const wz = z.props.windZone;
+      if (this.windActive && l.x > wz.x && l.x < wz.x + wz.w && l.y > wz.y && l.y < wz.y + wz.h) {
+        if (!this.party.isShielded() && !this.party.isBouncing() && this.party.triggerBounce(-1, 0)) {
+          this.audio.playSFX('bounce'); this.cam.shake = 5;
+        }
+      }
+      if (this.portalCooldown <= 0 && Math.hypot(l.x - z.props.portalExit.x, l.y - z.props.portalExit.y) < z.props.portalExit.r) {
+        this.enterZone('dwarven_city', 245, 490, 'right');
+      }
+    }
+    if (this.zoneId === 'dwarven_city' && this.arc4Flags.spritesRescued >= 3 && this.portalCooldown <= 0 &&
+        Math.hypot(l.x - z.props.portalExit.x, l.y - z.props.portalExit.y) < z.props.portalExit.r) {
+      this.enterZone('hall_of_echoes', 700, 1370, 'up');
+    }
+    if (this.zoneId === 'hall_of_echoes') {
+      const ep = z.props.echoGolem;
+      if (!this.echoGolemState.sleeping && this.echoGolemState.step === 'shield') {
+        this.echoGolemState.telegraph -= dt;
+        if (this.echoGolemState.telegraph <= 0) {
+          this.echoGolemState.telegraph = 2.4;
+          if (Math.hypot(l.x - ep.x, l.y - ep.y) < 260) {
+            if (this.party.isShielded()) {
+              this.echoGolemState.step = 'light';
+              this.audio.playSFX('puzzle_solve');
+              this.renderer.spawnSparkles(l.x, l.y - 20, '#5BC0EB', 20);
+              if (this.echoGolemState.hits === 0) this.playDialogue('echo_shield_ok');
+            } else if (!this.party.isBouncing() && this.party.triggerBounce(l.x - ep.x, l.y - ep.y)) {
+              this.audio.playSFX('bounce'); this.cam.shake = 6;
+            }
+          }
+        }
+      }
+      const ac = z.props.altarCenter;
+      if (this.echoGolemState.sleeping && !this.arc4Flags.muralIntroShown && l.y < 680) {
+        this.arc4Flags.muralIntroShown = true;
+        this.playDialogue('mural_intro');
+      }
+      if (this.muralState.phase === 'waves') {
+        this.muralState.windTelegraph -= dt;
+        if (this.muralState.windTelegraph <= 0) {
+          this.muralState.windTelegraph = 2.5;
+          if (this.party.isShielded()) {
+            this.muralState.windHits += 1;
+            this.audio.playSFX('puzzle_solve');
+            this.renderer.spawnSparkles(l.x, l.y - 20, '#5BC0EB', 22);
+            if (this.muralState.windHits >= 2) {
+              this.muralState.phase = 'glow';
+              this.playDialogue('mural_waves_done');
+            } else {
+              this.onToast('Getaran 1 tertangkis! Tahan 1 kali lagi!');
+            }
+          } else if (!this.party.isBouncing() && this.party.triggerBounce(l.x - ac.x, l.y - ac.y)) {
+            this.audio.playSFX('bounce'); this.cam.shake = 6;
           }
         }
       }
@@ -1934,6 +2395,13 @@ export class GameEngine {
         const cMap = { insight: 0, waves: 1, birds: 2, vines: 3, light: 3, done: 4 };
         bossInfo = { label: 'Heart of the River', total: 4, done: cMap[this.chronosState.phase] || 0 };
       }
+    } else if (this.zoneId === 'hall_of_echoes' && this.mode === 'PLAYING') {
+      if (!this.echoGolemState.sleeping) {
+        bossInfo = { label: 'Echo Golem', total: 3, done: this.echoGolemState.hits };
+      } else if (!this.arc4Flags.muralRevealed) {
+        const eMap = { insight: 0, waves: 1, glow: 2, moss: 3, light: 3, done: 4 };
+        bossInfo = { label: '5 Kristal Gema', total: 4, done: eMap[this.muralState.phase] || 0 };
+      }
     }
 
     this.onHUDUpdate({
@@ -1961,6 +2429,7 @@ export class GameEngine {
       flags: this.flags,
       arc2Flags: this.arc2Flags,
       arc3Flags: this.arc3Flags,
+      arc4Flags: this.arc4Flags,
       sketches: this.sketches,
       time: this.elapsedTime,
       fadeAlpha: this.fadeAlpha,
@@ -1973,7 +2442,9 @@ export class GameEngine {
       turtleState: this.turtleState,
       mirrorState: this.mirrorState,
       golemState: this.golemState,
-      chronosState: this.chronosState
+      chronosState: this.chronosState,
+      echoGolemState: this.echoGolemState,
+      muralState: this.muralState
     });
   }
 }

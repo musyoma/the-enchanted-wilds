@@ -184,5 +184,9 @@ export const NPC_META = {
   hourglass_bird: { name: 'Burung Jam Pasir', color: '#E8A85A' },
   tide_golem: { name: 'Tide Golem', color: '#6E7F9C' },
   chronos: { name: 'Chronos', color: '#3F51B5' },
-  heart_river: { name: 'Heart of the River', color: '#72EFDD' }
+  heart_river: { name: 'Heart of the River', color: '#72EFDD' },
+  glowworm: { name: 'Glowworm', color: '#4CE0D2' },
+  crystal_sprite: { name: 'Crystal Sprite', color: '#C8A2FF' },
+  echo_golem: { name: 'Echo Golem', color: '#8E7DBE' },
+  mural_five: { name: 'Mural Kuno', color: '#FFE066' }
 };

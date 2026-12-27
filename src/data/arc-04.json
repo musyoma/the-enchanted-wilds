@@ -1,0 +1,465 @@
+{
+  "id": "arc-04",
+  "arcNum": 4,
+  "title": "The Whispering Caves",
+  "subtitle": "Gua Kristal Berbisik",
+  "startZone": "crystal_entrance",
+  "startPosition": { "x": 245, "y": 480 },
+  "nextArc": {
+    "id": "arc-05",
+    "title": "The Kingdom of Forgotten Creatures",
+    "message": "Bersambung ke Arc 5: The Kingdom of Forgotten Creatures — Segera Hadir!"
+  },
+  "quests": [
+    {
+      "stage": 1,
+      "title": "Gerbang Gua Kristal",
+      "objective": "Periksa dinding ilusi berkilau di timur dengan Kompas Aisy!",
+      "hintChar": "aisy",
+      "targetZone": "crystal_entrance",
+      "hintIcon": "🧭"
+    },
+    {
+      "stage": 2,
+      "title": "Lorong Dinding Ilusi",
+      "objective": "Masuki lorong rahasia menuju Glowworm Cavern!",
+      "hintChar": "aisy",
+      "targetZone": "crystal_entrance",
+      "hintIcon": "💎"
+    },
+    {
+      "stage": 3,
+      "title": "Gua Cacing Cahaya",
+      "objective": "Usir kabut gelap (Kana) lalu ajak cacing cahaya berkumpul (Fatima)!",
+      "hintChar": "kana",
+      "targetZone": "glowworm_cavern",
+      "hintIcon": "✨"
+    },
+    {
+      "stage": 4,
+      "title": "Danau Bawah Tanah",
+      "objective": "Tahan kerikil kristal (Salma) & tumbuhkan lumut cahaya (Mikayla) untuk menyeberang!",
+      "hintChar": "salma",
+      "targetZone": "underground_lake",
+      "hintIcon": "🛡️"
+    },
+    {
+      "stage": 5,
+      "title": "Kota Kuno Dwarven",
+      "objective": "Bantu 3 Crystal Sprite menemukan lentera hilang agar Gerbang Gema terbuka!",
+      "hintChar": "aisy",
+      "targetZone": "dwarven_city",
+      "hintIcon": "🏮"
+    },
+    {
+      "stage": 6,
+      "title": "Penjaga Batu Gema",
+      "objective": "Tenangkan Echo Golem (3 kali: Salma → Kana → Mikayla) di Hall of Echoes!",
+      "hintChar": "salma",
+      "targetZone": "hall_of_echoes",
+      "hintIcon": "🗿"
+    },
+    {
+      "stage": 7,
+      "title": "Lima Kristal Gema",
+      "objective": "Selaraskan 5 Kristal Gema berlima untuk membuka Mural Ramalan Kuno!",
+      "hintChar": "aisy",
+      "targetZone": "hall_of_echoes",
+      "hintIcon": "🎶"
+    },
+    {
+      "stage": 8,
+      "title": "Mural Lima Penjaga & Kemah",
+      "objective": "Saksikan cahaya Mural Kuno & beristirahat di Api Unggun Gua.",
+      "hintChar": "kana",
+      "targetZone": "hall_of_echoes",
+      "hintIcon": "🔥"
+    },
+    {
+      "stage": 9,
+      "title": "Gerbang Kerajaan Makhluk Ajaib",
+      "objective": "Arc 4 selesai! Lorong cahaya menuju Arc 5 telah terbuka.",
+      "hintChar": "aisy",
+      "targetZone": "hall_of_echoes",
+      "hintIcon": "🌟"
+    }
+  ],
+  "stickers": [
+    {
+      "id": "glowworm",
+      "name": "Cacing Cahaya (Glowworm)",
+      "subtitle": "Bintang Gua Neon",
+      "description": "Cacing mungil bercahaya biru neon yang suka bergerombol menyanyikan gema lembut. Mereka senang menemani Fatima menerangi jalan gua!",
+      "hint": "Ajak glowworm berkumpul di Glowworm Cavern."
+    },
+    {
+      "id": "crystal_sprite",
+      "name": "Crystal Sprite",
+      "subtitle": "3 Penambang Kecil",
+      "description": "Tiga peri kecil penambang kristal di Kota Dwarven. Setelah lentera mereka ditemukan, gerbang ruang gema pun dibuka dengan gembira!",
+      "hint": "Bantu ketiga Crystal Sprite di The Forgotten Dwarven City."
+    },
+    {
+      "id": "echo_golem",
+      "name": "Echo Golem",
+      "subtitle": "Penjaga Batu Aula",
+      "description": "Penjaga batu kuno yang sangat lembut. Ia hanya panik karena retakan bayangan dan langsung membungkuk ramah setelah ditenangkan!",
+      "hint": "Tenangkan Echo Golem di The Hall of Echoes."
+    },
+    {
+      "id": "mural_five",
+      "name": "Mural 5 Penjaga",
+      "subtitle": "Ramalan Kuno Gua",
+      "description": "Lukisan batu purba bergambar lima anak perempuan mengelilingi cahaya emas—bukti bahwa kedatangan kalian telah diramalkan sejak lama!",
+      "hint": "Ungkap Mural Ramalan Kuno di The Hall of Echoes."
+    }
+  ],
+  "dialogues": {
+    "arc4_opening": [
+      { "speaker": "narrator", "expression": "senang", "text": "Kristal lavender berkilau lembut di dinding gua ungu gelap. Setiap langkah terdengar berbisik pelan seperti lagu nina bobo bawah tanah." },
+      { "speaker": "fatima", "expression": "senang", "text": "Halo... halo... suaranya balik!" },
+      { "speaker": "mikayla", "expression": "senang", "text": "Lucunya, gua ini tidak menyeramkan! Kristalnya berwarna ungu manis seperti permen." },
+      { "speaker": "aisy", "expression": "penasaran", "text": "Jalan di timur tampak tertutup dinding batu. Tapi udara dingin berhembus keluar dari baliknya... coba pakai Kompas Ajaibku!" },
+      { "speaker": "kana", "expression": "senang", "text": "Baa! Kilau ungu!" },
+      { "speaker": "salma", "expression": "tegas", "text": "Tetap bersama-sama ya! Ayo kita periksa dinding kristal ilusi itu." }
+    ],
+    "illusion_revealed": [
+      { "speaker": "narrator", "expression": "senang", "text": "Cahaya emas dari Kompas Aisy menyingkap dinding ilusi! Lorong rahasia berkelok-kelok bersinar menuju Glowworm Cavern!" },
+      { "speaker": "aisy", "expression": "senang", "text": "Ketemu! Dinding batunya ternyata hanya ilusi gema!" }
+    ],
+    "glowworm_enter": [
+      { "speaker": "narrator", "expression": "penasaran", "text": "Langit-langit gua dipenuhi cacing cahaya biru neon yang berkedip malu-malu di balik tiga gumpalan kabut bayangan bawah tanah." },
+      { "speaker": "glowworm", "expression": "penasaran", "text": "Krip... kabut ungu ini membuat kami takut keluar... ada yang bisa mengusirnya?" },
+      { "speaker": "kana", "expression": "senang", "text": "Cahaya! Usir kabut!" },
+      { "speaker": "fatima", "expression": "senang", "text": "Lalu Fatima panggil pakai Lonceng Bintang!" }
+    ],
+    "glowworm_hint_call": [
+      { "speaker": "fatima", "expression": "senang", "text": "Kabutnya pergi! Ting-ting! Glowworm lucu, sini kumpul!" }
+    ],
+    "glowworm_done": [
+      { "speaker": "glowworm", "expression": "senang", "text": "Krip-krip! Terima kasih! Seluruh gua kini bersinar biru neon indah! Silakan menuju Danau Bawah Tanah!" }
+    ],
+    "lake_enter": [
+      { "speaker": "narrator", "expression": "senang", "text": "Di tengah gua terhampar danau tenang sebening kaca. Kerikil kristal ringan berjatuhan sesekali, dan tiga batu pijakan di air butuh lumut cahaya." },
+      { "speaker": "salma", "expression": "tegas", "text": "Buka Perisai Keberanianku untuk berlindung dari guguran kerikil kristal! Lalu Mikayla, tumbuhkan lumut cahaya (Heart of Bloom) di 3 batu pijakan!" }
+    ],
+    "moss_done": [
+      { "speaker": "mikayla", "expression": "senang", "text": "Ketiga batu pijakan sudah berbalut lumut cahaya yang empuk! Ayo ke Kota Kuno Dwarven!" }
+    ],
+    "dwarven_enter": [
+      { "speaker": "narrator", "expression": "senang", "text": "Lengkung batu kuno dan lentera tambang berjejer tenang di The Forgotten Dwarven City. Tiga Crystal Sprite kecil tampak mencari lentera mereka yang hilang." },
+      { "speaker": "crystal_sprite", "expression": "penasaran", "text": "Ting-ting! Lentera tambang kami terselip saat gema besar datang! Aisy bisa baca simbol batu, Fatima bisa memanggil di kereta kristal, dan Mikayla bisa menenangkan teman kami yang kaget!" }
+    ],
+    "sprite_1": [
+      { "speaker": "aisy", "expression": "senang", "text": "Ukiran kuno menunjuk ke balik tiang ini! Ini lentera pertamamu!" },
+      { "speaker": "crystal_sprite", "expression": "senang", "text": "Hore! Terima kasih, Kakak Aisy!" }
+    ],
+    "sprite_2": [
+      { "speaker": "fatima", "expression": "senang", "text": "Ting-ting! Peri kecil di kereta batu, ayo keluar!" },
+      { "speaker": "crystal_sprite", "expression": "senang", "text": "Yey! Lenteraku ketemu! Lonceng Fatima merdu sekali!" }
+    ],
+    "sprite_3": [
+      { "speaker": "mikayla", "expression": "senang", "text": "Jangan kaget oleh gema lagi, ya. Ini bunga lumut hangat untukmu!" },
+      { "speaker": "crystal_sprite", "expression": "senang", "text": "Hatiku jadi berani lagi! Terima kasih, Mikayla!" }
+    ],
+    "sprites_complete": [
+      { "speaker": "crystal_sprite", "expression": "senang", "text": "Ketiga lentera menyala! Kami bukakan Gerbang Ruang Gema menuju The Hall of Echoes!" }
+    ],
+    "echo_enter": [
+      { "speaker": "narrator", "expression": "penasaran", "text": "Aula raksasa bergema lembut menyambut lima anak. Echo Golem raksasa tampak gemetar karena retakan bayangan di dadanya." },
+      { "speaker": "echo_golem", "expression": "kaget", "text": "GEMA... RETAK... BERISIK...!" },
+      { "speaker": "salma", "expression": "tegas", "text": "Dia hanya terganggu oleh gema! Kita tenangkan 3 siklus: 1) Tahan getaran dengan Perisai Salma, 2) Luruhkan retakan bayangan dengan Cahaya Kana, 3) Tenangkan hatinya dengan Bunga Mikayla!" }
+    ],
+    "echo_shield_ok": [
+      { "speaker": "salma", "expression": "senang", "text": "Getarannya tertahan! Sekarang giliran Kana meluruhkan retakan bayangannya!" }
+    ],
+    "echo_light_ok": [
+      { "speaker": "kana", "expression": "senang", "text": "Retakan hilang! Mikayla, peluk!" }
+    ],
+    "echo_calmed": [
+      { "speaker": "echo_golem", "expression": "senang", "text": "Terima kasih, anak-anak baik... silakan lewat menuju Mural Ramalan Kuno..." },
+      { "speaker": "aisy", "expression": "senang", "text": "Lihat, dia membungkuk ramah memberi jalan! Lima Kristal Gema ada di depan kita!" }
+    ],
+    "mural_intro": [
+      { "speaker": "narrator", "expression": "senang", "text": "Tirai cahaya ungu lembut menutupi dinding besar di ujung aula, dikelilingi 5 Kristal Gema yang terdiam." },
+      { "speaker": "aisy", "expression": "tegas", "text": "Kolaborasi berlima! Langkah 1: Nyalakan Kompasku untuk membaca urutan 5 Kristal Gema (1→2→3→4→5)!" }
+    ],
+    "crystals_done": [
+      { "speaker": "aisy", "expression": "senang", "text": "Kelima kristal bernyanyi selaras! Hati-hati, 2 gelombang getaran batu datang!" },
+      { "speaker": "salma", "expression": "tegas", "text": "Semua di belakangku! Perisai Keberanian siap!" }
+    ],
+    "mural_waves_done": [
+      { "speaker": "salma", "expression": "senang", "text": "Dua gelombang tertangkis! Fatima, panggil para glowworm!" }
+    ],
+    "mural_glow_done": [
+      { "speaker": "fatima", "expression": "senang", "text": "Glowworm datang banyak sekali! Mikayla, sambung lumut cahayanya!" }
+    ],
+    "mural_moss_done": [
+      { "speaker": "mikayla", "expression": "senang", "text": "Semuanya terhubung indah! Sekarang Kana, nyalakan Kristal Besar di depan Mural Kuno!" }
+    ],
+    "mural_revealed": [
+      { "speaker": "narrator", "expression": "senang", "text": "Tirai cahaya terbuka! Mural batu purba bersinar keemasan—memperlihatkan ukiran LIMA ANAK PEREMPUAN yang saling bergandengan tangan!" },
+      { "speaker": "mural_five", "expression": "senang", "text": "Jauh sebelum kalian lahir, alam ini telah menanti lima penjaga kecil: penunjuk jalan, pelindung, hati hangat, sahabat alam, dan cahaya tersembunyi." },
+      { "speaker": "kana", "expression": "senang", "text": "Baa! Itu kita! Lima!" },
+      { "speaker": "aisy", "expression": "kaget", "text": "MasyaAllah... kedatangan kita ke The Enchanted Wilds memang sudah diramalkan..." }
+    ],
+    "mural_resolution": [
+      { "speaker": "mikayla", "expression": "senang", "text": "Rasanya hangat sekali melihat gambar kita berlima di dinding kuno ini." },
+      { "speaker": "salma", "expression": "senang", "text": "Ayo kita istirahat sejenak di Api Unggun Gua sebelum melangkah melewati lorong cahaya di balik mural!" }
+    ],
+    "cave_cliffhanger": [
+      { "speaker": "narrator", "expression": "senang", "text": "Di balik Mural Lima Penjaga, lorong cahaya pastel terbuka—terdengar suara kepakan sayap naga kecil, ringkikan unicorn, dan nyanyian peri!" },
+      { "speaker": "aisy", "expression": "senang", "text": "Lorong itu menuju The Kingdom of Forgotten Creatures! Bersiaplah untuk petualangan berikutnya!" },
+      { "speaker": "salma", "expression": "tegas", "text": "Bersambung ke Arc 5: The Kingdom of Forgotten Creatures — Segera Hadir!" }
+    ],
+    "sketch_cave_entry": [
+      { "speaker": "aisy", "expression": "senang", "text": "Sketsa mulut gua kristal sudah jadi! Kilau ungunya menenangkan sekali." }
+    ],
+    "sketch_glowworm": [
+      { "speaker": "salma", "expression": "senang", "text": "Cacing cahaya biru neon ini seperti bintang jatuh yang tinggal di gua!" }
+    ],
+    "sketch_under_lake": [
+      { "speaker": "mikayla", "expression": "senang", "text": "Danau bawah tanahnya sehalus cermin lavender!" }
+    ],
+    "sketch_dwarven": [
+      { "speaker": "fatima", "expression": "senang", "text": "Gambar kereta kristal dan peri kecil!" }
+    ],
+    "sketch_echo_hall": [
+      { "speaker": "kana", "expression": "senang", "text": "Mural lima bintang! Cahaya!" },
+      { "speaker": "aisy", "expression": "penasaran", "text": "Sketsa Mural Lima Penjaga ini akan selalu kita simpan di Buku Jurnal!" }
+    ]
+  },
+  "zones": {
+    "crystal_entrance": {
+      "id": "crystal_entrance",
+      "name": "The Crystal Entrance",
+      "subtitle": "Gerbang Gua Kristal",
+      "chapter": "bab_4_1",
+      "arcTheme": "cave",
+      "theme": "cave_entry",
+      "bgm": "cave_crystal",
+      "width": 1520,
+      "height": 920,
+      "spawn": { "x": 245, "y": 480 },
+      "walls": [
+        { "x": 0, "y": 0, "w": 1520, "h": 75 },
+        { "x": 0, "y": 845, "w": 1520, "h": 75 },
+        { "x": 0, "y": 0, "w": 75, "h": 920 },
+        { "x": 1445, "y": 0, "w": 75, "h": 920 }
+      ],
+      "paths": [
+        { "x": 420, "y": 480, "rx": 260, "ry": 175, "color": "#5B4A78" },
+        { "x": 1160, "y": 480, "rx": 230, "ry": 150, "color": "#5B4A78" }
+      ],
+      "grassPatches": [
+        { "x": 310, "y": 330, "count": 4 },
+        { "x": 465, "y": 640, "count": 4 }
+      ],
+      "decor": [
+        { "type": "lavender_crystal", "x": 195, "y": 245, "scale": 1.15 },
+        { "type": "lavender_crystal", "x": 195, "y": 730, "scale": 1.15 },
+        { "type": "lavender_crystal", "x": 1310, "y": 245, "scale": 1.15 },
+        { "type": "lavender_crystal", "x": 1320, "y": 730, "scale": 1.15 },
+        { "type": "glowworm_vine", "x": 480, "y": 205, "scale": 1.1 },
+        { "type": "glowworm_vine", "x": 1060, "y": 205, "scale": 1.1 },
+        { "type": "cave_lantern", "x": 640, "y": 385, "scale": 1.0 },
+        { "type": "cave_lantern", "x": 640, "y": 575, "scale": 1.0 },
+        { "type": "cave_lantern", "x": 1040, "y": 385, "scale": 1.0 },
+        { "type": "cave_lantern", "x": 1040, "y": 575, "scale": 1.0 },
+        { "type": "rock", "x": 420, "y": 715, "scale": 1.0 }
+      ],
+      "props": {
+        "illusionWall": { "x": 790, "y": 480, "w": 92, "h": 260 },
+        "secretTrail": [
+          { "x": 600, "y": 480 }, { "x": 700, "y": 480 }, { "x": 800, "y": 480 },
+          { "x": 910, "y": 480 }, { "x": 1020, "y": 480 }, { "x": 1140, "y": 480 }
+        ],
+        "portalExit": { "x": 1345, "y": 480, "r": 62 },
+        "sketchSpot": { "id": "sketch_cave_entry", "x": 405, "y": 285, "label": "Sketsa Gua" }
+      }
+    },
+
+    "glowworm_cavern": {
+      "id": "glowworm_cavern",
+      "name": "Glowworm Cavern",
+      "subtitle": "Gua Cacing Cahaya",
+      "chapter": "bab_4_2",
+      "arcTheme": "cave",
+      "theme": "glowworm",
+      "bgm": "cave_crystal",
+      "width": 1540,
+      "height": 900,
+      "spawn": { "x": 245, "y": 460 },
+      "walls": [
+        { "x": 0, "y": 0, "w": 1540, "h": 75 },
+        { "x": 0, "y": 825, "w": 1540, "h": 75 },
+        { "x": 0, "y": 0, "w": 75, "h": 900 },
+        { "x": 1465, "y": 0, "w": 75, "h": 900 }
+      ],
+      "paths": [
+        { "x": 380, "y": 460, "rx": 240, "ry": 170, "color": "#4A436B" },
+        { "x": 780, "y": 460, "rx": 250, "ry": 165, "color": "#4A436B" },
+        { "x": 1220, "y": 460, "rx": 220, "ry": 165, "color": "#4A436B" }
+      ],
+      "grassPatches": [],
+      "decor": [
+        { "type": "glowworm_vine", "x": 320, "y": 195, "scale": 1.15 },
+        { "type": "glowworm_vine", "x": 760, "y": 190, "scale": 1.2 },
+        { "type": "glowworm_vine", "x": 1210, "y": 195, "scale": 1.15 },
+        { "type": "lavender_crystal", "x": 215, "y": 720, "scale": 1.1 },
+        { "type": "lavender_crystal", "x": 1345, "y": 720, "scale": 1.1 },
+        { "type": "cave_lantern", "x": 520, "y": 340, "scale": 1.0 },
+        { "type": "cave_lantern", "x": 1030, "y": 340, "scale": 1.0 },
+        { "type": "rock", "x": 590, "y": 690, "scale": 1.0 },
+        { "type": "rock", "x": 960, "y": 690, "scale": 1.0 }
+      ],
+      "props": {
+        "nests": [
+          { "id": "nest_1", "x": 560, "y": 460, "r": 62 },
+          { "id": "nest_2", "x": 780, "y": 460, "r": 62 },
+          { "id": "nest_3", "x": 1000, "y": 460, "r": 62 }
+        ],
+        "portalExit": { "x": 1375, "y": 460, "r": 62 },
+        "sketchSpot": { "id": "sketch_glowworm", "x": 420, "y": 295, "label": "Sketsa Cahaya" }
+      }
+    },
+
+    "underground_lake": {
+      "id": "underground_lake",
+      "name": "The Underground Lake",
+      "subtitle": "Danau Bawah Tanah",
+      "chapter": "bab_4_3",
+      "arcTheme": "cave",
+      "theme": "under_lake",
+      "bgm": "cave_crystal",
+      "width": 1560,
+      "height": 900,
+      "spawn": { "x": 245, "y": 460 },
+      "walls": [
+        { "x": 0, "y": 0, "w": 1560, "h": 75 },
+        { "x": 0, "y": 825, "w": 1560, "h": 75 },
+        { "x": 0, "y": 0, "w": 75, "h": 900 },
+        { "x": 1485, "y": 0, "w": 75, "h": 900 }
+      ],
+      "river": { "x": 580, "w": 400 },
+      "paths": [
+        { "x": 320, "y": 460, "rx": 220, "ry": 155, "color": "#584A73" },
+        { "x": 1240, "y": 460, "rx": 210, "ry": 155, "color": "#584A73" }
+      ],
+      "grassPatches": [],
+      "decor": [
+        { "type": "lavender_crystal", "x": 195, "y": 235, "scale": 1.15 },
+        { "type": "lavender_crystal", "x": 1350, "y": 235, "scale": 1.15 },
+        { "type": "lavender_crystal", "x": 195, "y": 715, "scale": 1.1 },
+        { "type": "lavender_crystal", "x": 1350, "y": 715, "scale": 1.1 },
+        { "type": "glowworm_vine", "x": 780, "y": 175, "scale": 1.25 },
+        { "type": "cave_lantern", "x": 520, "y": 355, "scale": 1.0 },
+        { "type": "cave_lantern", "x": 1030, "y": 355, "scale": 1.0 }
+      ],
+      "props": {
+        "windZone": { "x": 300, "y": 310, "w": 220, "h": 300 },
+        "mossPads": [
+          { "id": "moss_1", "x": 655, "y": 460, "r": 58 },
+          { "id": "moss_2", "x": 780, "y": 460, "r": 58 },
+          { "id": "moss_3", "x": 905, "y": 460, "r": 58 }
+        ],
+        "portalExit": { "x": 1390, "y": 460, "r": 62 },
+        "sketchSpot": { "id": "sketch_under_lake", "x": 450, "y": 265, "label": "Sketsa Danau" }
+      }
+    },
+
+    "dwarven_city": {
+      "id": "dwarven_city",
+      "name": "The Forgotten Dwarven City",
+      "subtitle": "Kota Kuno Dwarven",
+      "chapter": "bab_4_4",
+      "arcTheme": "cave",
+      "theme": "dwarven",
+      "bgm": "cave_crystal",
+      "width": 1640,
+      "height": 980,
+      "spawn": { "x": 245, "y": 490 },
+      "walls": [
+        { "x": 0, "y": 0, "w": 1640, "h": 75 },
+        { "x": 0, "y": 905, "w": 1640, "h": 75 },
+        { "x": 0, "y": 0, "w": 75, "h": 980 },
+        { "x": 1565, "y": 0, "w": 75, "h": 980 }
+      ],
+      "paths": [
+        { "x": 360, "y": 490, "rx": 240, "ry": 210, "color": "#5E4F76" },
+        { "x": 920, "y": 490, "rx": 360, "ry": 260, "color": "#5E4F76" },
+        { "x": 1410, "y": 490, "rx": 150, "ry": 130, "color": "#5E4F76" }
+      ],
+      "grassPatches": [],
+      "decor": [
+        { "type": "dwarven_arch", "x": 820, "y": 215, "scale": 1.15 },
+        { "type": "dwarven_arch", "x": 1220, "y": 215, "scale": 1.1 },
+        { "type": "crystal_cart", "x": 1160, "y": 325, "scale": 1.1 },
+        { "type": "lavender_crystal", "x": 200, "y": 225, "scale": 1.1 },
+        { "type": "lavender_crystal", "x": 205, "y": 765, "scale": 1.1 },
+        { "type": "cave_lantern", "x": 580, "y": 390, "scale": 1.0 },
+        { "type": "cave_lantern", "x": 580, "y": 595, "scale": 1.0 },
+        { "type": "cave_lantern", "x": 1290, "y": 390, "scale": 1.0 },
+        { "type": "cave_lantern", "x": 1290, "y": 595, "scale": 1.0 },
+        { "type": "rock", "x": 450, "y": 725, "scale": 1.0 }
+      ],
+      "props": {
+        "sprite1Rune": { "x": 680, "y": 740 },
+        "sprite2Cart": { "x": 1160, "y": 395 },
+        "sprite3Echo": { "x": 1180, "y": 730 },
+        "portalExit": { "x": 1475, "y": 490, "r": 62 },
+        "sketchSpot": { "id": "sketch_dwarven", "x": 495, "y": 265, "label": "Sketsa Kota" }
+      }
+    },
+
+    "hall_of_echoes": {
+      "id": "hall_of_echoes",
+      "name": "The Hall of Echoes",
+      "subtitle": "Aula Gema & Mural Kuno",
+      "chapter": "bab_4_5",
+      "arcTheme": "cave",
+      "theme": "echo_hall",
+      "bgm": "cave_boss",
+      "width": 1400,
+      "height": 1520,
+      "spawn": { "x": 700, "y": 1370 },
+      "walls": [
+        { "x": 0, "y": 0, "w": 1400, "h": 75 },
+        { "x": 0, "y": 1445, "w": 1400, "h": 75 },
+        { "x": 0, "y": 0, "w": 75, "h": 1520 },
+        { "x": 1325, "y": 0, "w": 75, "h": 1520 }
+      ],
+      "paths": [
+        { "x": 700, "y": 1320, "rx": 190, "ry": 120, "color": "#5C4B78" },
+        { "x": 700, "y": 980, "rx": 350, "ry": 200, "color": "#584873" },
+        { "x": 700, "y": 410, "rx": 430, "ry": 295, "color": "#645382" }
+      ],
+      "grassPatches": [],
+      "decor": [
+        { "type": "dwarven_arch", "x": 230, "y": 1030, "scale": 1.05 },
+        { "type": "dwarven_arch", "x": 1170, "y": 1030, "scale": 1.05 },
+        { "type": "lavender_crystal", "x": 205, "y": 310, "scale": 1.2 },
+        { "type": "lavender_crystal", "x": 1195, "y": 310, "scale": 1.2 },
+        { "type": "glowworm_vine", "x": 450, "y": 140, "scale": 1.1 },
+        { "type": "glowworm_vine", "x": 950, "y": 140, "scale": 1.1 },
+        { "type": "cave_lantern", "x": 585, "y": 655, "scale": 1.0 },
+        { "type": "cave_lantern", "x": 815, "y": 655, "scale": 1.0 }
+      ],
+      "props": {
+        "echoGolem": { "x": 700, "y": 980 },
+        "thornBarrier": { "x": 700, "y": 755, "w": 1250, "h": 62 },
+        "mural": { "x": 700, "y": 215 },
+        "altarCenter": { "x": 700, "y": 410 },
+        "crystals": [
+          { "id": 1, "x": 445, "y": 280, "label": "I" },
+          { "id": 2, "x": 955, "y": 280, "label": "II" },
+          { "id": 3, "x": 420, "y": 480, "label": "III" },
+          { "id": 4, "x": 980, "y": 480, "label": "IV" },
+          { "id": 5, "x": 700, "y": 565, "label": "V" }
+        ],
+        "campfire": { "x": 700, "y": 650 },
+        "sketchSpot": { "id": "sketch_echo_hall", "x": 1145, "y": 490, "label": "Sketsa Mural" }
+      }
+    }
+  }
+}

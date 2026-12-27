@@ -53,6 +53,17 @@ const TRACKS = {
     tempo: 0.35,
     pad: [['D3', 'A3', 'F4'], ['Bb3', 'F4', 'D4'], ['C3', 'G3', 'E4'], ['A3', 'E4', 'C4']],
     melody: ['F5', 'E5', 'D5', 'A4', 'Bb4', 'D5', 'F5', 'E5', 'G5', 'F5', 'E5', 'C5', 'D5', 'A4', null, null]
+  },
+  // === ARC 4: THE WHISPERING CAVES (warm echoing crystal bells & gentle marimba) ===
+  cave_crystal: {
+    tempo: 0.48,
+    pad: [['E3', 'G3', 'B3'], ['C3', 'G3', 'E4'], ['A3', 'E4', 'C4'], ['B3', 'F4', 'D4']],
+    melody: ['B4', 'E5', 'G5', null, 'C5', 'G5', 'E5', null, 'A4', 'C5', 'E5', 'G5', 'F5', 'D5', null, null]
+  },
+  cave_boss: {
+    tempo: 0.37,
+    pad: [['C3', 'G3', 'Eb4'], ['Ab3', 'Eb4', 'C4'], ['Bb3', 'F4', 'D4'], ['G3', 'D4', 'B3']],
+    melody: ['G5', 'E5', 'C5', 'E5', 'F5', 'D5', 'B4', null, 'A4', 'C5', 'E5', 'G5', 'F5', 'E5', 'D5', null]
   }
 };
 

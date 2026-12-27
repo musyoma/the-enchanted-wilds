@@ -1050,6 +1050,70 @@ export function drawNPC(ctx, type, x, y, animTime = 0, state = {}) {
       ctx.strokeStyle = '#E8A85A'; ctx.lineWidth = 3.5;
       ctx.beginPath(); ctx.arc(0, hover, 58, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
     }
+  } else if (type === 'glowworm') {
+    const bob = Math.sin(animTime * 4) * 4;
+    ctx.translate(0, -14 + bob);
+    drawFireflyDot(ctx, 0, 0, 4.2);
+    ctx.fillStyle = '#4CE0D2';
+    [-10, 0, 10].forEach((gx, i) => {
+      ctx.beginPath(); ctx.arc(gx, Math.sin(animTime * 6 + i) * 3, 6.5 - i * 0.8, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    });
+    ctx.fillStyle = INK; ctx.beginPath(); ctx.arc(-11, -1, 1.6, 0, Math.PI * 2); ctx.fill();
+  } else if (type === 'crystal_sprite') {
+    const shiver = state.scared ? Math.sin(animTime * 24) * 2 : 0;
+    const bob = Math.sin(animTime * 3.5) * 4;
+    ctx.translate(shiver, -16 + bob);
+    ctx.fillStyle = '#C8A2FF';
+    ctx.beginPath(); ctx.arc(0, 0, 12, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#FFE066';
+    ctx.beginPath(); ctx.arc(0, -14, 5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = INK;
+    ctx.beginPath(); ctx.arc(-4, -1, 1.8, 0, Math.PI * 2); ctx.arc(4, -1, 1.8, 0, Math.PI * 2); ctx.fill();
+  } else if (type === 'echo_golem') {
+    const bowing = Boolean(state.sleeping);
+    const shake = state.angry ? Math.sin(animTime * 18) * 2.5 : 0;
+    ctx.translate(shake, 0);
+    ctx.fillStyle = 'rgba(14,10,26,0.34)';
+    ctx.beginPath(); ctx.ellipse(0, 10, 56, 18, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = bowing ? '#7E7299' : '#584B73';
+    ctx.beginPath(); ctx.roundRect(-44, bowing ? -36 : -72, 88, bowing ? 44 : 78, 22); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = bowing ? '#4CE0D2' : '#C8A2FF';
+    ctx.beginPath(); ctx.arc(0, bowing ? -14 : -34, 15, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    if (state.vinesVisible) {
+      ctx.strokeStyle = '#6A4C93'; ctx.lineWidth = 5;
+      ctx.beginPath(); ctx.moveTo(-36, -18); ctx.quadraticCurveTo(0, -64, 36, -18); ctx.stroke();
+      ctx.strokeStyle = INK; ctx.lineWidth = 2.5;
+    }
+    if (bowing) {
+      ctx.beginPath(); ctx.arc(-14, -18, 5, 0.2, Math.PI - 0.2); ctx.stroke();
+      ctx.beginPath(); ctx.arc(14, -18, 5, 0.2, Math.PI - 0.2); ctx.stroke();
+    } else {
+      ctx.fillStyle = '#FFE066';
+      ctx.beginPath(); ctx.arc(-14, -50, 5, 0, Math.PI * 2); ctx.arc(14, -50, 5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    }
+  } else if (type === 'mural_five') {
+    const freed = Boolean(state.freed);
+    const g = ctx.createRadialGradient(0, -48, 12, 0, -48, freed ? 132 : 76);
+    g.addColorStop(0, freed ? 'rgba(255, 224, 102, 0.92)' : 'rgba(200, 162, 255, 0.48)');
+    g.addColorStop(1, 'rgba(255, 224, 102, 0)');
+    ctx.fillStyle = g;
+    ctx.beginPath(); ctx.arc(0, -48, freed ? 132 : 76, 0, Math.PI * 2); ctx.fill();
+    // Grand carved stone tablet
+    ctx.fillStyle = freed ? '#FFF2C6' : '#584873';
+    ctx.beginPath(); ctx.roundRect(-96, -104, 192, 108, 22); ctx.fill(); ctx.stroke();
+    if (freed) {
+      // 5 glowing silhouettes representing the 5 sisters!
+      const colors = ['#6D597A', '#2A9D8F', '#F28482', '#52B788', '#FFB5A7'];
+      colors.forEach((c, i) => {
+        const sx = -58 + i * 29;
+        ctx.fillStyle = c;
+        ctx.beginPath(); ctx.arc(sx, -64 + (i === 4 ? -4 : 0), i === 4 ? 8 : 10, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.beginPath(); ctx.roundRect(sx - 8, -50, 16, 26, 6); ctx.fill(); ctx.stroke();
+      });
+    } else {
+      ctx.fillStyle = 'rgba(200, 162, 255, 0.45)';
+      ctx.beginPath(); ctx.roundRect(-84, -92, 168, 84, 14); ctx.fill();
+    }
   }
 
   ctx.restore();
@@ -1108,7 +1172,8 @@ export function drawPortrait(ctx, speakerId, expression = 'senang', size = 128) 
     const npcMap = {
       tupai: 'squirrel', pip: 'pip', luma: 'luma', oki: 'oki', boar: 'boar', sylvain: 'sylvain',
       marina: 'marina', coralina: 'coralina', lumi_fish: 'lumi_fish', tide_turtle: 'tide_turtle', crystal_memory: 'crystal_memory',
-      marsh_croc: 'marsh_croc', hourglass_bird: 'hourglass_bird', tide_golem: 'tide_golem', chronos: 'chronos', heart_river: 'heart_river'
+      marsh_croc: 'marsh_croc', hourglass_bird: 'hourglass_bird', tide_golem: 'tide_golem', chronos: 'chronos', heart_river: 'heart_river',
+      glowworm: 'glowworm', crystal_sprite: 'crystal_sprite', echo_golem: 'echo_golem', mural_five: 'mural_five'
     };
     const t = npcMap[speakerId];
     if (t) {
@@ -1219,6 +1284,18 @@ export function getStickerDataURL(stickerId, unlocked = true, size = 140) {
     } else if (stickerId === 'heart_river') {
       ctx.translate(size * 0.5, size * 0.74); ctx.scale(0.92, 0.92);
       drawNPC(ctx, 'heart_river', 0, 0, 0, { freed: true });
+    } else if (stickerId === 'glowworm') {
+      ctx.translate(size * 0.5, size * 0.62); ctx.scale(1.8, 1.8);
+      drawNPC(ctx, 'glowworm', 0, 0, 0, {});
+    } else if (stickerId === 'crystal_sprite') {
+      ctx.translate(size * 0.5, size * 0.68); ctx.scale(1.8, 1.8);
+      drawNPC(ctx, 'crystal_sprite', 0, 0, 0, {});
+    } else if (stickerId === 'echo_golem') {
+      ctx.translate(size * 0.5, size * 0.78); ctx.scale(0.86, 0.86);
+      drawNPC(ctx, 'echo_golem', 0, 0, 0, { sleeping: true });
+    } else if (stickerId === 'mural_five') {
+      ctx.translate(size * 0.5, size * 0.74); ctx.scale(0.56, 0.56);
+      drawNPC(ctx, 'mural_five', 0, 0, 0, { freed: true });
     }
     ctx.restore();
     drawStar(ctx, size * 0.82, size * 0.2, 5, 11, 5, '#FFE066', INK, 2);

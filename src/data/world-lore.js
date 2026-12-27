@@ -129,6 +129,42 @@ export const CHAPTERS = {
     numeral: 'EPILOG III',
     title: 'Janji Sang Penyihir',
     subtitle: 'Menuju The Whispering Caves'
+  },
+  bab_4_1: {
+    id: 'bab_4_1',
+    numeral: 'ARC IV • BAB I',
+    title: 'Mulut Gua Kristal',
+    subtitle: 'The Crystal Entrance'
+  },
+  bab_4_2: {
+    id: 'bab_4_2',
+    numeral: 'ARC IV • BAB II',
+    title: 'Gua Cacing Cahaya',
+    subtitle: 'Glowworm Cavern'
+  },
+  bab_4_3: {
+    id: 'bab_4_3',
+    numeral: 'ARC IV • BAB III',
+    title: 'Danau Bawah Tanah',
+    subtitle: 'The Underground Lake'
+  },
+  bab_4_4: {
+    id: 'bab_4_4',
+    numeral: 'ARC IV • BAB IV',
+    title: 'Kota Kuno Dwarven',
+    subtitle: 'The Forgotten Dwarven City'
+  },
+  bab_4_5: {
+    id: 'bab_4_5',
+    numeral: 'ARC IV • BAB V',
+    title: 'Aula Gema & Mural',
+    subtitle: 'The Hall of Echoes'
+  },
+  epilog_4: {
+    id: 'epilog_4',
+    numeral: 'EPILOG IV',
+    title: 'Ramalan Lima Penjaga',
+    subtitle: 'Menuju Kingdom of Forgotten Creatures'
   }
 };
 
@@ -297,6 +333,61 @@ export const SKETCHES = [
     icon: '💙',
     loreText: 'Di bawah desa yang membeku ini membentang jaringan gua kristal tempat mural lima anak perempuan menanti untuk ditemukan.',
     hint: 'Temukan batu sketsa di sisi timur The Lost Village.'
+  },
+  {
+    id: 'sketch_cave_entry',
+    arcId: 'arc-04',
+    zoneId: 'crystal_entrance',
+    title: 'Gerbang Kristal Lavender',
+    location: 'The Crystal Entrance',
+    artist: 'Aisy',
+    icon: '💎',
+    loreText: 'Dinding batu ungu di pintu gua ini menyimpan lorong ilusi yang hanya terbuka bagi hati yang jeli dan penuh rasa ingin tahu.',
+    hint: 'Temukan batu sketsa di utara Crystal Entrance.'
+  },
+  {
+    id: 'sketch_glowworm',
+    arcId: 'arc-04',
+    zoneId: 'glowworm_cavern',
+    title: 'Langit Cacing Cahaya',
+    location: 'Glowworm Cavern',
+    artist: 'Salma',
+    icon: '✨',
+    loreText: 'Ribuan cacing cahaya biru neon menari di atap gua seperti rasi bintang rahasia di bawah tanah.',
+    hint: 'Sketsa dari batu pemandangan di Glowworm Cavern.'
+  },
+  {
+    id: 'sketch_under_lake',
+    arcId: 'arc-04',
+    zoneId: 'underground_lake',
+    title: 'Lumut Danau Bawah Tanah',
+    location: 'The Underground Lake',
+    artist: 'Mikayla',
+    icon: '🌿',
+    loreText: 'Lumut cahaya yang tumbuh lembut di atas batu pijakan menjadi jembatan hangat di atas danau sunyi.',
+    hint: 'Temukan batu sketsa di tepi barat Underground Lake.'
+  },
+  {
+    id: 'sketch_dwarven',
+    arcId: 'arc-04',
+    zoneId: 'dwarven_city',
+    title: 'Lentera Kota Dwarven',
+    location: 'The Forgotten Dwarven City',
+    artist: 'Fatima',
+    icon: '🏮',
+    loreText: 'Kota penambang kuno ini dibangun dengan penuh tawa dan persahabatan bersama para Crystal Sprite.',
+    hint: 'Kunjungi batu sketsa dekat lengkung batu Dwarven City.'
+  },
+  {
+    id: 'sketch_echo_hall',
+    arcId: 'arc-04',
+    zoneId: 'hall_of_echoes',
+    title: 'Mural Lima Penjaga',
+    location: 'The Hall of Echoes',
+    artist: 'Kana',
+    icon: '🖼️',
+    loreText: 'Mural kuno ini menggambarkan lima anak perempuan bersinar—ramalan yang menjaga harapan seluruh The Enchanted Wilds.',
+    hint: 'Temukan batu sketsa di sisi timur Hall of Echoes.'
   }
 ];
 
@@ -345,9 +436,9 @@ export const WORLD_ARCS = [
     region: 'Whispering Caves',
     keyArtifact: 'Mural Lima Anak',
     summary: 'Di kerajaan gua kristal bawah tanah, mereka menemukan mural kuno yang meramalkan kedatangan lima anak perempuan jauh sebelum mereka lahir.',
-    status: 'upcoming',
+    status: 'playable',
     mapPos: { x: 0.56, y: 0.34 },
-    color: '#B8C0FF'
+    color: '#C8A2FF'
   },
   {
     arcNum: 5,

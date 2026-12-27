@@ -363,7 +363,7 @@ export class TouchControls {
     this.engine.setMode('TITLE');
     const saved = this.save.load();
     const hasSave = this.save.hasSave();
-    const savedArcLabel = saved?.arcId === 'arc-03' ? ' (Arc 3)' : saved?.arcId === 'arc-02' ? ' (Arc 2)' : '';
+    const savedArcLabel = saved?.arcId === 'arc-04' ? ' (Arc 4)' : saved?.arcId === 'arc-03' ? ' (Arc 3)' : saved?.arcId === 'arc-02' ? ' (Arc 2)' : '';
     const portraitsHTML = CHARACTERS.map((c) => `
       <div class="title-cast-avatar" title="${c.name} (${c.age} th) — ${c.roleId}">
         <img src="${getPortraitDataURL(c.id, 'senang', 96)}" alt="${c.name}" />
@@ -373,9 +373,9 @@ export class TouchControls {
     this.overlayRoot.innerHTML = `
       <div class="overlay-screen title-backdrop">
         <div class="title-card">
-          <div class="title-badge">Arc 1–3 Playable • 8-Arc Saga</div>
+          <div class="title-badge">Arc 1–4 Playable • 8-Arc Saga</div>
           <h1 class="title-heading">The Enchanted Wilds</h1>
-          <p class="title-sub">Whispering Woods • Crystal Lake • River of Lost Time</p>
+          <p class="title-sub">Woods • Lake • Lost Time • Whispering Caves</p>
           <div class="title-cast">${portraitsHTML}</div>
           <div class="title-actions">
             ${hasSave ? `<button id="btn-continue" class="sb-btn sb-btn-primary" type="button">▶ Lanjutkan${savedArcLabel}</button>` : ''}
@@ -473,7 +473,7 @@ export class TouchControls {
     }
     const allStickers = this.engine.getAllStickers();
     const currentArcNum = this.engine.arc?.arcNum || 1;
-    const unlockedArcNums = [1, 2, 3];
+    const unlockedArcNums = [1, 2, 3, 4];
 
     let bodyHTML = '';
     if (activeTab === 'stickers') {
@@ -617,20 +617,25 @@ export class TouchControls {
     const arcId = this.engine.arcId;
     const isArc1 = arcId === 'arc-01';
     const isArc2 = arcId === 'arc-02';
+    const isArc3 = arcId === 'arc-03';
     const nextMsg = this.engine.arc?.nextArc?.message || 'Petualangan berikutnya segera hadir!';
-    const badge = isArc1 ? '🌟 Arc 1 Selesai!' : isArc2 ? '💎 Arc 2 Selesai!' : '⏳ Arc 3 Selesai!';
-    const title = isArc1 ? 'Whispering Woods Pulih!' : isArc2 ? 'Crystal of Memories Bersinar!' : 'Heart of the River Pulih!';
+    const badge = isArc1 ? '🌟 Arc 1 Selesai!' : isArc2 ? '💎 Arc 2 Selesai!' : isArc3 ? '⏳ Arc 3 Selesai!' : '🖼️ Arc 4 Selesai!';
+    const title = isArc1 ? 'Whispering Woods Pulih!' : isArc2 ? 'Crystal of Memories Bersinar!' : isArc3 ? 'Heart of the River Pulih!' : 'Mural Lima Penjaga Bersinar!';
     const body = isArc1
       ? 'Cahaya Whispering Woods telah pulih dan ramalan Sylvain menggema di dalam liontin Kana!'
       : isArc2
         ? 'Kenangan sejati hutan kini terlihat, dan butiran air mulai mengalir balik menuju Sungai Waktu...'
-        : 'Chronos mengungkap rahasia Shadow King dan membuka petunjuk menuju gua kristal bawah tanah!';
-    const exploreLabel = isArc1 ? '🌳 Jelajahi Hutan' : isArc2 ? '🌊 Jelajahi Danau' : '⏳ Jelajahi Sungai';
+        : isArc3
+          ? 'Chronos mengungkap rahasia Shadow King dan membuka petunjuk menuju gua kristal bawah tanah!'
+          : 'Mural kuno mengungkap ramalan 5 anak perempuan, dan lorong menuju kerajaan makhluk ajaib telah terbuka!';
+    const exploreLabel = isArc1 ? '🌳 Jelajahi Hutan' : isArc2 ? '🌊 Jelajahi Danau' : isArc3 ? '⏳ Jelajahi Sungai' : '💎 Jelajahi Gua';
     const nextBtn = isArc1
       ? `<button id="btn-next-arc" class="sb-btn sb-btn-primary" data-next="arc-02" type="button">🌊 Lanjut ke Arc 2: Crystal Lake</button>`
       : isArc2
         ? `<button id="btn-next-arc" class="sb-btn sb-btn-primary" data-next="arc-03" type="button">⏳ Lanjut ke Arc 3: River of Lost Time</button>`
-        : '';
+        : isArc3
+          ? `<button id="btn-next-arc" class="sb-btn sb-btn-primary" data-next="arc-04" type="button">💎 Lanjut ke Arc 4: Whispering Caves</button>`
+          : '';
 
     this.overlayRoot.innerHTML = `
       <div class="overlay-screen">

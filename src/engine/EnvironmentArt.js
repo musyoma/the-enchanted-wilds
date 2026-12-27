@@ -59,7 +59,15 @@ export function bakeZoneTerrain(zone, healed = false) {
     canyon: { base: '#6E5A5E', mid: '#594654', hi: '#B08A6B', shade: '#40344A', rim: '#2B2840' },
     lost_village: healed
       ? { base: '#4F7694', mid: '#3E5E82', hi: '#9AB8C9', shade: '#2F486B', rim: '#223452' }
-      : { base: '#36456B', mid: '#2B3A67', hi: '#5E6E96', shade: '#222D52', rim: '#1A2240' }
+      : { base: '#36456B', mid: '#2B3A67', hi: '#5E6E96', shade: '#222D52', rim: '#1A2240' },
+    // === ARC 4: THE WHISPERING CAVES (#261C38, #4CE0D2, #C8A2FF) ===
+    cave_entry: { base: '#35274D', mid: '#261C38', hi: '#553E75', shade: '#1E152E', rim: '#160F22' },
+    glowworm: { base: '#2B2447', mid: '#261C38', hi: '#3C4E69', shade: '#1D152E', rim: '#140E21' },
+    under_lake: { base: '#2E264F', mid: '#261C38', hi: '#4A4373', shade: '#1E1730', rim: '#150F24' },
+    dwarven: { base: '#3A2E52', mid: '#261C38', hi: '#5F4C7A', shade: '#20172E', rim: '#171021' },
+    echo_hall: healed
+      ? { base: '#4E3B6E', mid: '#3C2D57', hi: '#8A6CA8', shade: '#2B1F42', rim: '#1E152E' }
+      : { base: '#31234A', mid: '#261C38', hi: '#503A70', shade: '#1D142E', rim: '#140E21' }
   };
   const pal = palettes[zone.theme] || palettes.sunlit;
 
@@ -126,7 +134,8 @@ export function bakeZoneTerrain(zone, healed = false) {
   if (zone.paths) {
     const isCrystal = zone.arcTheme === 'crystal';
     const isTime = zone.arcTheme === 'time';
-    ctx.fillStyle = isTime ? 'rgba(28, 30, 58, 0.34)' : isCrystal ? 'rgba(28, 72, 92, 0.28)' : 'rgba(72, 92, 54, 0.28)';
+    const isCave = zone.arcTheme === 'cave';
+    ctx.fillStyle = isCave ? 'rgba(20, 14, 34, 0.36)' : isTime ? 'rgba(28, 30, 58, 0.34)' : isCrystal ? 'rgba(28, 72, 92, 0.28)' : 'rgba(72, 92, 54, 0.28)';
     zone.paths.forEach((p) => {
       ctx.beginPath();
       ctx.ellipse(p.x, p.y + 4, p.rx + 12, p.ry + 12, 0, 0, Math.PI * 2);
@@ -134,7 +143,11 @@ export function bakeZoneTerrain(zone, healed = false) {
     });
     zone.paths.forEach((p) => {
       const g = ctx.createRadialGradient(p.x, p.y - 10, 12, p.x, p.y, Math.max(p.rx, p.ry));
-      if (isTime) {
+      if (isCave) {
+        g.addColorStop(0, '#7B679E');
+        g.addColorStop(0.72, p.color || '#5B4A78');
+        g.addColorStop(1, '#3D3054');
+      } else if (isTime) {
         g.addColorStop(0, '#F5DFAF');
         g.addColorStop(0.72, p.color || '#E8C587');
         g.addColorStop(1, '#C99658');
@@ -151,7 +164,7 @@ export function bakeZoneTerrain(zone, healed = false) {
       ctx.beginPath();
       ctx.ellipse(p.x, p.y, p.rx, p.ry, 0, 0, Math.PI * 2);
       ctx.fill();
-      ctx.strokeStyle = isTime ? 'rgba(62, 44, 39, 0.35)' : isCrystal ? 'rgba(42, 98, 118, 0.28)' : 'rgba(110, 82, 52, 0.28)';
+      ctx.strokeStyle = isCave ? 'rgba(200, 162, 255, 0.35)' : isTime ? 'rgba(62, 44, 39, 0.35)' : isCrystal ? 'rgba(42, 98, 118, 0.28)' : 'rgba(110, 82, 52, 0.28)';
       ctx.lineWidth = 3;
       ctx.setLineDash([12, 9]);
       ctx.stroke();
@@ -164,11 +177,13 @@ export function bakeZoneTerrain(zone, healed = false) {
         const sy = p.y + (rand() - 0.5) * p.ry * 1.2;
         const sw = 10 + rand() * 14;
         const sh = 6 + rand() * 8;
-        ctx.fillStyle = isTime
-          ? (i % 2 === 0 ? '#EED7A8' : '#CFA972')
-          : isCrystal
-            ? (i % 2 === 0 ? '#E5F7FA' : '#C6E4EE')
-            : (i % 2 === 0 ? '#DFD4C0' : '#CEC2AA');
+        ctx.fillStyle = isCave
+          ? (i % 2 === 0 ? '#9B85C4' : '#736096')
+          : isTime
+            ? (i % 2 === 0 ? '#EED7A8' : '#CFA972')
+            : isCrystal
+              ? (i % 2 === 0 ? '#E5F7FA' : '#C6E4EE')
+              : (i % 2 === 0 ? '#DFD4C0' : '#CEC2AA');
         ctx.strokeStyle = 'rgba(62, 44, 39, 0.32)';
         ctx.lineWidth = 1.6;
         ctx.beginPath();
@@ -689,6 +704,64 @@ export function drawDecorProp(ctx, d, flags, time) {
       ctx.beginPath(); ctx.arc(0, -4, 14, Math.PI, 0); ctx.lineTo(14, 6); ctx.lineTo(-14, 6); ctx.closePath(); ctx.fill(); ctx.stroke();
       break;
     }
+    // === ARC 4: THE WHISPERING CAVES PROPS ===
+    case 'lavender_crystal': {
+      ctx.fillStyle = 'rgba(14, 10, 26, 0.3)';
+      ctx.beginPath(); ctx.ellipse(0, 6, 36, 11, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#9D79D9';
+      ctx.beginPath(); ctx.moveTo(-26, 2); ctx.lineTo(-32, -38); ctx.lineTo(-14, -48); ctx.lineTo(-6, 2); ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#B892FF';
+      ctx.beginPath(); ctx.moveTo(6, 2); ctx.lineTo(20, -42); ctx.lineTo(32, -26); ctx.lineTo(24, 2); ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#C8A2FF';
+      ctx.beginPath(); ctx.moveTo(-14, 4); ctx.lineTo(0, -72); ctx.lineTo(16, 4); ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#F3E8FF'; ctx.globalAlpha = 0.72;
+      ctx.beginPath(); ctx.moveTo(-5, -8); ctx.lineTo(0, -58); ctx.lineTo(5, -16); ctx.closePath(); ctx.fill();
+      ctx.globalAlpha = 1;
+      break;
+    }
+    case 'glowworm_vine': {
+      ctx.strokeStyle = '#3E6B6B'; ctx.lineWidth = 4;
+      [-32, -10, 12, 34].forEach((vx, idx) => {
+        const len = 36 + (idx % 2) * 20;
+        ctx.beginPath(); ctx.moveTo(vx, -20); ctx.quadraticCurveTo(vx + Math.sin(time * 2 + idx) * 6, len * 0.4, vx, len); ctx.stroke();
+        ctx.fillStyle = '#4CE0D2';
+        ctx.beginPath(); ctx.arc(vx, len, 5 + Math.sin(time * 4 + idx) * 1.2, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(vx, len * 0.5, 3.5, 0, Math.PI * 2); ctx.fill();
+      });
+      ctx.strokeStyle = INK; ctx.lineWidth = 2.6;
+      break;
+    }
+    case 'dwarven_arch': {
+      ctx.fillStyle = '#5E5475';
+      ctx.beginPath(); ctx.roundRect(-64, -98, 26, 104, 8); ctx.roundRect(38, -98, 26, 104, 8); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#736590';
+      ctx.beginPath(); ctx.arc(0, -98, 64, Math.PI, 0); ctx.arc(0, -98, 38, 0, Math.PI, true); ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#4CE0D2';
+      ctx.beginPath(); ctx.arc(0, -142, 11, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      break;
+    }
+    case 'crystal_cart': {
+      ctx.fillStyle = '#7F5539';
+      ctx.beginPath(); ctx.roundRect(-34, -26, 68, 26, 8); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#4CE0D2';
+      ctx.beginPath(); ctx.moveTo(-22, -26); ctx.lineTo(-10, -48); ctx.lineTo(4, -26); ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#C8A2FF';
+      ctx.beginPath(); ctx.moveTo(2, -26); ctx.lineTo(14, -52); ctx.lineTo(26, -26); ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#463F3A';
+      ctx.beginPath(); ctx.arc(-20, 2, 9, 0, Math.PI * 2); ctx.arc(20, 2, 9, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      break;
+    }
+    case 'cave_lantern': {
+      ctx.fillStyle = 'rgba(14, 10, 26, 0.24)';
+      ctx.beginPath(); ctx.ellipse(0, 4, 10, 4, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#4D4263';
+      ctx.fillRect(-3.5, -46, 7, 47); ctx.strokeRect(-3.5, -46, 7, 47);
+      ctx.fillStyle = '#4CE0D2';
+      ctx.beginPath(); ctx.arc(0, -50, 11, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#C8A2FF';
+      ctx.beginPath(); ctx.arc(0, -56, 10, Math.PI, 0); ctx.closePath(); ctx.fill(); ctx.stroke();
+      break;
+    }
     default:
       break;
   }
@@ -1139,6 +1212,47 @@ export function drawHourglassPillar(ctx, x, y, num, lit, showSeq, time) {
   ctx.restore();
 }
 
+// ==================== ARC 4 LANDMARKS ====================
+export function drawIllusionWall(ctx, x, y, w, h, revealed, time) {
+  ctx.save();
+  ctx.translate(x, y);
+  if (revealed) {
+    ctx.strokeStyle = 'rgba(76, 224, 210, 0.5)'; ctx.lineWidth = 4;
+    ctx.setLineDash([8, 8]);
+    ctx.strokeRect(-w / 2, -h / 2, w, h);
+    ctx.setLineDash([]);
+  } else {
+    ctx.fillStyle = '#4B3A6B';
+    ctx.strokeStyle = INK; ctx.lineWidth = 3.5;
+    ctx.beginPath(); ctx.roundRect(-w / 2, -h / 2, w, h, 22); ctx.fill(); ctx.stroke();
+    ctx.strokeStyle = `rgba(200, 162, 255, ${0.45 + Math.sin(time * 4) * 0.3})`;
+    ctx.lineWidth = 4;
+    ctx.beginPath(); ctx.arc(0, 0, 26, 0, Math.PI * 2); ctx.stroke();
+  }
+  ctx.restore();
+}
+
+export function drawEchoCrystal(ctx, x, y, num, lit, showSeq, time) {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.strokeStyle = INK; ctx.lineWidth = 3;
+  ctx.fillStyle = lit ? '#FFE066' : '#C8A2FF';
+  ctx.beginPath();
+  ctx.moveTo(0, -76); ctx.lineTo(22, -38); ctx.lineTo(14, 2); ctx.lineTo(-14, 2); ctx.lineTo(-22, -38);
+  ctx.closePath(); ctx.fill(); ctx.stroke();
+  if (showSeq || lit) {
+    ctx.fillStyle = INK; ctx.font = '800 20px Fredoka, sans-serif';
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText(String(num), 0, -34);
+  }
+  if (showSeq && !lit) {
+    ctx.strokeStyle = `rgba(76, 224, 210, ${0.5 + Math.sin(time * 5 + num) * 0.4})`;
+    ctx.lineWidth = 4;
+    ctx.beginPath(); ctx.arc(0, -38, 28, 0, Math.PI * 2); ctx.stroke();
+  }
+  ctx.restore();
+}
+
 // ==================== OGU-STYLE WATERCOLOR SKETCH POSTCARDS ====================
 export function getSketchDataURL(sketchId, unlocked = true, w = 280, h = 160) {
   const key = `${sketchId}_${unlocked ? 1 : 0}_${w}x${h}`;
@@ -1191,7 +1305,12 @@ export function getSketchDataURL(sketchId, unlocked = true, w = 280, h = 160) {
     sketch_marsh: ['#2B4A5E', '#72EFDD'],
     sketch_waterfall: ['#2B3A67', '#90E0EF'],
     sketch_canyon: ['#40344A', '#E8A85A'],
-    sketch_lost_village: ['#2B3A67', '#F7C97E']
+    sketch_lost_village: ['#2B3A67', '#F7C97E'],
+    sketch_cave_entry: ['#261C38', '#C8A2FF'],
+    sketch_glowworm: ['#261C38', '#4CE0D2'],
+    sketch_under_lake: ['#261C38', '#736096'],
+    sketch_dwarven: ['#3A2E52', '#C8A2FF'],
+    sketch_echo_hall: ['#261C38', '#FFE066']
   };
   const [s1, s2] = skies[sketchId] || skies.sketch_entrance;
   const sky = ctx.createLinearGradient(0, 0, 0, h);
@@ -1276,6 +1395,22 @@ export function getSketchDataURL(sketchId, unlocked = true, w = 280, h = 160) {
   } else if (sketchId === 'sketch_lost_village') {
     drawDecorProp(ctx, { type: 'ancient_house', x: w * 0.32, y: h * 0.88, scale: 0.68 }, {}, 0);
     drawDecorProp(ctx, { type: 'ancient_house', x: w * 0.68, y: h * 0.88, scale: 0.68 }, {}, 0);
+  } else if (sketchId === 'sketch_cave_entry') {
+    drawDecorProp(ctx, { type: 'lavender_crystal', x: w * 0.3, y: h * 0.88, scale: 0.85 }, {}, 0);
+    drawDecorProp(ctx, { type: 'lavender_crystal', x: w * 0.72, y: h * 0.88, scale: 0.85 }, {}, 0);
+  } else if (sketchId === 'sketch_glowworm') {
+    drawDecorProp(ctx, { type: 'glowworm_vine', x: w * 0.5, y: h * 0.36, scale: 1.3 }, {}, 0);
+  } else if (sketchId === 'sketch_under_lake') {
+    ctx.fillStyle = '#4A4373'; ctx.fillRect(0, h * 0.58, w, h * 0.42);
+    ctx.fillStyle = '#4CE0D2'; ctx.strokeStyle = INK; ctx.lineWidth = 3;
+    [0.3, 0.5, 0.7].forEach((px) => { ctx.beginPath(); ctx.ellipse(w * px, h * 0.78, 22, 11, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); });
+  } else if (sketchId === 'sketch_dwarven') {
+    drawDecorProp(ctx, { type: 'dwarven_arch', x: w * 0.5, y: h * 0.9, scale: 0.78 }, {}, 0);
+    drawDecorProp(ctx, { type: 'crystal_cart', x: w * 0.5, y: h * 0.88, scale: 0.62 }, {}, 0);
+  } else if (sketchId === 'sketch_echo_hall') {
+    drawEchoCrystal(ctx, w * 0.28, h * 0.86, 1, true, true, 0);
+    drawEchoCrystal(ctx, w * 0.72, h * 0.86, 2, true, true, 0);
+    ctx.fillStyle = '#FFE066'; ctx.beginPath(); ctx.arc(w * 0.5, h * 0.48, 22, 0, Math.PI * 2); ctx.fill();
   }
   ctx.restore();
 

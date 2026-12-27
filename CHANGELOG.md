@@ -4,6 +4,26 @@ Semua perubahan penting pada proyek **The Enchanted Wilds** dicatat di dokumen i
 
 ---
 
+## [1.2.1] — Hotfix Collider Jembatan Bertahap & Jangkauan Power (Arc 1–4)
+
+### Perbaikan Bug Gameplay (Anti-Softlock)
+- **Collider Pijakan & Jembatan Sungai Individual (`src/engine/GameEngine.js`):** Menambahkan helper `_resolveSteppingRiverCollision` dan `_resolveBridgeRiverCollision` agar setiap pijakan yang telah mekar/terbuka langsung membuka akses jalan secara bertahap dan mulus (tanpa celah air tak terlihat di tepi sungai dan tanpa *snap-back* ke tepi barat saat bergerak diagonal atau menunggu pijakan berikutnya) dengan koridor jalan lega (~144px) untuk *leader* + 4 anggota *party*.
+- **Audit Penuh Seluruh Zona Penyeberangan Arc 1–4:** Diterapkan pada *Fairy Meadow* (Arc 1), *Moonlight Shore* & *Mermaid's Garden* (Arc 2), *The Singing River* & *Crocodile Marsh* (Arc 3), *The Underground Lake* (Arc 4), serta pelebaran bukaan jembatan bunga *The Broken Bridge & Altar* (Arc 1, dari 144px menjadi 168px).
+- **Perluasan & Pengamanan Jangkauan Power (Arc 1–4):** Memperlebar radius efektif *Ancient Light* (Kana), *Heart of Bloom* (Mikayla), *Pathfinder's Insight* (Aisy), dan *Nature Whisper* (Fatima) beserta gelombang visualnya (`aisy: 260`, `salma: 125`, `mikayla: 280`, `fatima: 260`, `kana: 310`). Khusus rangkaian pijakan sungai (*lotus*, *coral*, *buaya*, *lumut cahaya*), jangkauan diperluas ke `390px` dengan deduplikasi SFX/*Auto-Save* per aktivasi sehingga pemain dapat menyeberang baik secara bertahap satu per satu maupun langsung menjangkau kuncup di depan mereka.
+
+---
+
+## [1.2.0] — Ekspansi Arc 4: *The Whispering Caves*
+
+### Fitur & Konten Baru
+- **`src/data/arc-04.json`** — 5 lokasi gua bawah tanah yang saling terhubung: *The Crystal Entrance* (dinding ilusi rahasia), *Glowworm Cavern*, *The Underground Lake*, *The Forgotten Dwarven City*, dan *The Hall of Echoes*.
+- **9 Tahap & Teka-Teki Kolaborasi 5 Karakter:** Menyingkap dinding ilusi (Aisy), mengusir kabut & memanggil *glowworm* (Kana + Fatima), menahan kerikil kristal & menumbuhkan lumut cahaya (Salma + Mikayla), misi sampingan **3 Crystal Sprite** (Aisy + Fatima + Mikayla), Mini Boss **Echo Golem** (siklus 3× hingga membungkuk ramah), Main Boss **5 Kristal Gema** untuk mengungkap **Mural 5 Penjaga**, Kemah Gua, dan *cliffhanger* menuju **Arc 5: The Kingdom of Forgotten Creatures**.
+- **Color Scripting Ungu Gelap, Biru Neon & Lavender (`EnvironmentArt.js`, `Renderer.js`):** Palet `#261C38`, `#4CE0D2`, `#C8A2FF`, sinar kristal diagonal, kunang-kunang/glowworm neon, halo lentera gua, serta prop baru (`lavender_crystal`, `glowworm_vine`, `dwarven_arch`, `crystal_cart`, `cave_lantern`, `illusion_wall`, `echo_crystal`).
+- **Audio Baru (`AudioManager.js`):** BGM `cave_crystal` dan `cave_boss` bernuansa gua kristal hangat dengan gema marimba/bell lembut.
+- **Koleksi Baru & Integrasi Peta:** 4 stiker baru (*Glowworm*, *Crystal Sprite*, *Echo Golem*, *Mural 5 Penjaga*) + 5 sketsa pemandangan baru (total **18 Stiker** & **20 Sketsa**), penanda **Arc 4 Playable** di Peta 8 Arc, tombol **`💎 Lanjut ke Arc 4: Whispering Caves`** dari penutup Arc 3, dan *Auto-Save* lintas Arc.
+
+---
+
 ## [1.1.0] — Ekspansi Arc 3: *The River of Lost Time*
 
 ### Fitur & Konten Baru
