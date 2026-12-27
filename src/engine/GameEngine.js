@@ -40,6 +40,7 @@ export class GameEngine {
     this.arc3Flags = this._createDefaultArc3Flags();
     this.arc4Flags = this._createDefaultArc4Flags();
     this.arc5Flags = this._createDefaultArc5Flags();
+    this.arc6Flags = this._createDefaultArc6Flags();
     this.relicsUpgraded = false;
 
     this.boarState = { step: 'shield', hits: 0, telegraph: 2.2, sleeping: false };
@@ -52,6 +53,8 @@ export class GameEngine {
     this.muralState = { phase: 'insight', sequenceVisible: false, litCrystals: [], windHits: 0, windTelegraph: 2.2, glowDone: false, mossDone: false };
     this.griffinState = { step: 'shield', hits: 0, telegraph: 2.2, sleeping: false };
     this.councilState = { phase: 'insight', sequenceVisible: false, litPillars: [], windHits: 0, windTelegraph: 2.2, whisperDone: false, bloomDone: false };
+    this.knightState = { step: 'shield', hits: 0, telegraph: 2.2, sleeping: false };
+    this.kingState = { step: 'shield', hits: 0, telegraph: 2.2, finished: false };
     this.windActive = false;
     this.windClock = 0;
 
@@ -211,6 +214,33 @@ export class GameEngine {
     };
   }
 
+  _createDefaultArc6Flags() {
+    return {
+      openingShown: false,
+      fogs: [false, false],
+      blackwoodTrail: false,
+      blackwoodDone: false,
+      valleyIntroShown: false,
+      wisps: ['scared', 'scared', 'scared'],
+      valleyDone: false,
+      swampIntroShown: false,
+      swampTrail: false,
+      swamp: ['mist', 'mist', 'mist'],
+      swampDone: false,
+      graveIntroShown: false,
+      lantern1: false,
+      lantern2: false,
+      lantern3: false,
+      lanternsLit: 0,
+      ravenOpened: false,
+      castleIntroShown: false,
+      knightCalmed: false,
+      kingIntroShown: false,
+      escapedCastle: false,
+      arcCompleted: false
+    };
+  }
+
   getPowerRange(base) {
     return Math.round(base * (this.relicsUpgraded ? 1.2 : 1));
   }
@@ -262,6 +292,7 @@ export class GameEngine {
     this.arc3Flags = this._createDefaultArc3Flags();
     this.arc4Flags = this._createDefaultArc4Flags();
     this.arc5Flags = this._createDefaultArc5Flags();
+    this.arc6Flags = this._createDefaultArc6Flags();
     this.relicsUpgraded = false;
     this.boarState = { step: 'shield', hits: 0, telegraph: 2.2, sleeping: false };
     this.altarState = { phase: 'insight', sequenceVisible: false, litPillars: [], windHits: 0, windTelegraph: 2.2, firefliesDone: false, vinesDone: false };
@@ -269,6 +300,8 @@ export class GameEngine {
     this.mirrorState = { phase: 'insight', sequenceVisible: false, litMirrors: [], windHits: 0, windTelegraph: 2.2, bubblesDone: false, vinesDone: false };
     this.griffinState = { step: 'shield', hits: 0, telegraph: 2.2, sleeping: false };
     this.councilState = { phase: 'insight', sequenceVisible: false, litPillars: [], windHits: 0, windTelegraph: 2.2, whisperDone: false, bloomDone: false };
+    this.knightState = { step: 'shield', hits: 0, telegraph: 2.2, sleeping: false };
+    this.kingState = { step: 'shield', hits: 0, telegraph: 2.2, finished: false };
     this.party.leaderId = 'aisy';
     this.party.order = ['aisy', 'salma', 'mikayla', 'fatima', 'kana'];
     this.mode = 'PLAYING';
@@ -333,6 +366,17 @@ export class GameEngine {
         this.arc5Flags.openingShown = true;
         this.playDialogue('arc5_opening');
       }
+    } else if (targetArcId === 'arc-06') {
+      this.flags.hasGear = true;
+      this.relicsUpgraded = true;
+      this.arc6Flags = this._createDefaultArc6Flags();
+      this.knightState = { step: 'shield', hits: 0, telegraph: 2.2, sleeping: false };
+      this.kingState = { step: 'shield', hits: 0, telegraph: 2.2, finished: false };
+      this.enterZone(nextArc.startZone, nextArc.startPosition.x, nextArc.startPosition.y, 'right', false);
+      if (!this.arc6Flags.openingShown) {
+        this.arc6Flags.openingShown = true;
+        this.playDialogue('arc6_opening');
+      }
     } else {
       this.enterZone(nextArc.startZone, nextArc.startPosition.x, nextArc.startPosition.y, 'up', false);
     }
@@ -362,7 +406,8 @@ export class GameEngine {
     this.arc3Flags = { ...this._createDefaultArc3Flags(), ...(saved.arc3Flags || {}) };
     this.arc4Flags = { ...this._createDefaultArc4Flags(), ...(saved.arc4Flags || {}) };
     this.arc5Flags = { ...this._createDefaultArc5Flags(), ...(saved.arc5Flags || {}) };
-    this.relicsUpgraded = Boolean(saved.relicsUpgraded || this.arc5Flags.peaceRestored);
+    this.arc6Flags = { ...this._createDefaultArc6Flags(), ...(saved.arc6Flags || {}) };
+    this.relicsUpgraded = Boolean(saved.relicsUpgraded || this.arc5Flags.peaceRestored || this.arcId === 'arc-06');
     this.boarState = saved.boarState || { step: 'shield', hits: 0, telegraph: 2.2, sleeping: Boolean(this.flags.boarCalmed) };
     this.altarState = saved.altarState || {
       phase: this.flags.forestHealed ? 'done' : 'insight',
@@ -393,6 +438,8 @@ export class GameEngine {
       sequenceVisible: false, litPillars: [], windHits: 0, windTelegraph: 2.2,
       whisperDone: this.arc5Flags.peaceRestored, bloomDone: this.arc5Flags.peaceRestored
     };
+    this.knightState = saved.knightState || { step: 'shield', hits: 0, telegraph: 2.2, sleeping: Boolean(this.arc6Flags.knightCalmed) };
+    this.kingState = saved.kingState || { step: 'shield', hits: 0, telegraph: 2.2, finished: Boolean(this.arc6Flags.escapedCastle) };
 
     const zid = saved.zoneId && this.arc.zones[saved.zoneId] ? saved.zoneId : this.arc.startZone;
     const z = this.arc.zones[zid];
@@ -428,6 +475,7 @@ export class GameEngine {
       arc3Flags: this.arc3Flags,
       arc4Flags: this.arc4Flags,
       arc5Flags: this.arc5Flags,
+      arc6Flags: this.arc6Flags,
       relicsUpgraded: this.relicsUpgraded,
       boarState: this.boarState,
       altarState: this.altarState,
@@ -439,6 +487,8 @@ export class GameEngine {
       muralState: this.muralState,
       griffinState: this.griffinState,
       councilState: this.councilState,
+      knightState: this.knightState,
+      kingState: this.kingState,
       pos: { x: Math.round(this.party.leader.x), y: Math.round(this.party.leader.y) }
     });
   }
@@ -466,7 +516,7 @@ export class GameEngine {
       this.cam.x = this.party.leader.x;
       this.cam.y = this.party.leader.y;
 
-      const bgm = this.flags.forestHealed && zoneId === 'broken_bridge_altar'
+      const bgm = (this.flags.forestHealed && zoneId === 'broken_bridge_altar') || (this.arc6Flags.escapedCastle && zoneId === 'shadow_castle')
         ? 'resolution'
         : this.arc5Flags.peaceRestored && zoneId === 'royal_tree_palace'
           ? 'kingdom_fairy'
@@ -567,6 +617,22 @@ export class GameEngine {
       this.arc5Flags.palaceIntroShown = true;
       this.stage = Math.max(this.stage, 6);
       this.playDialogue('palace_enter');
+    } else if (zoneId === 'valley_lost_souls' && !this.arc6Flags.valleyIntroShown) {
+      this.arc6Flags.valleyIntroShown = true;
+      this.stage = Math.max(this.stage, 3);
+      this.playDialogue('valley_enter');
+    } else if (zoneId === 'silent_swamp' && !this.arc6Flags.swampIntroShown) {
+      this.arc6Flags.swampIntroShown = true;
+      this.stage = Math.max(this.stage, 4);
+      this.playDialogue('swamp_enter');
+    } else if (zoneId === 'forgotten_graveyard' && !this.arc6Flags.graveIntroShown) {
+      this.arc6Flags.graveIntroShown = true;
+      this.stage = Math.max(this.stage, 5);
+      this.playDialogue('graveyard_enter');
+    } else if (zoneId === 'shadow_castle' && !this.arc6Flags.castleIntroShown) {
+      this.arc6Flags.castleIntroShown = true;
+      this.stage = Math.max(this.stage, 6);
+      this.playDialogue('castle_enter');
     }
   }
 
@@ -712,6 +778,10 @@ export class GameEngine {
   }
 
   _applyPowerToWorld(charId, x, y) {
+    if (this.arcId === 'arc-06') {
+      this._applyArc6Power(charId, x, y);
+      return;
+    }
     if (this.arcId === 'arc-05') {
       this._applyArc5Power(charId, x, y);
       return;
@@ -866,6 +936,207 @@ export class GameEngine {
         }
       }
     }
+  }
+
+  _applyArc6Power(charId, x, y) {
+    const z = this.getCurrentZone();
+
+    if (this.zoneId === 'blackwood_forest') {
+      if (charId === 'aisy' && !this.arc6Flags.blackwoodTrail) {
+        this.arc6Flags.blackwoodTrail = true;
+        this.audio.playSFX('puzzle_solve');
+        this.persistSave();
+      }
+      if (charId === 'kana') {
+        let changed = false;
+        let allClearedNow = false;
+        z.props.shadowFogs.forEach((sf, idx) => {
+          if (!this.arc6Flags.fogs[idx] && Math.hypot(x - sf.x, y - sf.y) < this.getPowerRange(290)) {
+            this.arc6Flags.fogs[idx] = true;
+            changed = true;
+            this.stage = Math.max(this.stage, 2);
+            this.renderer.spawnSparkles(sf.x, sf.y, '#FFD166', 24);
+            if (this.arc6Flags.fogs.every(Boolean)) {
+              this.arc6Flags.blackwoodDone = true;
+              allClearedNow = true;
+            }
+          }
+        });
+        if (changed) {
+          this.audio.playSFX('puzzle_solve');
+          if (allClearedNow) this.playDialogue('blackwood_fog_cleared');
+          this.persistSave();
+        }
+      }
+    }
+
+    if (this.zoneId === 'valley_lost_souls') {
+      let changed = false;
+      let playHint = false;
+      let allShiningNow = false;
+      z.props.wisps.forEach((w, idx) => {
+        if (Math.hypot(x - w.x, y - w.y) < this.getPowerRange(260)) {
+          const st = this.arc6Flags.wisps[idx];
+          if (charId === 'mikayla' && st === 'scared') {
+            this.arc6Flags.wisps[idx] = 'calm';
+            changed = true;
+            this.renderer.spawnSparkles(w.x, w.y, '#FFADAD', 20);
+            if (idx === 0) playHint = true;
+          } else if (charId === 'fatima' && st === 'calm') {
+            this.arc6Flags.wisps[idx] = 'shining';
+            changed = true;
+            this.renderer.spawnSparkles(w.x, w.y, '#FFD166', 24);
+            this.unlockSticker('friendly_wisp');
+            if (this.arc6Flags.wisps.every((v) => v === 'shining')) {
+              this.arc6Flags.valleyDone = true;
+              allShiningNow = true;
+            }
+          }
+        }
+      });
+      if (changed) {
+        this.audio.playSFX('puzzle_solve');
+        if (allShiningNow) this.playDialogue('valley_done');
+        else if (playHint) this.playDialogue('wisp_calm_hint');
+        this.persistSave();
+      }
+    }
+
+    if (this.zoneId === 'silent_swamp') {
+      if (charId === 'aisy' && !this.arc6Flags.swampTrail) {
+        this.arc6Flags.swampTrail = true;
+        this.audio.playSFX('puzzle_solve');
+        this.persistSave();
+      }
+      let changed = false;
+      let playHint = false;
+      let allDoneNow = false;
+      z.props.swampPads.forEach((pad, idx) => {
+        if (Math.hypot(x - pad.x, y - pad.y) < this.getPowerRange(390)) {
+          const st = this.arc6Flags.swamp[idx];
+          if (charId === 'kana' && st === 'mist') {
+            this.arc6Flags.swamp[idx] = 'bare';
+            changed = true;
+            this.renderer.spawnSparkles(pad.x, pad.y, '#FFD166', 20);
+            if (idx === 0) playHint = true;
+          } else if (charId === 'mikayla' && st === 'bare') {
+            this.arc6Flags.swamp[idx] = 'bloom';
+            changed = true;
+            this.renderer.spawnSparkles(pad.x, pad.y, '#FFADAD', 24);
+            if (this.arc6Flags.swamp.every((v) => v === 'bloom')) {
+              this.arc6Flags.swampDone = true;
+              allDoneNow = true;
+            }
+          }
+        }
+      });
+      if (changed) {
+        this.audio.playSFX('puzzle_solve');
+        if (allDoneNow) this.playDialogue('swamp_done');
+        else if (playHint) this.playDialogue('swamp_mist_hint');
+        this.persistSave();
+      }
+    }
+
+    if (this.zoneId === 'forgotten_graveyard') {
+      if (charId === 'aisy' && !this.arc6Flags.lantern1 && Math.hypot(x - z.props.lantern1Map.x, y - z.props.lantern1Map.y) < this.getPowerRange(250)) {
+        this.arc6Flags.lantern1 = true;
+        this._recordGraveLantern('grave_lantern_1', z.props.lantern1Map);
+      }
+      if (charId === 'kana' && !this.arc6Flags.lantern2 && Math.hypot(x - z.props.lantern2Mist.x, y - z.props.lantern2Mist.y) < this.getPowerRange(250)) {
+        this.arc6Flags.lantern2 = true;
+        this._recordGraveLantern('grave_lantern_2', z.props.lantern2Mist);
+      }
+      if (charId === 'mikayla' && !this.arc6Flags.lantern3 && Math.hypot(x - z.props.lantern3Wisp.x, y - z.props.lantern3Wisp.y) < this.getPowerRange(250)) {
+        this.arc6Flags.lantern3 = true;
+        this._recordGraveLantern('grave_lantern_3', z.props.lantern3Wisp);
+      }
+      if (charId === 'fatima' && this.arc6Flags.lanternsLit >= 3 && !this.arc6Flags.ravenOpened && Math.hypot(x - z.props.gateRaven.x, y - z.props.gateRaven.y) < this.getPowerRange(260)) {
+        this.arc6Flags.ravenOpened = true;
+        this.audio.playSFX('puzzle_solve');
+        this.renderer.spawnSparkles(z.props.gateRaven.x, z.props.gateRaven.y - 20, '#FFD166', 28);
+        this.unlockSticker('gate_raven');
+        this.playDialogue('raven_opened');
+        this.persistSave();
+      }
+    }
+
+    if (this.zoneId === 'shadow_castle') {
+      const kp = z.props.shadowKnight;
+      if (!this.knightState.sleeping && Math.hypot(x - kp.x, y - kp.y) < this.getPowerRange(290)) {
+        if (this.knightState.step === 'light' && charId === 'kana') {
+          this.knightState.step = 'bloom';
+          this.audio.playSFX('puzzle_solve');
+          this.renderer.spawnSparkles(kp.x, kp.y - 20, '#FFD166', 22);
+          if (this.knightState.hits === 0) this.playDialogue('knight_light_ok');
+        } else if (this.knightState.step === 'bloom' && charId === 'mikayla') {
+          this.knightState.hits += 1;
+          this.renderer.spawnSparkles(kp.x, kp.y - 20, '#FFADAD', 26);
+          if (this.knightState.hits >= 3) {
+            this.knightState.sleeping = true;
+            this.arc6Flags.knightCalmed = true;
+            this.stage = Math.max(this.stage, 7);
+            this.audio.playSFX('puzzle_solve');
+            this.unlockSticker('shadow_knight');
+            this.playDialogue('knight_calmed');
+            this.persistSave();
+          } else {
+            this.knightState.step = 'shield';
+            this.knightState.telegraph = 2.0;
+            this.onToast(`Shadow Knight mulai tenang (${this.knightState.hits}/3)!`);
+          }
+        }
+      }
+
+      const ac = z.props.altarCenter;
+      if (this.knightState.sleeping && !this.kingState.finished && Math.hypot(x - ac.x, y - ac.y) < this.getPowerRange(340)) {
+        if (this.kingState.step === 'light' && charId === 'kana') {
+          this.kingState.step = 'team';
+          this.audio.playSFX('puzzle_solve');
+          this.renderer.spawnSparkles(ac.x, ac.y - 20, '#FFD166', 32);
+          const nextName = this.kingState.hits === 0 ? 'Aisy' : this.kingState.hits === 1 ? 'Fatima' : 'Mikayla';
+          this.onToast(`Cahaya Kana menahan bayangan! Sekarang giliran ${nextName}!`);
+        } else if (this.kingState.step === 'team' && (charId === 'aisy' || charId === 'fatima' || charId === 'mikayla')) {
+          this.kingState.hits += 1;
+          this.renderer.spawnSparkles(ac.x, ac.y - 20, '#F4D35E', 34);
+          if (this.kingState.hits >= 3) {
+            this._completeShadowEncounter();
+          } else {
+            this.kingState.step = 'shield';
+            this.kingState.telegraph = 2.0;
+            this.playDialogue(this.kingState.hits === 1 ? 'king_cycle_1' : 'king_cycle_2');
+          }
+        }
+      }
+    }
+  }
+
+  _recordGraveLantern(dialogueKey, pos) {
+    this.arc6Flags.lanternsLit = [this.arc6Flags.lantern1, this.arc6Flags.lantern2, this.arc6Flags.lantern3].filter(Boolean).length;
+    this.audio.playSFX('puzzle_solve');
+    this.renderer.spawnSparkles(pos.x, pos.y - 20, '#FFD166', 24);
+    this.playDialogue(dialogueKey, () => {
+      if (this.arc6Flags.lanternsLit >= 3) this.playDialogue('grave_lanterns_done');
+    });
+    this.persistSave();
+  }
+
+  _completeShadowEncounter() {
+    this.kingState.finished = true;
+    this.arc6Flags.escapedCastle = true;
+    this.stage = 8;
+    this.audio.playSFX('shatter');
+    this.audio.playBGM('resolution');
+    this.cam.shake = 10;
+    const ac = this.getCurrentZone().props.altarCenter;
+    this.renderer.spawnWave(ac.x, ac.y - 30, 420, '#5BC0EB', 16);
+    this.renderer.spawnWave(ac.x, ac.y - 30, 360, '#FFD166', 12);
+    this.renderer.spawnSparkles(ac.x, ac.y - 30, '#FFD166', 44);
+    this.unlockSticker('shadow_king');
+    this._maybeShowChapter('epilog_6');
+    this.playDialogue('king_reveal_escape', () => {
+      this.playDialogue('escape_resolution', () => this.persistSave());
+    });
   }
 
   _applyArc5Power(charId, x, y) {
@@ -1639,6 +1910,9 @@ export class GameEngine {
       }
     }
 
+    if (this.arcId === 'arc-06') {
+      return this._computeArc6InteractTarget(z, d);
+    }
     if (this.arcId === 'arc-05') {
       return this._computeArc5InteractTarget(z, d);
     }
@@ -1754,6 +2028,25 @@ export class GameEngine {
       }
     }
 
+    return null;
+  }
+
+  _computeArc6InteractTarget(z, d) {
+    if (this.zoneId === 'shadow_castle' && this.arc6Flags.escapedCastle && d(z.props.campfire.x, z.props.campfire.y) < 115) {
+      return {
+        x: z.props.campfire.x, y: z.props.campfire.y, label: 'Kemah Pelarian',
+        onInteract: () => {
+          this.stage = 9;
+          this.arc6Flags.arcCompleted = true;
+          this.persistSave();
+          this.playDialogue('shadow_cliffhanger', () => {
+            this.mode = 'CLIFFHANGER';
+            this.onShowCliffhanger();
+            this.emitHUD();
+          });
+        }
+      };
+    }
     return null;
   }
 
@@ -1980,6 +2273,39 @@ export class GameEngine {
   }
 
   _computeSmartHint() {
+    if (this.arcId === 'arc-06') {
+      if (this.zoneId === 'blackwood_forest') return this.arc6Flags.blackwoodDone ? { char: 'aisy', icon: '➡️' } : { char: 'kana', icon: '✨' };
+      if (this.zoneId === 'valley_lost_souls') {
+        const idx = this.arc6Flags.wisps.findIndex((s) => s !== 'shining');
+        if (idx >= 0) return this.arc6Flags.wisps[idx] === 'scared' ? { char: 'mikayla', icon: '🌸' } : { char: 'fatima', icon: '🔔' };
+        return { char: 'aisy', icon: '➡️' };
+      }
+      if (this.zoneId === 'silent_swamp') {
+        const idx = this.arc6Flags.swamp.findIndex((s) => s !== 'bloom');
+        if (idx >= 0) return this.party.leader.x < 500 ? { char: 'salma', icon: '🛡️' } : (this.arc6Flags.swamp[idx] === 'mist' ? { char: 'kana', icon: '✨' } : { char: 'mikayla', icon: '🌸' });
+        return { char: 'aisy', icon: '➡️' };
+      }
+      if (this.zoneId === 'forgotten_graveyard') {
+        if (!this.arc6Flags.lantern1) return { char: 'aisy', icon: '🧭' };
+        if (!this.arc6Flags.lantern2) return { char: 'kana', icon: '✨' };
+        if (!this.arc6Flags.lantern3) return { char: 'mikayla', icon: '🌸' };
+        if (!this.arc6Flags.ravenOpened) return { char: 'fatima', icon: '🔔' };
+        return { char: 'aisy', icon: '➡️' };
+      }
+      if (this.zoneId === 'shadow_castle') {
+        if (!this.knightState.sleeping) {
+          if (this.knightState.step === 'shield') return { char: 'salma', icon: '🛡️' };
+          if (this.knightState.step === 'light') return { char: 'kana', icon: '✨' };
+          return { char: 'mikayla', icon: '🌸' };
+        }
+        if (!this.kingState.finished) {
+          if (this.kingState.step === 'shield') return { char: 'salma', icon: '🛡️' };
+          if (this.kingState.step === 'light') return { char: 'kana', icon: '✨' };
+          return this.kingState.hits === 0 ? { char: 'aisy', icon: '🧭' } : this.kingState.hits === 1 ? { char: 'fatima', icon: '🔔' } : { char: 'mikayla', icon: '🌸' };
+        }
+        return { char: 'kana', icon: '🔥' };
+      }
+    }
     if (this.arcId === 'arc-05') {
       if (this.zoneId === 'dragon_valley') {
         if (this.arc5Flags.nests.some((s) => s === 'mist')) return this.party.leader.x > 500 ? { char: 'kana', icon: '✨' } : { char: 'salma', icon: '🛡️' };
@@ -2224,6 +2550,15 @@ export class GameEngine {
     let y = Math.max(radius + 14, Math.min(z.height - radius - 14, ty));
     const boxes = [...(z.walls || [])];
 
+    if (this.zoneId === 'silent_swamp' && z.river) {
+      ({ x, y } = this._resolveSteppingRiverCollision(
+        x, y, radius, z.river, z.props.swampPads, this.arc6Flags.swamp.map((s) => s === 'bloom'), prevX
+      ));
+    }
+    if (this.zoneId === 'shadow_castle' && !this.knightState.sleeping) {
+      const tb = z.props.thornBarrier;
+      boxes.push({ x: tb.x - tb.w / 2, y: tb.y - tb.h / 2, w: tb.w, h: tb.h });
+    }
     if (this.zoneId === 'fairy_kingdom' && z.river) {
       ({ x, y } = this._resolveSteppingRiverCollision(
         x, y, radius, z.river, z.props.rainbowPads, this.arc5Flags.rainbow.map((s) => s === 'bloom'), prevX
@@ -2426,6 +2761,10 @@ export class GameEngine {
   }
 
   _updateZoneTriggers(dt) {
+    if (this.arcId === 'arc-06') {
+      this._updateArc6Triggers(dt);
+      return;
+    }
     if (this.arcId === 'arc-05') {
       this._updateArc5Triggers(dt);
       return;
@@ -2528,6 +2867,75 @@ export class GameEngine {
           } else if (!this.party.isBouncing() && this.party.triggerBounce(l.x - ac.x, l.y - ac.y)) {
             this.audio.playSFX('bounce');
             this.cam.shake = 6;
+          }
+        }
+      }
+    }
+  }
+
+  _updateArc6Triggers(dt) {
+    const z = this.getCurrentZone();
+    const l = this.party.leader;
+
+    if (this.zoneId === 'blackwood_forest' && this.arc6Flags.blackwoodDone && this.portalCooldown <= 0 &&
+        Math.hypot(l.x - z.props.portalExit.x, l.y - z.props.portalExit.y) < z.props.portalExit.r) {
+      this.enterZone('valley_lost_souls', 245, 460, 'right');
+    }
+    if (this.zoneId === 'valley_lost_souls' && this.arc6Flags.valleyDone && this.portalCooldown <= 0 &&
+        Math.hypot(l.x - z.props.portalExit.x, l.y - z.props.portalExit.y) < z.props.portalExit.r) {
+      this.enterZone('silent_swamp', 245, 460, 'right');
+    }
+    if (this.zoneId === 'silent_swamp') {
+      this.windClock += dt;
+      this.windActive = !this.arc6Flags.swampDone && (this.windClock % 3.6) < 2.2;
+      const wz = z.props.windZone;
+      if (this.windActive && l.x > wz.x && l.x < wz.x + wz.w && l.y > wz.y && l.y < wz.y + wz.h) {
+        if (!this.party.isShielded() && !this.party.isBouncing() && this.party.triggerBounce(-1, 0)) {
+          this.audio.playSFX('bounce'); this.cam.shake = 5;
+        }
+      }
+      if (this.portalCooldown <= 0 && Math.hypot(l.x - z.props.portalExit.x, l.y - z.props.portalExit.y) < z.props.portalExit.r) {
+        this.enterZone('forgotten_graveyard', 245, 470, 'right');
+      }
+    }
+    if (this.zoneId === 'forgotten_graveyard' && this.arc6Flags.ravenOpened && this.portalCooldown <= 0 &&
+        Math.hypot(l.x - z.props.portalExit.x, l.y - z.props.portalExit.y) < z.props.portalExit.r) {
+      this.enterZone('shadow_castle', 700, 1370, 'up');
+    }
+    if (this.zoneId === 'shadow_castle') {
+      const kp = z.props.shadowKnight;
+      if (!this.knightState.sleeping && this.knightState.step === 'shield') {
+        this.knightState.telegraph -= dt;
+        if (this.knightState.telegraph <= 0) {
+          this.knightState.telegraph = 2.4;
+          if (Math.hypot(l.x - kp.x, l.y - kp.y) < 260) {
+            if (this.party.isShielded()) {
+              this.knightState.step = 'light';
+              this.audio.playSFX('puzzle_solve');
+              this.renderer.spawnSparkles(l.x, l.y - 20, '#5BC0EB', 20);
+              if (this.knightState.hits === 0) this.playDialogue('knight_shield_ok');
+            } else if (!this.party.isBouncing() && this.party.triggerBounce(l.x - kp.x, l.y - kp.y)) {
+              this.audio.playSFX('bounce'); this.cam.shake = 6;
+            }
+          }
+        }
+      }
+      const ac = z.props.altarCenter;
+      if (this.knightState.sleeping && !this.arc6Flags.kingIntroShown && l.y < 680) {
+        this.arc6Flags.kingIntroShown = true;
+        this.playDialogue('king_intro');
+      }
+      if (this.arc6Flags.kingIntroShown && !this.kingState.finished && this.kingState.step === 'shield') {
+        this.kingState.telegraph -= dt;
+        if (this.kingState.telegraph <= 0) {
+          this.kingState.telegraph = 2.5;
+          if (this.party.isShielded()) {
+            this.kingState.step = 'light';
+            this.audio.playSFX('puzzle_solve');
+            this.renderer.spawnSparkles(l.x, l.y - 20, '#5BC0EB', 24);
+            this.onToast('Gelombang Shadow King tertangkis! Balas dengan Cahaya Kana!');
+          } else if (!this.party.isBouncing() && this.party.triggerBounce(l.x - ac.x, l.y - ac.y)) {
+            this.audio.playSFX('bounce'); this.cam.shake = 6;
           }
         }
       }
@@ -2893,6 +3301,12 @@ export class GameEngine {
         const kMap = { insight: 0, waves: 1, whisper: 2, bloom: 3, light: 3, done: 4 };
         bossInfo = { label: '5 Pilar Persatuan', total: 4, done: kMap[this.councilState.phase] || 0 };
       }
+    } else if (this.zoneId === 'shadow_castle' && this.mode === 'PLAYING') {
+      if (!this.knightState.sleeping) {
+        bossInfo = { label: 'Shadow Knight', total: 3, done: this.knightState.hits };
+      } else if (!this.kingState.finished) {
+        bossInfo = { label: 'Shadow King', total: 3, done: this.kingState.hits };
+      }
     }
 
     this.onHUDUpdate({
@@ -2923,6 +3337,7 @@ export class GameEngine {
       arc3Flags: this.arc3Flags,
       arc4Flags: this.arc4Flags,
       arc5Flags: this.arc5Flags,
+      arc6Flags: this.arc6Flags,
       sketches: this.sketches,
       time: this.elapsedTime,
       fadeAlpha: this.fadeAlpha,
@@ -2940,6 +3355,8 @@ export class GameEngine {
       muralState: this.muralState,
       griffinState: this.griffinState,
       councilState: this.councilState,
+      knightState: this.knightState,
+      kingState: this.kingState,
       relicsUpgraded: this.relicsUpgraded
     });
   }

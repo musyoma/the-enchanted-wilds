@@ -367,7 +367,7 @@ export class TouchControls {
     this.engine.setMode('TITLE');
     const saved = this.save.load();
     const hasSave = this.save.hasSave();
-    const savedArcLabel = saved?.arcId === 'arc-05' ? ' (Arc 5)' : saved?.arcId === 'arc-04' ? ' (Arc 4)' : saved?.arcId === 'arc-03' ? ' (Arc 3)' : saved?.arcId === 'arc-02' ? ' (Arc 2)' : '';
+    const savedArcLabel = saved?.arcId === 'arc-06' ? ' (Arc 6)' : saved?.arcId === 'arc-05' ? ' (Arc 5)' : saved?.arcId === 'arc-04' ? ' (Arc 4)' : saved?.arcId === 'arc-03' ? ' (Arc 3)' : saved?.arcId === 'arc-02' ? ' (Arc 2)' : '';
     const portraitsHTML = CHARACTERS.map((c) => `
       <div class="title-cast-avatar" title="${c.name} (${c.age} th) — ${c.roleId}">
         <img src="${getPortraitDataURL(c.id, 'senang', 96)}" alt="${c.name}" />
@@ -377,9 +377,9 @@ export class TouchControls {
     this.overlayRoot.innerHTML = `
       <div class="overlay-screen title-backdrop">
         <div class="title-card">
-          <div class="title-badge">Arc 1–5 Playable • 8-Arc Saga</div>
+          <div class="title-badge">Arc 1–6 Playable • 8-Arc Saga</div>
           <h1 class="title-heading">The Enchanted Wilds</h1>
-          <p class="title-sub">Woods • Lake • Lost Time • Caves • Kingdom</p>
+          <p class="title-sub">Woods • Lake • Time • Caves • Kingdom • Shadows</p>
           <div class="title-cast">${portraitsHTML}</div>
           <div class="title-actions">
             ${hasSave ? `<button id="btn-continue" class="sb-btn sb-btn-primary" type="button">▶ Lanjutkan${savedArcLabel}</button>` : ''}
@@ -477,7 +477,7 @@ export class TouchControls {
     }
     const allStickers = this.engine.getAllStickers();
     const currentArcNum = this.engine.arc?.arcNum || 1;
-    const unlockedArcNums = [1, 2, 3, 4, 5];
+    const unlockedArcNums = [1, 2, 3, 4, 5, 6];
 
     let bodyHTML = '';
     if (activeTab === 'stickers') {
@@ -623,9 +623,10 @@ export class TouchControls {
     const isArc2 = arcId === 'arc-02';
     const isArc3 = arcId === 'arc-03';
     const isArc4 = arcId === 'arc-04';
+    const isArc5 = arcId === 'arc-05';
     const nextMsg = this.engine.arc?.nextArc?.message || 'Petualangan berikutnya segera hadir!';
-    const badge = isArc1 ? '🌟 Arc 1 Selesai!' : isArc2 ? '💎 Arc 2 Selesai!' : isArc3 ? '⏳ Arc 3 Selesai!' : isArc4 ? '🖼️ Arc 4 Selesai!' : '👑 Arc 5 Selesai!';
-    const title = isArc1 ? 'Whispering Woods Pulih!' : isArc2 ? 'Crystal of Memories Bersinar!' : isArc3 ? 'Heart of the River Pulih!' : isArc4 ? 'Mural Lima Penjaga Bersinar!' : 'Kerajaan Damai & 5 Pusaka Aktif!';
+    const badge = isArc1 ? '🌟 Arc 1 Selesai!' : isArc2 ? '💎 Arc 2 Selesai!' : isArc3 ? '⏳ Arc 3 Selesai!' : isArc4 ? '🖼️ Arc 4 Selesai!' : isArc5 ? '👑 Arc 5 Selesai!' : '🌑 Arc 6 Selesai!';
+    const title = isArc1 ? 'Whispering Woods Pulih!' : isArc2 ? 'Crystal of Memories Bersinar!' : isArc3 ? 'Heart of the River Pulih!' : isArc4 ? 'Mural Lima Penjaga Bersinar!' : isArc5 ? 'Kerajaan Damai & 5 Pusaka Aktif!' : 'Lolos dari Kastil Bayangan!';
     const body = isArc1
       ? 'Cahaya Whispering Woods telah pulih dan ramalan Sylvain menggema di dalam liontin Kana!'
       : isArc2
@@ -634,8 +635,10 @@ export class TouchControls {
           ? 'Chronos mengungkap rahasia Shadow King dan membuka petunjuk menuju gua kristal bawah tanah!'
           : isArc4
             ? 'Mural kuno mengungkap ramalan 5 anak perempuan, dan lorong menuju kerajaan makhluk ajaib telah terbuka!'
-            : 'Raja Elf & Ratu Peri berdamai! Upgrade 5 Pusaka kini aktif (kilau emas & jangkauan power +20%) untuk menghadapi The Dark Forest of Shadows!';
-    const exploreLabel = isArc1 ? '🌳 Jelajahi Hutan' : isArc2 ? '🌊 Jelajahi Danau' : isArc3 ? '⏳ Jelajahi Sungai' : isArc4 ? '💎 Jelajahi Gua' : '👑 Jelajahi Istana';
+            : isArc5
+              ? 'Raja Elf & Ratu Peri berdamai! Upgrade 5 Pusaka kini aktif (kilau emas & jangkauan power +20%) untuk menghadapi The Dark Forest of Shadows!'
+              : 'Shadow King mengungkap bahwa Liontin Kana adalah kunci Gerbang Terakhir! Perisai Salma menyelamatkan tim menuju petunjuk Celestial Sanctuary!';
+    const exploreLabel = isArc1 ? '🌳 Jelajahi Hutan' : isArc2 ? '🌊 Jelajahi Danau' : isArc3 ? '⏳ Jelajahi Sungai' : isArc4 ? '💎 Jelajahi Gua' : isArc5 ? '👑 Jelajahi Istana' : '🌑 Jelajahi Hutan';
     const nextBtn = isArc1
       ? `<button id="btn-next-arc" class="sb-btn sb-btn-primary" data-next="arc-02" type="button">🌊 Lanjut ke Arc 2: Crystal Lake</button>`
       : isArc2
@@ -644,7 +647,9 @@ export class TouchControls {
           ? `<button id="btn-next-arc" class="sb-btn sb-btn-primary" data-next="arc-04" type="button">💎 Lanjut ke Arc 4: Whispering Caves</button>`
           : isArc4
             ? `<button id="btn-next-arc" class="sb-btn sb-btn-primary" data-next="arc-05" type="button">👑 Lanjut ke Arc 5: Forgotten Creatures</button>`
-            : '';
+            : isArc5
+              ? `<button id="btn-next-arc" class="sb-btn sb-btn-primary" data-next="arc-06" type="button">🌑 Lanjut ke Arc 6: Dark Forest</button>`
+              : '';
 
     this.overlayRoot.innerHTML = `
       <div class="overlay-screen">

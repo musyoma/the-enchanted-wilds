@@ -201,6 +201,42 @@ export const CHAPTERS = {
     numeral: 'EPILOG V',
     title: 'Anugerah Lima Pusaka',
     subtitle: 'Menuju The Dark Forest'
+  },
+  bab_6_1: {
+    id: 'bab_6_1',
+    numeral: 'ARC VI • BAB I',
+    title: 'Hutan Kayu Kelam',
+    subtitle: 'The Blackwood Forest'
+  },
+  bab_6_2: {
+    id: 'bab_6_2',
+    numeral: 'ARC VI • BAB II',
+    title: 'Lembah Roh Cahaya',
+    subtitle: 'The Valley of Lost Souls'
+  },
+  bab_6_3: {
+    id: 'bab_6_3',
+    numeral: 'ARC VI • BAB III',
+    title: 'Rawa Sunyi Berkabut',
+    subtitle: 'The Silent Swamp'
+  },
+  bab_6_4: {
+    id: 'bab_6_4',
+    numeral: 'ARC VI • BAB IV',
+    title: 'Taman Batu Kenangan',
+    subtitle: 'The Forgotten Graveyard'
+  },
+  bab_6_5: {
+    id: 'bab_6_5',
+    numeral: 'ARC VI • BAB V',
+    title: 'Kastil Shadow King',
+    subtitle: "Shadow King's Castle"
+  },
+  epilog_6: {
+    id: 'epilog_6',
+    numeral: 'EPILOG VI',
+    title: 'Pelarian Perisai Cahaya',
+    subtitle: 'Menuju Celestial Sanctuary'
   }
 };
 
@@ -479,6 +515,61 @@ export const SKETCHES = [
     icon: '👑',
     loreText: 'Di aula emas inilah kelima pusaka dianugerahkan—memancarkan cahaya persatuan untuk menghadapi The Dark Forest of Shadows.',
     hint: 'Temukan batu sketsa di sisi timur Royal Tree Palace.'
+  },
+  {
+    id: 'sketch_blackwood',
+    arcId: 'arc-06',
+    zoneId: 'blackwood_forest',
+    title: 'Lentera Hutan Kelam',
+    location: 'The Blackwood Forest',
+    artist: 'Aisy',
+    icon: '🌑',
+    loreText: 'Di tengah kabut abu-abu kebiruan, cahaya emas kecil dari Liontin Kana terasa sehangat matahari pagi.',
+    hint: 'Temukan batu sketsa di utara Blackwood Forest.'
+  },
+  {
+    id: 'sketch_lost_souls',
+    arcId: 'arc-06',
+    zoneId: 'valley_lost_souls',
+    title: 'Lembah Roh Cahaya',
+    location: 'The Valley of Lost Souls',
+    artist: 'Salma',
+    icon: '✨',
+    loreText: 'Roh-roh cahaya mungil ini tidak menyeramkan—mereka hanya menunggu pelukan hangat agar tidak tersesat lagi.',
+    hint: 'Sketsa dari batu pemandangan di Valley of Lost Souls.'
+  },
+  {
+    id: 'sketch_silent_swamp',
+    arcId: 'arc-06',
+    zoneId: 'silent_swamp',
+    title: 'Bunga di Rawa Sunyi',
+    location: 'The Silent Swamp',
+    artist: 'Mikayla',
+    icon: '🌸',
+    loreText: 'Bahkan di atas air rawa yang gelap sekalipun, bunga bercahaya tetap mekar bila dirawat dengan keberanian lembut.',
+    hint: 'Temukan batu sketsa di tepi barat Silent Swamp.'
+  },
+  {
+    id: 'sketch_graveyard',
+    arcId: 'arc-06',
+    zoneId: 'forgotten_graveyard',
+    title: 'Gagak Penjaga Kenangan',
+    location: 'The Forgotten Graveyard',
+    artist: 'Fatima',
+    icon: '🐦',
+    loreText: 'Taman batu tua ini ternyata menyimpan kisah indah para penjaga terdahulu sebelum bayangan menyebar.',
+    hint: 'Kunjungi batu pemandangan dekat pintu barat Forgotten Graveyard.'
+  },
+  {
+    id: 'sketch_shadow_castle',
+    arcId: 'arc-06',
+    zoneId: 'shadow_castle',
+    title: 'Kastil Bermahkota Bintang',
+    location: "Shadow King's Castle",
+    artist: 'Kana',
+    icon: '🏰',
+    loreText: 'Di balik tatapan sedih Shadow King tersimpan rahasia masa lalu—dan kunci menuju Celestial Sanctuary di atas awan.',
+    hint: 'Temukan batu sketsa di sisi timur Shadow King\'s Castle.'
   }
 ];
 
@@ -546,12 +637,12 @@ export const WORLD_ARCS = [
   {
     arcNum: 6,
     id: 'arc-06',
-    title: 'The Dark Forest',
+    title: 'The Dark Forest of Shadows',
     subtitle: 'THE DARKEST JOURNEY',
     region: 'The Dark Forest',
     keyArtifact: 'Rahasia Gerbang Terakhir',
     summary: 'Menembus hutan bayangan dengan liontin Kana sebagai sumber penerangan utama dan bertemu Shadow King.',
-    status: 'upcoming',
+    status: 'playable',
     mapPos: { x: 0.85, y: 0.72 },
     color: '#8E7DBE'
   },

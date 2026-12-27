@@ -1,0 +1,455 @@
+{
+  "id": "arc-06",
+  "arcNum": 6,
+  "title": "The Dark Forest of Shadows",
+  "subtitle": "Hutan Bayangan Kelam",
+  "startZone": "blackwood_forest",
+  "startPosition": { "x": 245, "y": 460 },
+  "nextArc": {
+    "id": "arc-07",
+    "title": "The Secret of the First Light",
+    "message": "Bersambung ke Arc 7: The Secret of the First Light (Celestial Sanctuary) — Segera Hadir!"
+  },
+  "quests": [
+    {
+      "stage": 1,
+      "title": "Hutan Kayu Kelam",
+      "objective": "Perluas cahaya Liontin Kana untuk menembus kabut pekat Blackwood Forest!",
+      "hintChar": "kana",
+      "targetZone": "blackwood_forest",
+      "hintIcon": "✨"
+    },
+    {
+      "stage": 2,
+      "title": "Menyingkap Kabut Hutan",
+      "objective": "Usir 2 gumpalan kabut bayangan tebal dengan Cahaya Kana menuju lembah!",
+      "hintChar": "kana",
+      "targetZone": "blackwood_forest",
+      "hintIcon": "💡"
+    },
+    {
+      "stage": 3,
+      "title": "Lembah Roh Cahaya",
+      "objective": "Tenangkan 3 Friendly Wisps (Mikayla) lalu ajak bicara dengan Lonceng Fatima!",
+      "hintChar": "mikayla",
+      "targetZone": "valley_lost_souls",
+      "hintIcon": "🌸"
+    },
+    {
+      "stage": 4,
+      "title": "Rawa Sunyi Berkabut",
+      "objective": "Tahan Shadow Wisps (Salma), usir kabut (Kana) & mekarkan 3 pijakan bunga rawa (Mikayla)!",
+      "hintChar": "salma",
+      "targetZone": "silent_swamp",
+      "hintIcon": "🛡️"
+    },
+    {
+      "stage": 5,
+      "title": "Taman Batu Kenangan",
+      "objective": "Nyalakan 3 Lentera Kenangan (Aisy, Kana, Mikayla) lalu sapa Gagak Penjaga (Fatima)!",
+      "hintChar": "aisy",
+      "targetZone": "forgotten_graveyard",
+      "hintIcon": "🧭"
+    },
+    {
+      "stage": 6,
+      "title": "Komandan Bayangan",
+      "objective": "Tenangkan Shadow Knight di halaman kastil (3 kali: Salma → Kana → Mikayla)!",
+      "hintChar": "salma",
+      "targetZone": "shadow_castle",
+      "hintIcon": "⚔️"
+    },
+    {
+      "stage": 7,
+      "title": "Pertemuan Shadow King",
+      "objective": "Bertahan bersama berlima (3 siklus: Salma → Kana → Aisy/Fatima/Mikayla) menghadapi Shadow King!",
+      "hintChar": "salma",
+      "targetZone": "shadow_castle",
+      "hintIcon": "👑"
+    },
+    {
+      "stage": 8,
+      "title": "Pelarian Perisai & Kemah",
+      "objective": "Selamat dari kastil berkat Perisai Salma! Istirahat sejenak di Api Unggun Pelarian.",
+      "hintChar": "kana",
+      "targetZone": "shadow_castle",
+      "hintIcon": "🔥"
+    },
+    {
+      "stage": 9,
+      "title": "Petunjuk Celestial Sanctuary",
+      "objective": "Arc 6 selesai! Petunjuk menuju Arc 7 (Celestial Sanctuary) telah terbuka.",
+      "hintChar": "aisy",
+      "targetZone": "shadow_castle",
+      "hintIcon": "🌟"
+    }
+  ],
+  "stickers": [
+    {
+      "id": "friendly_wisp",
+      "name": "Friendly Wisp",
+      "subtitle": "Roh Cahaya Kecil",
+      "description": "Roh cahaya mungil bermata lembut yang tersesat di Valley of Lost Souls. Begitu ditenangkan, mereka bersinar hangat seperti bintang!",
+      "hint": "Tenangkan & sapa Friendly Wisps di Valley of Lost Souls."
+    },
+    {
+      "id": "gate_raven",
+      "name": "Gagak Penjaga",
+      "subtitle": "Penjaga Taman Kenangan",
+      "description": "Burung gagak lucu bersyal emas yang menjaga gerbang menuju kastil. Ia sebenarnya ramah dan suka mendengar lonceng Fatima!",
+      "hint": "Nyalakan 3 Lentera Kenangan & sapa Gagak di Forgotten Graveyard."
+    },
+    {
+      "id": "shadow_knight",
+      "name": "Shadow Knight",
+      "subtitle": "Komandan Pasukan Bayangan",
+      "description": "Ksatria bertudung ungu yang kelelahan menjaga kastil sendirian. Setelah bayangannya diluruhkan, zirahnya berkilau perak tenang!",
+      "hint": "Tenangkan Shadow Knight di halaman Shadow King's Castle."
+    },
+    {
+      "id": "shadow_king",
+      "name": "Siluet Shadow King",
+      "subtitle": "Penguasa Kastil Bayangan",
+      "description": "Sosok misterius bermahkota bintang redup dengan tatapan sedih. Ia terkejut melihat Liontin Cahaya Kana dan menyebut tentang Gerbang Terakhir.",
+      "hint": "Bertahan menghadapi pertemuan pertama dengan Shadow King."
+    }
+  ],
+  "dialogues": {
+    "arc6_opening": [
+      { "speaker": "narrator", "expression": "penasaran", "text": "Pepohonan tanpa daun berdiri diam dalam kabut abu-abu kebiruan. Untunglah Pendant of Light milik Kana bersinar emas hangat, menerangi jalan di sekitar lima saudara!" },
+      { "speaker": "fatima", "expression": "penasaran", "text": "Gelap... tapi lampu Kana hangat sekali!" },
+      { "speaker": "salma", "expression": "tegas", "text": "Tetap di dalam lingkaran cahaya Kana, ya. Hutan ini tenang kok—kita cuma perlu hati-hati dan saling pegangan!" },
+      { "speaker": "aisy", "expression": "penasaran", "text": "Di timur ada 2 gumpalan kabut bayangan tebal. Kana, pancarkan Ancient Light untuk memperluas penerangan dan mengusir kabutnya!" }
+    ],
+    "blackwood_fog_cleared": [
+      { "speaker": "kana", "expression": "senang", "text": "Kabut pergi! Cahaya besar!" },
+      { "speaker": "aisy", "expression": "senang", "text": "Hebat! Jalan terang menuju Valley of Lost Souls sudah terbuka di timur!" }
+    ],
+    "valley_enter": [
+      { "speaker": "narrator", "expression": "senang", "text": "Di lembah ungu yang sunyi, tiga Friendly Wisps kecil melayang kebingungan karena takut pada bayangan." },
+      { "speaker": "friendly_wisp", "expression": "kaget", "text": "Bip... gelap... kami lupa jalan pulang..." },
+      { "speaker": "mikayla", "expression": "senang", "text": "Jangan takut, roh kecil lucu! Pakai Bunga Mikayla (Heart of Bloom) untuk menenangkan mereka, lalu Fatima ajak ngobrol pakai Lonceng Bintang!" }
+    ],
+    "wisp_calm_hint": [
+      { "speaker": "fatima", "expression": "senang", "text": "Sudah tenang! Ting-ting! Wisp kecil, ayo bersinar lagi!" }
+    ],
+    "valley_done": [
+      { "speaker": "friendly_wisp", "expression": "senang", "text": "Terima kasih, lima sahabat baik! Cahaya kami kembali hangat. Hati-hati saat melewati Silent Swamp di timur ya!" }
+    ],
+    "swamp_enter": [
+      { "speaker": "narrator", "expression": "penasaran", "text": "Air kehitaman berkilau tenang di The Silent Swamp. Embusan kecil Shadow Wisps berpatroli di tepi barat, dan tiga pijakan akar tertutup kabut gelap." },
+      { "speaker": "salma", "expression": "tegas", "text": "Buka Perisaiku untuk melewati Shadow Wisps! Lalu Kana usir kabut pada 3 pijakan akar dan Mikayla mekarkan bunga bercahaya!" }
+    ],
+    "swamp_mist_hint": [
+      { "speaker": "mikayla", "expression": "senang", "text": "Kabutnya pergi! Sekarang giliranku memekarkan pijakan bunga bercahaya!" }
+    ],
+    "swamp_done": [
+      { "speaker": "mikayla", "expression": "senang", "text": "Cantiknya! Bunga bercahaya di atas rawa siap kita seberangi menuju Forgotten Graveyard!" }
+    ],
+    "graveyard_enter": [
+      { "speaker": "narrator", "expression": "penasaran", "text": "Taman batu kenangan berlumut terasa teduh dan damai. Tiga Lentera Kenangan tampak padam, sementara seekor Gagak Penjaga bersyal emas mengawasi gerbang kastil." },
+      { "speaker": "aisy", "expression": "tegas", "text": "Ayo nyalakan ketiga lentera: aku baca peta rahasia kastil di lentera barat daya, Kana usir kabut di utara, dan Mikayla tenangkan wisp di tenggara. Lalu Fatima sapa Gagak Penjaga!" }
+    ],
+    "grave_lantern_1": [
+      { "speaker": "aisy", "expression": "senang", "text": "Lentera 1 menyala! Di batu ini tertulis peta rahasia menuju halaman kastil!" }
+    ],
+    "grave_lantern_2": [
+      { "speaker": "kana", "expression": "senang", "text": "Lentera 2 nyala! Emas hangat!" }
+    ],
+    "grave_lantern_3": [
+      { "speaker": "mikayla", "expression": "senang", "text": "Lentera 3 menyala! Jangan sedih lagi ya, roh kecil." }
+    ],
+    "grave_lanterns_done": [
+      { "speaker": "narrator", "expression": "senang", "text": "Ketiga Lentera Kenangan bersinar keemasan! Kini waktunya Fatima menyapa Gagak Penjaga di gerbang timur." }
+    ],
+    "raven_opened": [
+      { "speaker": "gate_raven", "expression": "senang", "text": "Koak-koak! Lonceng bintangmu merdu sekali! Taman sudah hangat lagi—kubukakan jalan menuju Kastil Shadow King!" }
+    ],
+    "castle_enter": [
+      { "speaker": "narrator", "expression": "penasaran", "text": "Menara kastil ungu gelap menjulang tenang di hadapan mereka. Di halaman depan, Shadow Knight berjaga dengan gelisah." },
+      { "speaker": "shadow_knight", "expression": "tegas", "text": "Berhenti... tidak seorang pun boleh mengganggu Raja..." },
+      { "speaker": "salma", "expression": "tegas", "text": "Kita bantu lepaskan bayangan beratnya (3 siklus): 1) Tahan gelombang dengan Perisai Salma, 2) Luruhkan kabut dengan Cahaya Kana, 3) Tenangkan dengan Bunga Mikayla!" }
+    ],
+    "knight_shield_ok": [
+      { "speaker": "salma", "expression": "senang", "text": "Tertahan! Sekarang giliran Cahaya Kana meluruhkan kabutnya!" }
+    ],
+    "knight_light_ok": [
+      { "speaker": "kana", "expression": "senang", "text": "Kabut hilang! Mikayla, peluk ksatria!" }
+    ],
+    "knight_calmed": [
+      { "speaker": "shadow_knight", "expression": "senang", "text": "Fuh... rasanya ringan sekali... terima kasih. Tapi hati-hati... Raja di dalam sedang sangat kesedihan dan terlalu kuat untuk dihadapi sekarang..." },
+      { "speaker": "aisy", "expression": "senang", "text": "Gerbang aula utama terbuka! Ayo melangkah pelan dan tetap berdekatan!" }
+    ],
+    "king_intro": [
+      { "speaker": "narrator", "expression": "kaget", "text": "Di ujung aula kastil, siluet tinggi bermahkota bintang redup menoleh perlahan. Inilah Shadow King—penguasa hutan gelap!" },
+      { "speaker": "shadow_king", "expression": "penasaran", "text": "Lima anak kecil... berani sekali datang ke sini. Mari kulihat seberapa kuat cahaya kalian bertahan!" },
+      { "speaker": "salma", "expression": "tegas", "text": "Semua di belakangku! Kita bertahan 3 siklus berlima: Tahan dengan Perisaiku → Balas kilau dengan Kana → Kerja sama Aisy, Fatima, dan Mikayla!" }
+    ],
+    "king_cycle_1": [
+      { "speaker": "aisy", "expression": "kaget", "text": "Kekuatannya besar sekali, tapi kita berhasil bertahan! Lanjutkan siklus kedua!" }
+    ],
+    "king_cycle_2": [
+      { "speaker": "mikayla", "expression": "penasaran", "text": "Mata Shadow King... kok terlihat sangat sedih, bukan jahat? Satu kali lagi, semuanya!" }
+    ],
+    "king_reveal_escape": [
+      { "speaker": "narrator", "expression": "kaget", "text": "Cahaya emas Kana memancar kuat menembus kabut aula! Shadow King terhenti dan menatap liontin Kana dengan kaget..." },
+      { "speaker": "shadow_king", "expression": "kaget", "text": "Cahaya itu...?! Anak kecil itu membawa Liontin Cahaya Pertama... Dialah kunci untuk membuka Gerbang Terakhir!" },
+      { "speaker": "salma", "expression": "tegas", "text": "Kekuatannya masih terlalu besar untuk kita sekarang! Perisai Keberanian—lindungi semuanya, ayo mundur keluar kastil dengan selamat!" }
+    ],
+    "escape_resolution": [
+      { "speaker": "narrator", "expression": "senang", "text": "Dengan kubah perisai biru-emas Salma, kelima anak meluncur keluar dari halaman kastil menuju tepi bukit yang aman dan hangat." },
+      { "speaker": "kana", "expression": "senang", "text": "Baa! Kakak Salma hebat!" },
+      { "speaker": "aisy", "expression": "penasaran", "text": "Kita selamat! Tapi... kenapa Shadow King terlihat mengenal Liontin Kana? Ayo istirahat dulu di Api Unggun Pelarian." }
+    ],
+    "shadow_cliffhanger": [
+      { "speaker": "narrator", "expression": "senang", "text": "Di langit malam di atas kabut, seberkas bintang emas membentuk tangga cahaya menuju pulau awan putih tinggi di kejauhan." },
+      { "speaker": "aisy", "expression": "senang", "text": "Kompas Kebijaksanaanku menunjuk ke langit! Petunjuk kebenaran tentang The First Light dan Shadow King menunggu di Celestial Sanctuary!" },
+      { "speaker": "salma", "expression": "tegas", "text": "Bersambung ke Arc 7: The Secret of the First Light — Segera Hadir!" }
+    ],
+    "sketch_blackwood": [
+      { "speaker": "aisy", "expression": "senang", "text": "Sketsa Blackwood Forest! Cahaya emas Kana jadi pusat gambarnya." }
+    ],
+    "sketch_lost_souls": [
+      { "speaker": "salma", "expression": "senang", "text": "Roh cahaya kecil yang manis berkumpul bersama di lembah ungu!" }
+    ],
+    "sketch_silent_swamp": [
+      { "speaker": "mikayla", "expression": "senang", "text": "Bunga bercahaya yang mekar di atas rawa tenang terlihat indah sekali!" }
+    ],
+    "sketch_graveyard": [
+      { "speaker": "fatima", "expression": "senang", "text": "Gambar Gagak Penjaga lucu bersyal emas!" }
+    ],
+    "sketch_shadow_castle": [
+      { "speaker": "kana", "expression": "senang", "text": "Kastil ungu! Bintang emas!" },
+      { "speaker": "aisy", "expression": "penasaran", "text": "Sketsa kastil ini mengingatkan kita bahwa kekuatan sejati bukan hanya menang, tapi berani saling melindungi." }
+    ]
+  },
+  "zones": {
+    "blackwood_forest": {
+      "id": "blackwood_forest",
+      "name": "The Blackwood Forest",
+      "subtitle": "Hutan Kayu Kelam",
+      "chapter": "bab_6_1",
+      "arcTheme": "shadow",
+      "theme": "blackwood",
+      "bgm": "dark_forest",
+      "width": 1540,
+      "height": 900,
+      "spawn": { "x": 245, "y": 460 },
+      "walls": [
+        { "x": 0, "y": 0, "w": 1540, "h": 75 },
+        { "x": 0, "y": 825, "w": 1540, "h": 75 },
+        { "x": 0, "y": 0, "w": 75, "h": 900 },
+        { "x": 1465, "y": 0, "w": 75, "h": 900 }
+      ],
+      "paths": [
+        { "x": 380, "y": 460, "rx": 240, "ry": 165, "color": "#4F4B6B" },
+        { "x": 800, "y": 460, "rx": 260, "ry": 170, "color": "#4B4766" },
+        { "x": 1240, "y": 460, "rx": 210, "ry": 160, "color": "#4F4B6B" }
+      ],
+      "grassPatches": [],
+      "decor": [
+        { "type": "leafless_tree", "x": 195, "y": 230, "scale": 1.15 },
+        { "type": "leafless_tree", "x": 470, "y": 215, "scale": 1.05 },
+        { "type": "leafless_tree", "x": 195, "y": 725, "scale": 1.15 },
+        { "type": "leafless_tree", "x": 1160, "y": 225, "scale": 1.1 },
+        { "type": "leafless_tree", "x": 1330, "y": 720, "scale": 1.1 },
+        { "type": "shadow_lantern", "x": 520, "y": 355, "scale": 1.0 },
+        { "type": "shadow_lantern", "x": 520, "y": 565, "scale": 1.0 },
+        { "type": "shadow_lantern", "x": 1080, "y": 355, "scale": 1.0 },
+        { "type": "shadow_lantern", "x": 1080, "y": 565, "scale": 1.0 },
+        { "type": "rock", "x": 380, "y": 690, "scale": 1.0 }
+      ],
+      "props": {
+        "shadowFogs": [
+          { "id": "sf_1", "x": 640, "y": 460 },
+          { "id": "sf_2", "x": 960, "y": 460 }
+        ],
+        "safeTrail": [
+          { "x": 440, "y": 460 }, { "x": 560, "y": 450 }, { "x": 680, "y": 470 },
+          { "x": 800, "y": 455 }, { "x": 920, "y": 465 }, { "x": 1050, "y": 458 },
+          { "x": 1200, "y": 460 }
+        ],
+        "portalExit": { "x": 1380, "y": 460, "r": 62 },
+        "sketchSpot": { "id": "sketch_blackwood", "x": 420, "y": 265, "label": "Sketsa Hutan" }
+      }
+    },
+
+    "valley_lost_souls": {
+      "id": "valley_lost_souls",
+      "name": "The Valley of Lost Souls",
+      "subtitle": "Lembah Roh Cahaya",
+      "chapter": "bab_6_2",
+      "arcTheme": "shadow",
+      "theme": "lost_souls",
+      "bgm": "dark_forest",
+      "width": 1560,
+      "height": 920,
+      "spawn": { "x": 245, "y": 460 },
+      "walls": [
+        { "x": 0, "y": 0, "w": 1560, "h": 75 },
+        { "x": 0, "y": 845, "w": 1560, "h": 75 },
+        { "x": 0, "y": 0, "w": 75, "h": 920 },
+        { "x": 1485, "y": 0, "w": 75, "h": 920 }
+      ],
+      "paths": [
+        { "x": 380, "y": 460, "rx": 240, "ry": 195, "color": "#4F4B6B" },
+        { "x": 840, "y": 460, "rx": 280, "ry": 240, "color": "#524E70" },
+        { "x": 1290, "y": 460, "rx": 190, "ry": 165, "color": "#4F4B6B" }
+      ],
+      "grassPatches": [],
+      "decor": [
+        { "type": "leafless_tree", "x": 195, "y": 220, "scale": 1.1 },
+        { "type": "leafless_tree", "x": 1350, "y": 220, "scale": 1.1 },
+        { "type": "memory_stone", "x": 650, "y": 240, "scale": 1.0 },
+        { "type": "memory_stone", "x": 1000, "y": 680, "scale": 1.0 },
+        { "type": "shadow_lantern", "x": 520, "y": 460, "scale": 1.0 },
+        { "type": "shadow_lantern", "x": 1150, "y": 460, "scale": 1.0 },
+        { "type": "rock", "x": 250, "y": 730, "scale": 1.0 }
+      ],
+      "props": {
+        "wisps": [
+          { "id": "w_1", "x": 590, "y": 340 },
+          { "id": "w_2", "x": 840, "y": 580 },
+          { "id": "w_3", "x": 1090, "y": 380 }
+        ],
+        "portalExit": { "x": 1400, "y": 460, "r": 62 },
+        "sketchSpot": { "id": "sketch_lost_souls", "x": 430, "y": 270, "label": "Sketsa Lembah" }
+      }
+    },
+
+    "silent_swamp": {
+      "id": "silent_swamp",
+      "name": "The Silent Swamp",
+      "subtitle": "Rawa Sunyi Berkabut",
+      "chapter": "bab_6_3",
+      "arcTheme": "shadow",
+      "theme": "silent_swamp",
+      "bgm": "dark_forest",
+      "width": 1580,
+      "height": 920,
+      "spawn": { "x": 245, "y": 460 },
+      "walls": [
+        { "x": 0, "y": 0, "w": 1580, "h": 75 },
+        { "x": 0, "y": 845, "w": 1580, "h": 75 },
+        { "x": 0, "y": 0, "w": 75, "h": 920 },
+        { "x": 1505, "y": 0, "w": 75, "h": 920 }
+      ],
+      "river": { "x": 580, "w": 400 },
+      "paths": [
+        { "x": 320, "y": 460, "rx": 220, "ry": 175, "color": "#4B4964" },
+        { "x": 1240, "y": 460, "rx": 220, "ry": 175, "color": "#4B4964" }
+      ],
+      "grassPatches": [],
+      "decor": [
+        { "type": "leafless_tree", "x": 195, "y": 225, "scale": 1.1 },
+        { "type": "leafless_tree", "x": 195, "y": 725, "scale": 1.1 },
+        { "type": "leafless_tree", "x": 1380, "y": 225, "scale": 1.1 },
+        { "type": "leafless_tree", "x": 1380, "y": 725, "scale": 1.1 },
+        { "type": "shadow_lantern", "x": 525, "y": 360, "scale": 1.0 },
+        { "type": "shadow_lantern", "x": 1030, "y": 360, "scale": 1.0 }
+      ],
+      "props": {
+        "windZone": { "x": 300, "y": 310, "w": 220, "h": 300 },
+        "swampTrail": [
+          { "x": 540, "y": 460 }, { "x": 655, "y": 460 }, { "x": 780, "y": 460 },
+          { "x": 905, "y": 460 }, { "x": 1030, "y": 460 }, { "x": 1200, "y": 460 }
+        ],
+        "swampPads": [
+          { "id": "sp_1", "x": 655, "y": 460, "r": 58 },
+          { "id": "sp_2", "x": 780, "y": 460, "r": 58 },
+          { "id": "sp_3", "x": 905, "y": 460, "r": 58 }
+        ],
+        "portalExit": { "x": 1415, "y": 460, "r": 62 },
+        "sketchSpot": { "id": "sketch_silent_swamp", "x": 440, "y": 255, "label": "Sketsa Rawa" }
+      }
+    },
+
+    "forgotten_graveyard": {
+      "id": "forgotten_graveyard",
+      "name": "The Forgotten Graveyard",
+      "subtitle": "Taman Batu Kenangan",
+      "chapter": "bab_6_4",
+      "arcTheme": "shadow",
+      "theme": "graveyard",
+      "bgm": "dark_forest",
+      "width": 1620,
+      "height": 960,
+      "spawn": { "x": 245, "y": 470 },
+      "walls": [
+        { "x": 0, "y": 0, "w": 1620, "h": 75 },
+        { "x": 0, "y": 885, "w": 1620, "h": 75 },
+        { "x": 0, "y": 0, "w": 75, "h": 960 },
+        { "x": 1545, "y": 0, "w": 75, "h": 960 }
+      ],
+      "paths": [
+        { "x": 380, "y": 470, "rx": 240, "ry": 215, "color": "#504D6B" },
+        { "x": 860, "y": 470, "rx": 320, "ry": 255, "color": "#504D6B" },
+        { "x": 1320, "y": 470, "rx": 190, "ry": 175, "color": "#504D6B" }
+      ],
+      "grassPatches": [],
+      "decor": [
+        { "type": "memory_stone", "x": 310, "y": 230, "scale": 1.05 },
+        { "type": "memory_stone", "x": 640, "y": 230, "scale": 1.0 },
+        { "type": "memory_stone", "x": 1080, "y": 235, "scale": 1.05 },
+        { "type": "memory_stone", "x": 320, "y": 730, "scale": 1.0 },
+        { "type": "leafless_tree", "x": 185, "y": 225, "scale": 1.1 },
+        { "type": "leafless_tree", "x": 185, "y": 755, "scale": 1.1 },
+        { "type": "castle_pillar", "x": 1410, "y": 315, "scale": 1.05 },
+        { "type": "castle_pillar", "x": 1410, "y": 645, "scale": 1.05 },
+        { "type": "shadow_lantern", "x": 1245, "y": 370, "scale": 1.0 },
+        { "type": "shadow_lantern", "x": 1245, "y": 570, "scale": 1.0 }
+      ],
+      "props": {
+        "lantern1Map": { "x": 470, "y": 680 },
+        "lantern2Mist": { "x": 820, "y": 310 },
+        "lantern3Wisp": { "x": 1080, "y": 690 },
+        "gateRaven": { "x": 1320, "y": 470 },
+        "portalExit": { "x": 1470, "y": 470, "r": 62 },
+        "sketchSpot": { "id": "sketch_graveyard", "x": 460, "y": 265, "label": "Sketsa Taman" }
+      }
+    },
+
+    "shadow_castle": {
+      "id": "shadow_castle",
+      "name": "Shadow King's Castle",
+      "subtitle": "Halaman & Aula Kastil",
+      "chapter": "bab_6_5",
+      "arcTheme": "shadow",
+      "theme": "shadow_castle",
+      "bgm": "shadow_boss",
+      "width": 1400,
+      "height": 1520,
+      "spawn": { "x": 700, "y": 1370 },
+      "walls": [
+        { "x": 0, "y": 0, "w": 1400, "h": 75 },
+        { "x": 0, "y": 1445, "w": 1400, "h": 75 },
+        { "x": 0, "y": 0, "w": 75, "h": 1520 },
+        { "x": 1325, "y": 0, "w": 75, "h": 1520 }
+      ],
+      "paths": [
+        { "x": 700, "y": 1320, "rx": 190, "ry": 120, "color": "#4E4869" },
+        { "x": 700, "y": 980, "rx": 350, "ry": 205, "color": "#494364" },
+        { "x": 700, "y": 420, "rx": 430, "ry": 300, "color": "#524B70" }
+      ],
+      "grassPatches": [],
+      "decor": [
+        { "type": "castle_pillar", "x": 225, "y": 1030, "scale": 1.15 },
+        { "type": "castle_pillar", "x": 1175, "y": 1030, "scale": 1.15 },
+        { "type": "castle_pillar", "x": 215, "y": 310, "scale": 1.2 },
+        { "type": "castle_pillar", "x": 1185, "y": 310, "scale": 1.2 },
+        { "type": "shadow_lantern", "x": 575, "y": 650, "scale": 1.0 },
+        { "type": "shadow_lantern", "x": 825, "y": 650, "scale": 1.0 },
+        { "type": "shadow_lantern", "x": 450, "y": 290, "scale": 1.0 },
+        { "type": "shadow_lantern", "x": 950, "y": 290, "scale": 1.0 }
+      ],
+      "props": {
+        "shadowKnight": { "x": 700, "y": 980 },
+        "thornBarrier": { "x": 700, "y": 755, "w": 1250, "h": 62 },
+        "shadowKing": { "x": 700, "y": 270 },
+        "altarCenter": { "x": 700, "y": 420 },
+        "campfire": { "x": 700, "y": 645 },
+        "sketchSpot": { "id": "sketch_shadow_castle", "x": 1145, "y": 490, "label": "Sketsa Kastil" }
+      }
+    }
+  }
+}

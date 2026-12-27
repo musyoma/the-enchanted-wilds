@@ -75,7 +75,15 @@ export function bakeZoneTerrain(zone, healed = false) {
     fairy_kingdom: { base: '#9AE0B4', mid: '#7DD1A2', hi: '#F9C6D0', shade: '#5FAD84', rim: '#438564' },
     royal_palace: healed
       ? { base: '#98E3B5', mid: '#7DD1A2', hi: '#FFF2B2', shade: '#60B086', rim: '#438564' }
-      : { base: '#85CFA8', mid: '#6EBE95', hi: '#F9C6D0', shade: '#539977', rim: '#3B755A' }
+      : { base: '#85CFA8', mid: '#6EBE95', hi: '#F9C6D0', shade: '#539977', rim: '#3B755A' },
+    // === ARC 6: THE DARK FOREST OF SHADOWS (Slate #2C3545, Dusk Purple #3B2E58, Gold #FFD166) ===
+    blackwood: { base: '#343D52', mid: '#2C3545', hi: '#4A4369', shade: '#242A3A', rim: '#1B202E' },
+    lost_souls: { base: '#3D3559', mid: '#3B2E58', hi: '#594A78', shade: '#2B2242', rim: '#201933' },
+    silent_swamp: { base: '#2E3A4A', mid: '#2C3545', hi: '#464E66', shade: '#222B38', rim: '#19202B' },
+    graveyard: { base: '#3B3752', mid: '#3B2E58', hi: '#575073', shade: '#29253B', rim: '#1F1B2E' },
+    shadow_castle: healed
+      ? { base: '#4C476E', mid: '#3E3A5E', hi: '#8276A3', shade: '#312B4A', rim: '#242038' }
+      : { base: '#352C4D', mid: '#3B2E58', hi: '#534573', shade: '#26203B', rim: '#1C172B' }
   };
   const pal = palettes[zone.theme] || palettes.sunlit;
 
@@ -144,7 +152,8 @@ export function bakeZoneTerrain(zone, healed = false) {
     const isTime = zone.arcTheme === 'time';
     const isCave = zone.arcTheme === 'cave';
     const isKingdom = zone.arcTheme === 'kingdom';
-    ctx.fillStyle = isCave ? 'rgba(20, 14, 34, 0.36)' : isTime ? 'rgba(28, 30, 58, 0.34)' : isCrystal ? 'rgba(28, 72, 92, 0.28)' : isKingdom ? 'rgba(244, 211, 94, 0.24)' : 'rgba(72, 92, 54, 0.28)';
+    const isShadow = zone.arcTheme === 'shadow';
+    ctx.fillStyle = isShadow ? 'rgba(18, 16, 30, 0.42)' : isCave ? 'rgba(20, 14, 34, 0.36)' : isTime ? 'rgba(28, 30, 58, 0.34)' : isCrystal ? 'rgba(28, 72, 92, 0.28)' : isKingdom ? 'rgba(244, 211, 94, 0.24)' : 'rgba(72, 92, 54, 0.28)';
     zone.paths.forEach((p) => {
       ctx.beginPath();
       ctx.ellipse(p.x, p.y + 4, p.rx + 12, p.ry + 12, 0, 0, Math.PI * 2);
@@ -152,7 +161,11 @@ export function bakeZoneTerrain(zone, healed = false) {
     });
     zone.paths.forEach((p) => {
       const g = ctx.createRadialGradient(p.x, p.y - 10, 12, p.x, p.y, Math.max(p.rx, p.ry));
-      if (isCave) {
+      if (isShadow) {
+        g.addColorStop(0, '#625D82');
+        g.addColorStop(0.72, p.color || '#4F4B6B');
+        g.addColorStop(1, '#34304A');
+      } else if (isCave) {
         g.addColorStop(0, '#7B679E');
         g.addColorStop(0.72, p.color || '#5B4A78');
         g.addColorStop(1, '#3D3054');
@@ -177,7 +190,7 @@ export function bakeZoneTerrain(zone, healed = false) {
       ctx.beginPath();
       ctx.ellipse(p.x, p.y, p.rx, p.ry, 0, 0, Math.PI * 2);
       ctx.fill();
-      ctx.strokeStyle = isCave ? 'rgba(200, 162, 255, 0.35)' : isKingdom ? 'rgba(244, 211, 94, 0.65)' : isTime ? 'rgba(62, 44, 39, 0.35)' : isCrystal ? 'rgba(42, 98, 118, 0.28)' : 'rgba(110, 82, 52, 0.28)';
+      ctx.strokeStyle = isShadow ? 'rgba(255, 209, 102, 0.38)' : isCave ? 'rgba(200, 162, 255, 0.35)' : isKingdom ? 'rgba(244, 211, 94, 0.65)' : isTime ? 'rgba(62, 44, 39, 0.35)' : isCrystal ? 'rgba(42, 98, 118, 0.28)' : 'rgba(110, 82, 52, 0.28)';
       ctx.lineWidth = 3;
       ctx.setLineDash([12, 9]);
       ctx.stroke();
@@ -190,7 +203,9 @@ export function bakeZoneTerrain(zone, healed = false) {
         const sy = p.y + (rand() - 0.5) * p.ry * 1.2;
         const sw = 10 + rand() * 14;
         const sh = 6 + rand() * 8;
-        ctx.fillStyle = isCave
+        ctx.fillStyle = isShadow
+          ? (i % 2 === 0 ? '#746F96' : '#585478')
+          : isCave
           ? (i % 2 === 0 ? '#9B85C4' : '#736096')
           : isKingdom
             ? (i % 2 === 0 ? '#FFF6DA' : '#F9C6D0')
@@ -844,6 +859,59 @@ export function drawDecorProp(ctx, d, flags, time) {
       ctx.beginPath(); ctx.arc(0, -56, 10, Math.PI, 0); ctx.closePath(); ctx.fill(); ctx.stroke();
       break;
     }
+    // === ARC 6: THE DARK FOREST OF SHADOWS PROPS ===
+    case 'leafless_tree': {
+      ctx.fillStyle = 'rgba(16, 14, 26, 0.28)';
+      ctx.beginPath(); ctx.ellipse(0, 6, 36, 11, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#4A435E';
+      ctx.beginPath(); ctx.moveTo(-14, 6); ctx.quadraticCurveTo(-10, -28, -9, -68); ctx.lineTo(9, -68); ctx.quadraticCurveTo(10, -28, 16, 6); ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.strokeStyle = INK; ctx.lineWidth = 6;
+      ctx.beginPath();
+      ctx.moveTo(-4, -56); ctx.quadraticCurveTo(-28, -76, -38, -98);
+      ctx.moveTo(4, -60); ctx.quadraticCurveTo(26, -78, 36, -104);
+      ctx.moveTo(0, -68); ctx.lineTo(0, -112);
+      ctx.stroke();
+      ctx.strokeStyle = '#6B6285'; ctx.lineWidth = 2.6;
+      ctx.beginPath();
+      ctx.moveTo(-4, -56); ctx.quadraticCurveTo(-28, -76, -38, -98);
+      ctx.moveTo(4, -60); ctx.quadraticCurveTo(26, -78, 36, -104);
+      ctx.moveTo(0, -68); ctx.lineTo(0, -112);
+      ctx.stroke();
+      break;
+    }
+    case 'memory_stone': {
+      ctx.fillStyle = 'rgba(16, 14, 26, 0.28)';
+      ctx.beginPath(); ctx.ellipse(0, 6, 30, 10, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#706C87';
+      ctx.beginPath(); ctx.arc(0, -30, 22, Math.PI, 0); ctx.lineTo(22, 6); ctx.lineTo(-22, 6); ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#52B788';
+      ctx.beginPath(); ctx.arc(-10, -44, 7, 0, Math.PI * 2); ctx.arc(14, -12, 6, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = '#FFD166'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.arc(0, -24, 7, 0, Math.PI * 2); ctx.stroke();
+      break;
+    }
+    case 'castle_pillar': {
+      ctx.fillStyle = 'rgba(16, 14, 26, 0.34)';
+      ctx.beginPath(); ctx.ellipse(0, 8, 38, 12, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#4B4263';
+      ctx.beginPath(); ctx.roundRect(-24, -92, 48, 98, 10); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#3B2E58';
+      ctx.beginPath(); ctx.moveTo(-30, -88); ctx.lineTo(0, -134); ctx.lineTo(30, -88); ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#FFD166';
+      ctx.beginPath(); ctx.arc(0, -60, 7, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      break;
+    }
+    case 'shadow_lantern': {
+      ctx.fillStyle = 'rgba(16, 14, 26, 0.28)';
+      ctx.beginPath(); ctx.ellipse(0, 4, 10, 4, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#3D3752';
+      ctx.fillRect(-3.5, -46, 7, 47); ctx.strokeRect(-3.5, -46, 7, 47);
+      ctx.fillStyle = '#FFD166';
+      ctx.beginPath(); ctx.arc(0, -50, 11, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#3B2E58';
+      ctx.beginPath(); ctx.arc(0, -56, 10, Math.PI, 0); ctx.closePath(); ctx.fill(); ctx.stroke();
+      break;
+    }
     default:
       break;
   }
@@ -1424,6 +1492,48 @@ export function drawUnityPillar(ctx, x, y, num, symbol, lit, showSeq, time) {
   ctx.restore();
 }
 
+// ==================== ARC 6 LANDMARKS ====================
+export function drawShadowFog(ctx, x, y, cleared, time) {
+  if (cleared) return;
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.fillStyle = 'rgba(59, 46, 88, 0.72)';
+  ctx.strokeStyle = '#8E7DBE';
+  ctx.lineWidth = 3;
+  [[-28, 6, 42], [28, -4, 40], [0, -14, 48]].forEach(([cx, cy, r], i) => {
+    ctx.beginPath(); ctx.arc(cx + Math.sin(time * 2 + i) * 4, cy, r, 0, Math.PI * 2); ctx.fill();
+  });
+  ctx.strokeStyle = 'rgba(255, 209, 102, 0.45)';
+  ctx.beginPath(); ctx.arc(0, -6, 36 + Math.sin(time * 3.5) * 4, 0, Math.PI * 2); ctx.stroke();
+  ctx.restore();
+}
+
+export function drawMemoryLantern(ctx, x, y, lit, symbol, time) {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.strokeStyle = INK; ctx.lineWidth = 3;
+  if (lit) {
+    const g = ctx.createRadialGradient(0, -34, 6, 0, -34, 72);
+    g.addColorStop(0, 'rgba(255, 209, 102, 0.8)'); g.addColorStop(1, 'rgba(255, 209, 102, 0)');
+    ctx.fillStyle = g;
+    ctx.beginPath(); ctx.arc(0, -34, 72, 0, Math.PI * 2); ctx.fill();
+  }
+  ctx.fillStyle = '#585270';
+  ctx.beginPath(); ctx.roundRect(-18, -16, 36, 22, 6); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = lit ? '#FFD166' : '#4A4363';
+  ctx.beginPath(); ctx.roundRect(-16, -54, 32, 38, 10); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = '#3B2E58';
+  ctx.beginPath(); ctx.moveTo(-24, -52); ctx.lineTo(0, -76); ctx.lineTo(24, -52); ctx.closePath(); ctx.fill(); ctx.stroke();
+  if (!lit) {
+    ctx.strokeStyle = `rgba(255, 209, 102, ${0.42 + Math.sin(time * 4) * 0.3})`;
+    ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.arc(0, -34, 32, 0, Math.PI * 2); ctx.stroke();
+    ctx.font = '16px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText(symbol, 0, -34);
+  }
+  ctx.restore();
+}
+
 // ==================== OGU-STYLE WATERCOLOR SKETCH POSTCARDS ====================
 export function getSketchDataURL(sketchId, unlocked = true, w = 280, h = 160) {
   const key = `${sketchId}_${unlocked ? 1 : 0}_${w}x${h}`;
@@ -1486,7 +1596,12 @@ export function getSketchDataURL(sketchId, unlocked = true, w = 280, h = 160) {
     sketch_unicorn_forest: ['#E8D6FF', '#DFF5EE'],
     sketch_phoenix_mountain: ['#FFADAD', '#FFE066'],
     sketch_fairy_kingdom: ['#F9C6D0', '#9AE0B4'],
-    sketch_royal_palace: ['#FFF2B2', '#F9C6D0']
+    sketch_royal_palace: ['#FFF2B2', '#F9C6D0'],
+    sketch_blackwood: ['#2C3545', '#FFD166'],
+    sketch_lost_souls: ['#3B2E58', '#9B85C4'],
+    sketch_silent_swamp: ['#2C3545', '#74C69D'],
+    sketch_graveyard: ['#3B2E58', '#FFD166'],
+    sketch_shadow_castle: ['#2C3545', '#8E7DBE']
   };
   const [s1, s2] = skies[sketchId] || skies.sketch_entrance;
   const sky = ctx.createLinearGradient(0, 0, 0, h);
@@ -1602,6 +1717,25 @@ export function getSketchDataURL(sketchId, unlocked = true, w = 280, h = 160) {
     drawDecorProp(ctx, { type: 'golden_spire', x: w * 0.28, y: h * 0.88, scale: 0.68 }, {}, 0);
     drawDecorProp(ctx, { type: 'golden_spire', x: w * 0.72, y: h * 0.88, scale: 0.68 }, {}, 0);
     drawDecorProp(ctx, { type: 'rainbow_arch', x: w * 0.5, y: h * 0.76, scale: 0.65 }, {}, 0);
+  } else if (sketchId === 'sketch_blackwood') {
+    drawDecorProp(ctx, { type: 'leafless_tree', x: w * 0.26, y: h * 0.86, scale: 0.78 }, {}, 0);
+    drawDecorProp(ctx, { type: 'shadow_lantern', x: w * 0.56, y: h * 0.86, scale: 0.9 }, {}, 0);
+  } else if (sketchId === 'sketch_lost_souls') {
+    ctx.fillStyle = '#FFD166';
+    [0.32, 0.5, 0.68].forEach((px, i) => {
+      ctx.beginPath(); ctx.arc(w * px, h * (0.48 + (i % 2) * 0.14), 12, 0, Math.PI * 2); ctx.fill();
+    });
+  } else if (sketchId === 'sketch_silent_swamp') {
+    ctx.fillStyle = '#242A3A'; ctx.fillRect(0, h * 0.6, w, h * 0.4);
+    ctx.fillStyle = '#FFADAD'; ctx.strokeStyle = INK; ctx.lineWidth = 2.5;
+    [0.32, 0.5, 0.68].forEach((px) => { ctx.beginPath(); ctx.arc(w * px, h * 0.78, 13, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); });
+  } else if (sketchId === 'sketch_graveyard') {
+    drawDecorProp(ctx, { type: 'memory_stone', x: w * 0.34, y: h * 0.86, scale: 0.8 }, {}, 0);
+    drawMemoryLantern(ctx, w * 0.66, h * 0.86, true, '🧭', 0);
+  } else if (sketchId === 'sketch_shadow_castle') {
+    drawDecorProp(ctx, { type: 'castle_pillar', x: w * 0.3, y: h * 0.88, scale: 0.7 }, {}, 0);
+    drawDecorProp(ctx, { type: 'castle_pillar', x: w * 0.7, y: h * 0.88, scale: 0.7 }, {}, 0);
+    ctx.fillStyle = '#FFD166'; ctx.beginPath(); ctx.arc(w * 0.5, h * 0.38, 18, 0, Math.PI * 2); ctx.fill();
   }
   ctx.restore();
 

@@ -4,6 +4,17 @@ Semua perubahan penting pada proyek **The Enchanted Wilds** dicatat di dokumen i
 
 ---
 
+## [1.4.0] — Ekspansi Arc 6: *The Dark Forest of Shadows*
+
+### Fitur & Konten Baru
+- **`src/data/arc-06.json`** — 5 lokasi bernuansa *spooky-cute* (gelap-misterius namun tetap ramah anak): *The Blackwood Forest*, *The Valley of Lost Souls*, *The Silent Swamp*, *The Forgotten Graveyard*, dan *Shadow King's Castle*.
+- **9 Tahap & Teka-Teki 5 Karakter (dengan 5 Pusaka Aktif):** Usir 2 kabut pekat (Kana), tenangkan & sapa **3 Friendly Wisps** (Mikayla + Fatima), tahan Shadow Wisps & mekarkan 3 pijakan akar bunga rawa di *Silent Swamp* (Salma + Kana + Mikayla, bebas *softlock*), nyalakan **3 Lentera Kenangan** & sapa **Gagak Penjaga** (Aisy + Kana + Mikayla + Fatima), Mini Boss **Shadow Knight** (siklus 3×), serta pertemuan pertama dengan **Shadow King** (*Scripted Survival & Shield Escape* — 3 siklus bertahan, Anti-Game Over, pengungkapan kunci Gerbang Terakhir pada Liontin Kana), Kemah Pelarian, dan *cliffhanger* menuju **Arc 7: *The Secret of the First Light* (*Celestial Sanctuary*)**.
+- **Penerangan Liontin Kana & Color Scripting (`EnvironmentArt.js`, `Renderer.js`):** Palet abu-abu kebiruan (`#2C3545`), ungu kelam (`#3B2E58`), dan kontras emas hangat (`#FFD166`), efek lingkaran cahaya dinamis yang mengikuti *leader* (melebar saat Kana memancarkan *Ancient Light*), serta prop baru (`leafless_tree`, `memory_stone`, `castle_pillar`, `shadow_lantern`, `drawShadowFog`, `drawMemoryLantern`).
+- **Audio Baru (`AudioManager.js`):** BGM `dark_forest` & `shadow_boss` bertempo pelan dengan piano/harpa minor lembut yang tetap ramah anak.
+- **Koleksi Baru & Integrasi Peta:** 4 stiker baru (*Friendly Wisp*, *Gagak Penjaga*, *Shadow Knight*, *Siluet Shadow King*) + 5 sketsa pemandangan baru (total **27 Stiker** & **30 Sketsa**), penanda **Arc 6 Playable** di Peta 8 Arc, tombol **`🌑 Lanjut ke Arc 6: Dark Forest`** dari penutup Arc 5, dan *Auto-Save* lintas Arc.
+
+---
+
 ## [1.3.0] — Ekspansi Arc 5: *The Kingdom of Forgotten Creatures* & Sistem 5 Pusaka
 
 ### Fitur & Konten Baru

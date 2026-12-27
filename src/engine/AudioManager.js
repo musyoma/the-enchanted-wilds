@@ -75,6 +75,17 @@ const TRACKS = {
     tempo: 0.35,
     pad: [['C3', 'G3', 'E4'], ['F3', 'A3', 'C4'], ['G3', 'B3', 'D4'], ['A3', 'E4', 'C4']],
     melody: ['G5', 'E5', 'G5', 'A5', 'B5', 'G5', 'E5', 'C5', 'F5', 'A5', 'C6', 'B5', 'A5', 'G5', 'E5', null]
+  },
+  // === ARC 6: THE DARK FOREST OF SHADOWS (gentle mysterious minor piano & harp) ===
+  dark_forest: {
+    tempo: 0.56,
+    pad: [['A3', 'C4', 'E4'], ['F3', 'A3', 'C4'], ['D3', 'F3', 'A3'], ['E3', 'G3', 'B3']],
+    melody: ['E5', null, 'C5', 'A4', 'D5', null, 'B4', null, 'C5', 'A4', 'E4', 'A4', 'B4', null, null, null]
+  },
+  shadow_boss: {
+    tempo: 0.42,
+    pad: [['D3', 'F3', 'A3'], ['Bb3', 'D4', 'F4'], ['G3', 'Bb3', 'D4'], ['A3', 'C4', 'E4']],
+    melody: ['A4', 'D5', 'F5', 'E5', 'D5', null, 'Bb4', 'D5', 'G5', 'F5', 'E5', 'D5', 'E5', 'C5', 'A4', null]
   }
 };
 

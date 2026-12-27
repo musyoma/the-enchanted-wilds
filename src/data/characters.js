@@ -207,5 +207,9 @@ export const NPC_META = {
   elf_king: { name: 'Raja Elf', color: '#52B788' },
   fairy_queen: { name: 'Ratu Peri', color: '#F9C6D0' },
   garden_fairy: { name: 'Peri Taman', color: '#F9C6D0' },
-  elf_child: { name: 'Anak Elf', color: '#74C69D' }
+  elf_child: { name: 'Anak Elf', color: '#74C69D' },
+  friendly_wisp: { name: 'Friendly Wisp', color: '#FFD166' },
+  gate_raven: { name: 'Gagak Penjaga', color: '#8E7DBE' },
+  shadow_knight: { name: 'Shadow Knight', color: '#6D597A' },
+  shadow_king: { name: 'Shadow King', color: '#3B2E58' }
 };
