@@ -97,6 +97,17 @@ const TRACKS = {
     tempo: 0.36,
     pad: [['F3', 'A3', 'C4'], ['G3', 'B3', 'D4'], ['A3', 'C4', 'E4'], ['G3', 'B3', 'D4']],
     melody: ['C6', 'B5', 'A5', 'G5', 'F5', 'A5', 'G5', 'E5', 'D5', 'G5', 'B5', 'A5', 'G5', 'E5', 'C5', null]
+  },
+  // === ARC 8: GRAND FINALE (heroic kid-friendly climax & warm touching victory epilogue) ===
+  finale_climax: {
+    tempo: 0.34,
+    pad: [['C3', 'G3', 'E4'], ['G3', 'B3', 'D4'], ['A3', 'E4', 'C4'], ['F3', 'A3', 'C4']],
+    melody: ['G5', 'E5', 'C5', 'G5', 'B5', 'G5', 'D5', 'B5', 'C6', 'A5', 'E5', 'A5', 'A5', 'F5', 'C5', 'G5']
+  },
+  finale_victory: {
+    tempo: 0.48,
+    pad: [['C3', 'G3', 'E4'], ['F3', 'A3', 'C4'], ['C3', 'G3', 'E4'], ['G3', 'B3', 'D4']],
+    melody: ['C5', 'E5', 'G5', 'C6', 'B5', 'A5', 'G5', null, 'F5', 'A5', 'G5', 'E5', 'D5', 'E5', 'C5', null]
   }
 };
 

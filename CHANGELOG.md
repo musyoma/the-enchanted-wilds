@@ -4,6 +4,22 @@ Semua perubahan penting pada proyek **The Enchanted Wilds** dicatat di dokumen i
 
 ---
 
+## [2.0.0] — Grand Finale: Arc 8 *The Last Guardian* (Full 8 Arcs Complete)
+
+### Fitur & Konten Baru
+- **`src/data/arc-08.json`** — Babak pamungkas 5 lokasi terhubung yang menuntaskan saga 8 Arc: *Whispering Woods (Meredup)*, *The Ancient Gathering*, *The Last Gate*, *Heart of the Forest*, dan *The First Light Chamber*.
+- **9 Tahap & Momen Pamungkas 5 Karakter (dengan 5 Pusaka Aktif):**
+  - Usir kabut redup di titik awal hutan (Kana), lalu satukan **3 Kelompok Sekutu Hutan** (Pip/Luma/Sylvain/Oki, Chronos/Crystal Sprites, Raja Elf/Ratu Peri/Elder Lumina) di *The Ancient Gathering*.
+  - Tahan angin bayangan & mekarkan 3 pijakan jembatan di *The Last Gate* (bebas *softlock* dengan `_resolveSteppingRiverCollision`), lalu buka Gerbang Terakhir (Aisy + Kana).
+  - Mini Boss **Shadow Tempest** di *Heart of the Forest* (siklus 3×: Salma *Shield of Courage* → Fatima *Star Bell* / Mikayla *Blooming Charm* → Kana *Pendant of Light*).
+  - Main Boss **Penyembuhan Shadow King** di *The First Light Chamber* (**5 Fase Kolaborasi Penuh, Anti-Game Over**): (1) Salma menahan 2 gelombang bayangan, (2) Aisy membaca & mengaktifkan **4 Segel Memori**, (3) Fatima memanggil kunang-kunang kehidupan dengan *Star Bell*, (4) Mikayla menenangkan hati Shadow King dengan *Blooming Charm*, (5) Kana memancarkan *Ancient Light* penuh untuk menyembuhkan & memulihkan **Penjaga Pertama**.
+- **Color Scripting Dinamis (`EnvironmentArt.js`, `Renderer.js`):** Berubah dramatis dari bayangan ungu-abu kelam menjadi ledakan cahaya emas hangat (`#FFD166`) dan hijau kehidupan (`#70E088`) begitu Shadow King pulih, dilengkapi *mother_tree*, *golden_portal_gate*, *finale_lantern*, `drawMemorySeal`, dan `drawReturnTreeDoor`.
+- **Audio Final (`AudioManager.js`):** 2 BGM baru — `finale_climax` (klimaks megah-heroik ramah anak untuk *Heart of the Forest* & *First Light Chamber*) dan `finale_victory` (kemenangan & epilog hangat).
+- **Penobatan, Epilog `"TO BE CONTINUED"` & Kredit (`TouchControls.js`, `main.css`):** Layar Grand Finale dengan potret 5 Penjaga, statistik **Stiker X/35 • Sketsa Y/40 • 8/8 Arc • 5 Pusaka Emas**, kalimat *"Petualangan kalian belum berakhir... — TO BE CONTINUED —"*, ucapan terima kasih/kredit, dan tombol **Pilih Ulang Arc**.
+- **Full 8 Arcs Complete & Replay:** Seluruh 8 Arc (Arc 1–8) kini berstatus **`Playable`** di Peta 8 Wilayah dengan fitur pilih ulang kapan saja; 4 stiker final (*Para Sekutu Hutan*, *Pohon Induk Heart of the Forest*, *Penjaga Pertama yang Pulih*, *Mahkota The Five Guardians*) & 5 sketsa final (total **35 Stiker** & **40 Sketsa**); *Auto-Save* menyimpan status tamat (`sagaCompleted`); tombol **`🌟 Lanjut ke Arc 8: The Last Guardian`** dari penutup Arc 7; serta badge Title Screen **`FULL 8 ARCS COMPLETE — STORYLINE EDITION`**.
+
+---
+
 ## [1.5.0] — Ekspansi Arc 7: *The Secret of the First Light* (*Celestial Sanctuary*)
 
 ### Fitur & Konten Baru

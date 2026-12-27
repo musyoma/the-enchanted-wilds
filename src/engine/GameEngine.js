@@ -42,7 +42,9 @@ export class GameEngine {
     this.arc5Flags = this._createDefaultArc5Flags();
     this.arc6Flags = this._createDefaultArc6Flags();
     this.arc7Flags = this._createDefaultArc7Flags();
+    this.arc8Flags = this._createDefaultArc8Flags();
     this.relicsUpgraded = false;
+    this.sagaCompleted = false;
 
     this.boarState = { step: 'shield', hits: 0, telegraph: 2.2, sleeping: false };
     this.altarState = { phase: 'insight', sequenceVisible: false, litPillars: [], windHits: 0, windTelegraph: 2.2, firefliesDone: false, vinesDone: false };
@@ -58,6 +60,8 @@ export class GameEngine {
     this.kingState = { step: 'shield', hits: 0, telegraph: 2.2, finished: false };
     this.sentinelState = { step: 'shield', hits: 0, telegraph: 2.2, sleeping: false };
     this.gateState = { phase: 'insight', sequenceVisible: false, litPillars: [], windHits: 0, windTelegraph: 2.2, whisperDone: false, bloomDone: false };
+    this.tempestState = { step: 'shield', hits: 0, telegraph: 2.2, sleeping: false };
+    this.finaleState = { phase: 'waves', windHits: 0, windTelegraph: 2.2, sequenceVisible: false, litSeals: [], whisperDone: false, bloomDone: false };
     this.windActive = false;
     this.windClock = 0;
 
@@ -269,6 +273,30 @@ export class GameEngine {
     };
   }
 
+  _createDefaultArc8Flags() {
+    return {
+      openingShown: false,
+      woodsTrail: false,
+      fogs: [false, false],
+      fadingDone: false,
+      gatheringIntroShown: false,
+      ally1: false,
+      ally2: false,
+      ally3: false,
+      alliesUnited: 0,
+      lastGateIntroShown: false,
+      gatePads: ['mist', 'mist', 'mist'],
+      gateBridgeDone: false,
+      gateDecoded: false,
+      gateUnlocked: false,
+      heartIntroShown: false,
+      tempestCalmed: false,
+      chamberIntroShown: false,
+      shadowHealed: false,
+      arcCompleted: false
+    };
+  }
+
   getPowerRange(base) {
     return Math.round(base * (this.relicsUpgraded ? 1.2 : 1));
   }
@@ -322,7 +350,9 @@ export class GameEngine {
     this.arc5Flags = this._createDefaultArc5Flags();
     this.arc6Flags = this._createDefaultArc6Flags();
     this.arc7Flags = this._createDefaultArc7Flags();
+    this.arc8Flags = this._createDefaultArc8Flags();
     this.relicsUpgraded = false;
+    this.sagaCompleted = false;
     this.boarState = { step: 'shield', hits: 0, telegraph: 2.2, sleeping: false };
     this.altarState = { phase: 'insight', sequenceVisible: false, litPillars: [], windHits: 0, windTelegraph: 2.2, firefliesDone: false, vinesDone: false };
     this.turtleState = { step: 'shield', hits: 0, telegraph: 2.2, sleeping: false };
@@ -333,6 +363,8 @@ export class GameEngine {
     this.kingState = { step: 'shield', hits: 0, telegraph: 2.2, finished: false };
     this.sentinelState = { step: 'shield', hits: 0, telegraph: 2.2, sleeping: false };
     this.gateState = { phase: 'insight', sequenceVisible: false, litPillars: [], windHits: 0, windTelegraph: 2.2, whisperDone: false, bloomDone: false };
+    this.tempestState = { step: 'shield', hits: 0, telegraph: 2.2, sleeping: false };
+    this.finaleState = { phase: 'waves', windHits: 0, windTelegraph: 2.2, sequenceVisible: false, litSeals: [], whisperDone: false, bloomDone: false };
     this.party.leaderId = 'aisy';
     this.party.order = ['aisy', 'salma', 'mikayla', 'fatima', 'kana'];
     this.mode = 'PLAYING';
@@ -419,6 +451,17 @@ export class GameEngine {
         this.arc7Flags.openingShown = true;
         this.playDialogue('arc7_opening');
       }
+    } else if (targetArcId === 'arc-08') {
+      this.flags.hasGear = true;
+      this.relicsUpgraded = true;
+      this.arc8Flags = this._createDefaultArc8Flags();
+      this.tempestState = { step: 'shield', hits: 0, telegraph: 2.2, sleeping: false };
+      this.finaleState = { phase: 'waves', windHits: 0, windTelegraph: 2.2, sequenceVisible: false, litSeals: [], whisperDone: false, bloomDone: false };
+      this.enterZone(nextArc.startZone, nextArc.startPosition.x, nextArc.startPosition.y, 'right', false);
+      if (!this.arc8Flags.openingShown) {
+        this.arc8Flags.openingShown = true;
+        this.playDialogue('arc8_opening');
+      }
     } else {
       this.enterZone(nextArc.startZone, nextArc.startPosition.x, nextArc.startPosition.y, 'up', false);
     }
@@ -450,7 +493,9 @@ export class GameEngine {
     this.arc5Flags = { ...this._createDefaultArc5Flags(), ...(saved.arc5Flags || {}) };
     this.arc6Flags = { ...this._createDefaultArc6Flags(), ...(saved.arc6Flags || {}) };
     this.arc7Flags = { ...this._createDefaultArc7Flags(), ...(saved.arc7Flags || {}) };
-    this.relicsUpgraded = Boolean(saved.relicsUpgraded || this.arc5Flags.peaceRestored || this.arcId === 'arc-06' || this.arcId === 'arc-07');
+    this.arc8Flags = { ...this._createDefaultArc8Flags(), ...(saved.arc8Flags || {}) };
+    this.relicsUpgraded = Boolean(saved.relicsUpgraded || this.arc5Flags.peaceRestored || this.arcId === 'arc-06' || this.arcId === 'arc-07' || this.arcId === 'arc-08');
+    this.sagaCompleted = Boolean(saved.sagaCompleted || this.arc8Flags.shadowHealed);
     this.boarState = saved.boarState || { step: 'shield', hits: 0, telegraph: 2.2, sleeping: Boolean(this.flags.boarCalmed) };
     this.altarState = saved.altarState || {
       phase: this.flags.forestHealed ? 'done' : 'insight',
@@ -489,6 +534,12 @@ export class GameEngine {
       sequenceVisible: false, litPillars: [], windHits: 0, windTelegraph: 2.2,
       whisperDone: this.arc7Flags.truthRevealed, bloomDone: this.arc7Flags.truthRevealed
     };
+    this.tempestState = saved.tempestState || { step: 'shield', hits: 0, telegraph: 2.2, sleeping: Boolean(this.arc8Flags.tempestCalmed) };
+    this.finaleState = saved.finaleState || {
+      phase: this.arc8Flags.shadowHealed ? 'done' : 'waves',
+      windHits: 0, windTelegraph: 2.2, sequenceVisible: false, litSeals: [],
+      whisperDone: this.arc8Flags.shadowHealed, bloomDone: this.arc8Flags.shadowHealed
+    };
 
     const zid = saved.zoneId && this.arc.zones[saved.zoneId] ? saved.zoneId : this.arc.startZone;
     const z = this.arc.zones[zid];
@@ -526,7 +577,9 @@ export class GameEngine {
       arc5Flags: this.arc5Flags,
       arc6Flags: this.arc6Flags,
       arc7Flags: this.arc7Flags,
+      arc8Flags: this.arc8Flags,
       relicsUpgraded: this.relicsUpgraded,
+      sagaCompleted: this.sagaCompleted,
       boarState: this.boarState,
       altarState: this.altarState,
       turtleState: this.turtleState,
@@ -541,6 +594,8 @@ export class GameEngine {
       kingState: this.kingState,
       sentinelState: this.sentinelState,
       gateState: this.gateState,
+      tempestState: this.tempestState,
+      finaleState: this.finaleState,
       pos: { x: Math.round(this.party.leader.x), y: Math.round(this.party.leader.y) }
     });
   }
@@ -568,13 +623,17 @@ export class GameEngine {
       this.cam.x = this.party.leader.x;
       this.cam.y = this.party.leader.y;
 
-      const bgm = (this.flags.forestHealed && zoneId === 'broken_bridge_altar') || (this.arc6Flags.escapedCastle && zoneId === 'shadow_castle')
-        ? 'resolution'
-        : this.arc5Flags.peaceRestored && zoneId === 'royal_tree_palace'
+      const bgm = (this.arc8Flags.shadowHealed && zoneId === 'first_light_chamber')
+        ? 'finale_victory'
+        : (this.arc8Flags.tempestCalmed && zoneId === 'heart_of_forest')
           ? 'kingdom_fairy'
-          : this.arc7Flags.truthRevealed && zoneId === 'celestial_gate'
-            ? 'celestial_sky'
-            : z.bgm;
+          : (this.flags.forestHealed && zoneId === 'broken_bridge_altar') || (this.arc6Flags.escapedCastle && zoneId === 'shadow_castle')
+            ? 'resolution'
+            : this.arc5Flags.peaceRestored && zoneId === 'royal_tree_palace'
+              ? 'kingdom_fairy'
+              : this.arc7Flags.truthRevealed && zoneId === 'celestial_gate'
+                ? 'celestial_sky'
+                : z.bgm;
       this.audio.playBGM(bgm);
       if (z.chapter && !this.chaptersSeen.includes(z.chapter)) {
         this._maybeShowChapter(z.chapter);
@@ -703,6 +762,22 @@ export class GameEngine {
       this.arc7Flags.gateIntroShown = true;
       this.stage = Math.max(this.stage, 6);
       this.playDialogue('gate_enter');
+    } else if (zoneId === 'ancient_gathering' && !this.arc8Flags.gatheringIntroShown) {
+      this.arc8Flags.gatheringIntroShown = true;
+      this.stage = Math.max(this.stage, 3);
+      this.playDialogue('gathering_enter');
+    } else if (zoneId === 'the_last_gate' && !this.arc8Flags.lastGateIntroShown) {
+      this.arc8Flags.lastGateIntroShown = true;
+      this.stage = Math.max(this.stage, 4);
+      this.playDialogue('last_gate_enter');
+    } else if (zoneId === 'heart_of_forest' && !this.arc8Flags.heartIntroShown) {
+      this.arc8Flags.heartIntroShown = true;
+      this.stage = Math.max(this.stage, 6);
+      this.playDialogue('heart_enter');
+    } else if (zoneId === 'first_light_chamber' && !this.arc8Flags.chamberIntroShown) {
+      this.arc8Flags.chamberIntroShown = true;
+      this.stage = Math.max(this.stage, 7);
+      this.playDialogue('chamber_enter');
     }
   }
 
@@ -848,6 +923,10 @@ export class GameEngine {
   }
 
   _applyPowerToWorld(charId, x, y) {
+    if (this.arcId === 'arc-08') {
+      this._applyArc8Power(charId, x, y);
+      return;
+    }
     if (this.arcId === 'arc-07') {
       this._applyArc7Power(charId, x, y);
       return;
@@ -1010,6 +1089,187 @@ export class GameEngine {
         }
       }
     }
+  }
+
+  _applyArc8Power(charId, x, y) {
+    const z = this.getCurrentZone();
+
+    if (this.zoneId === 'fading_woods') {
+      if (charId === 'aisy' && !this.arc8Flags.woodsTrail) {
+        this.arc8Flags.woodsTrail = true;
+        this.audio.playSFX('puzzle_solve');
+        this.persistSave();
+      }
+      if (charId === 'kana') {
+        let changed = false;
+        let allClearedNow = false;
+        z.props.dimFogs.forEach((df, idx) => {
+          if (!this.arc8Flags.fogs[idx] && Math.hypot(x - df.x, y - df.y) < this.getPowerRange(290)) {
+            this.arc8Flags.fogs[idx] = true;
+            changed = true;
+            this.stage = Math.max(this.stage, 2);
+            this.renderer.spawnSparkles(df.x, df.y, '#FFD166', 24);
+            if (this.arc8Flags.fogs.every(Boolean)) {
+              this.arc8Flags.fadingDone = true;
+              allClearedNow = true;
+            }
+          }
+        });
+        if (changed) {
+          this.audio.playSFX('puzzle_solve');
+          if (allClearedNow) this.playDialogue('fading_cleared');
+          this.persistSave();
+        }
+      }
+    }
+
+    if (this.zoneId === 'ancient_gathering') {
+      if (charId === 'mikayla' && !this.arc8Flags.ally1 && Math.hypot(x - z.props.group1Forest.x, y - z.props.group1Forest.y) < this.getPowerRange(260)) {
+        this.arc8Flags.ally1 = true;
+        this._recordAllyUnited('ally_group_1', z.props.group1Forest);
+      }
+      if (charId === 'aisy' && !this.arc8Flags.ally2 && Math.hypot(x - z.props.group2TimeCave.x, y - z.props.group2TimeCave.y) < this.getPowerRange(260)) {
+        this.arc8Flags.ally2 = true;
+        this._recordAllyUnited('ally_group_2', z.props.group2TimeCave);
+      }
+      if (charId === 'fatima' && !this.arc8Flags.ally3 && Math.hypot(x - z.props.group3KingdomSky.x, y - z.props.group3KingdomSky.y) < this.getPowerRange(260)) {
+        this.arc8Flags.ally3 = true;
+        this._recordAllyUnited('ally_group_3', z.props.group3KingdomSky);
+      }
+    }
+
+    if (this.zoneId === 'the_last_gate') {
+      let changed = false;
+      let allDoneNow = false;
+      z.props.gatePads.forEach((pad, idx) => {
+        if (Math.hypot(x - pad.x, y - pad.y) < this.getPowerRange(390)) {
+          const st = this.arc8Flags.gatePads[idx];
+          if (charId === 'kana' && st === 'mist') {
+            this.arc8Flags.gatePads[idx] = 'glow';
+            changed = true;
+            this.renderer.spawnSparkles(pad.x, pad.y, '#90E0EF', 20);
+          } else if (charId === 'mikayla' && st === 'glow') {
+            this.arc8Flags.gatePads[idx] = 'bloom';
+            changed = true;
+            this.renderer.spawnSparkles(pad.x, pad.y, '#FFD166', 24);
+            if (this.arc8Flags.gatePads.every((v) => v === 'bloom')) {
+              this.arc8Flags.gateBridgeDone = true;
+              this.stage = Math.max(this.stage, 5);
+              allDoneNow = true;
+            }
+          }
+        }
+      });
+      if (changed) {
+        this.audio.playSFX('puzzle_solve');
+        if (allDoneNow) this.playDialogue('gate_bridge_done');
+        this.persistSave();
+      }
+
+      const lg = z.props.lastGate;
+      if (Math.hypot(x - lg.x, y - lg.y) < this.getPowerRange(270)) {
+        if (charId === 'aisy' && !this.arc8Flags.gateDecoded) {
+          this.arc8Flags.gateDecoded = true;
+          this.audio.playSFX('puzzle_solve');
+          this.renderer.spawnSparkles(lg.x, lg.y - 40, '#FFE066', 26);
+          this.playDialogue('last_gate_decoded');
+          this.persistSave();
+        } else if (charId === 'kana' && this.arc8Flags.gateDecoded && !this.arc8Flags.gateUnlocked) {
+          this.arc8Flags.gateUnlocked = true;
+          this.audio.playSFX('door');
+          this.renderer.spawnSparkles(lg.x, lg.y - 40, '#70E088', 36);
+          this.playDialogue('last_gate_opened');
+          this.persistSave();
+        }
+      }
+    }
+
+    if (this.zoneId === 'heart_of_forest') {
+      const tp = z.props.shadowTempest;
+      if (!this.tempestState.sleeping && Math.hypot(x - tp.x, y - tp.y) < this.getPowerRange(310)) {
+        if (this.tempestState.step === 'nature' && (charId === 'fatima' || charId === 'mikayla')) {
+          this.tempestState.step = 'light';
+          this.audio.playSFX('puzzle_solve');
+          this.renderer.spawnSparkles(tp.x, tp.y - 20, '#70E088', 26);
+          if (this.tempestState.hits === 0) this.playDialogue('tempest_nature_ok');
+        } else if (this.tempestState.step === 'light' && charId === 'kana') {
+          this.tempestState.hits += 1;
+          this.renderer.spawnSparkles(tp.x, tp.y - 20, '#FFD166', 32);
+          if (this.tempestState.hits >= 3) {
+            this.tempestState.sleeping = true;
+            this.arc8Flags.tempestCalmed = true;
+            this.audio.playSFX('puzzle_solve');
+            this.audio.playBGM('kingdom_fairy');
+            this.unlockSticker('mother_tree');
+            this.playDialogue('tempest_calmed');
+            this.persistSave();
+          } else {
+            this.tempestState.step = 'shield';
+            this.tempestState.telegraph = 2.0;
+            this.onToast(`Shadow Tempest mereda (${this.tempestState.hits}/3)!`);
+          }
+        }
+      }
+    }
+
+    if (this.zoneId === 'first_light_chamber' && !this.arc8Flags.shadowHealed) {
+      const ac = z.props.altarCenter;
+      if (Math.hypot(x - ac.x, y - ac.y) < this.getPowerRange(420)) {
+        if (this.finaleState.phase === 'insight' && charId === 'aisy') {
+          this.finaleState.sequenceVisible = true;
+          this.audio.playSFX('puzzle_solve');
+          this.onToast('Aktifkan 4 Segel Ingatan: 1 → 2 → 3 → 4!');
+        } else if (this.finaleState.phase === 'whisper' && charId === 'fatima') {
+          this.finaleState.whisperDone = true;
+          this.finaleState.phase = 'bloom';
+          this.audio.playSFX('puzzle_solve');
+          this.renderer.spawnSparkles(ac.x, ac.y - 20, '#70E088', 40);
+          this.playDialogue('finale_whisper_done');
+        } else if (this.finaleState.phase === 'bloom' && charId === 'mikayla') {
+          this.finaleState.bloomDone = true;
+          this.finaleState.phase = 'light';
+          this.audio.playSFX('puzzle_solve');
+          this.renderer.spawnSparkles(ac.x, ac.y - 20, '#F9C6D0', 40);
+          this.playDialogue('finale_bloom_done');
+        } else if (this.finaleState.phase === 'light' && charId === 'kana' && Math.hypot(x - ac.x, y - ac.y) < this.getPowerRange(240)) {
+          this._completeGrandFinale();
+        }
+      }
+    }
+  }
+
+  _recordAllyUnited(dialogueKey, pos) {
+    this.arc8Flags.alliesUnited = [this.arc8Flags.ally1, this.arc8Flags.ally2, this.arc8Flags.ally3].filter(Boolean).length;
+    this.audio.playSFX('puzzle_solve');
+    this.renderer.spawnSparkles(pos.x, pos.y - 20, '#FFD166', 28);
+    this.playDialogue(dialogueKey, () => {
+      if (this.arc8Flags.alliesUnited >= 3) {
+        this.unlockSticker('forest_allies');
+        this.playDialogue('allies_united');
+      }
+    });
+    this.persistSave();
+  }
+
+  _completeGrandFinale() {
+    this.finaleState.phase = 'done';
+    this.arc8Flags.shadowHealed = true;
+    this.sagaCompleted = true;
+    this.stage = 8;
+    this.audio.playSFX('relic_upgrade');
+    this.audio.playBGM('finale_victory');
+    this.cam.shake = 12;
+    const ac = this.getCurrentZone().props.altarCenter;
+    this.renderer.spawnWave(ac.x, ac.y - 30, 500, '#FFD166', 18);
+    this.renderer.spawnWave(ac.x, ac.y - 30, 420, '#70E088', 14);
+    this.renderer.spawnSparkles(ac.x, ac.y - 30, '#FFFDF0', 60);
+    this.unlockSticker('first_guardian');
+    this.unlockSticker('five_guardians_crown');
+    this._maybeShowChapter('epilog_8');
+    this.onToast('👑 THE FIVE GUARDIANS OF THE ENCHANTED WILDS!', true);
+    this.playDialogue('finale_healed', () => {
+      this.playDialogue('coronation_five_guardians', () => this.persistSave());
+    });
   }
 
   _applyArc7Power(charId, x, y) {
@@ -2163,6 +2423,9 @@ export class GameEngine {
       }
     }
 
+    if (this.arcId === 'arc-08') {
+      return this._computeArc8InteractTarget(z, d);
+    }
     if (this.arcId === 'arc-07') {
       return this._computeArc7InteractTarget(z, d);
     }
@@ -2284,6 +2547,52 @@ export class GameEngine {
       }
     }
 
+    return null;
+  }
+
+  _computeArc8InteractTarget(z, d) {
+    if (this.zoneId === 'first_light_chamber') {
+      if (!this.arc8Flags.shadowHealed && this.finaleState.phase === 'insight' && this.finaleState.sequenceVisible) {
+        for (const s of z.props.memorySeals) {
+          if (!this.finaleState.litSeals.includes(s.id) && d(s.x, s.y) < 95) {
+            return {
+              x: s.x, y: s.y, label: `Segel ${s.id}`,
+              onInteract: () => {
+                const expected = this.finaleState.litSeals.length + 1;
+                if (s.id === expected) {
+                  this.finaleState.litSeals.push(s.id);
+                  this.audio.playSFX('puzzle_solve');
+                  this.renderer.spawnSparkles(s.x, s.y - 30, '#FFD166', 24);
+                  if (this.finaleState.litSeals.length === 4) {
+                    this.finaleState.phase = 'whisper';
+                    this.playDialogue('finale_seals_done');
+                  }
+                } else {
+                  this.audio.playSFX('bounce');
+                  this.onToast(`Aktifkan Segel Ingatan nomor ${expected} dulu, ya!`);
+                }
+              }
+            };
+          }
+        }
+      }
+      if (this.arc8Flags.shadowHealed && d(z.props.returnDoor.x, z.props.returnDoor.y) < 120) {
+        return {
+          x: z.props.returnDoor.x, y: z.props.returnDoor.y, label: 'Pintu Pulang',
+          onInteract: () => {
+            this.stage = 9;
+            this.arc8Flags.arcCompleted = true;
+            this.sagaCompleted = true;
+            this.persistSave();
+            this.playDialogue('epilog_return_home', () => {
+              this.mode = 'CLIFFHANGER';
+              this.onShowCliffhanger();
+              this.emitHUD();
+            });
+          }
+        };
+      }
+    }
     return null;
   }
 
@@ -2575,6 +2884,42 @@ export class GameEngine {
   }
 
   _computeSmartHint() {
+    if (this.arcId === 'arc-08') {
+      if (this.zoneId === 'fading_woods') return this.arc8Flags.fadingDone ? { char: 'aisy', icon: '➡️' } : { char: 'kana', icon: '✨' };
+      if (this.zoneId === 'ancient_gathering') {
+        if (!this.arc8Flags.ally1) return { char: 'mikayla', icon: '🌸' };
+        if (!this.arc8Flags.ally2) return { char: 'aisy', icon: '🧭' };
+        if (!this.arc8Flags.ally3) return { char: 'fatima', icon: '🔔' };
+        return { char: 'aisy', icon: '➡️' };
+      }
+      if (this.zoneId === 'the_last_gate') {
+        if (!this.arc8Flags.gateBridgeDone) {
+          const idx = this.arc8Flags.gatePads.findIndex((s) => s !== 'bloom');
+          return this.party.leader.x < 500 ? { char: 'salma', icon: '🛡️' } : (this.arc8Flags.gatePads[idx] === 'mist' ? { char: 'kana', icon: '✨' } : { char: 'mikayla', icon: '🌸' });
+        }
+        if (!this.arc8Flags.gateDecoded) return { char: 'aisy', icon: '🧭' };
+        if (!this.arc8Flags.gateUnlocked) return { char: 'kana', icon: '✨' };
+        return { char: 'aisy', icon: '➡️' };
+      }
+      if (this.zoneId === 'heart_of_forest') {
+        if (!this.tempestState.sleeping) {
+          if (this.tempestState.step === 'shield') return { char: 'salma', icon: '🛡️' };
+          if (this.tempestState.step === 'nature') return { char: 'fatima', icon: '🔔' };
+          return { char: 'kana', icon: '✨' };
+        }
+        return { char: 'aisy', icon: '➡️' };
+      }
+      if (this.zoneId === 'first_light_chamber') {
+        if (!this.arc8Flags.shadowHealed) {
+          if (this.finaleState.phase === 'waves') return { char: 'salma', icon: '🛡️' };
+          if (this.finaleState.phase === 'insight') return { char: 'aisy', icon: '🧭' };
+          if (this.finaleState.phase === 'whisper') return { char: 'fatima', icon: '🔔' };
+          if (this.finaleState.phase === 'bloom') return { char: 'mikayla', icon: '🌸' };
+          return { char: 'kana', icon: '✨' };
+        }
+        return { char: 'kana', icon: '🚪' };
+      }
+    }
     if (this.arcId === 'arc-07') {
       if (this.zoneId === 'sky_islands') {
         if (!this.arc7Flags.cloudsDone) return this.party.leader.x < 500 ? { char: 'salma', icon: '🛡️' } : { char: 'fatima', icon: '🔔' };
@@ -2886,6 +3231,11 @@ export class GameEngine {
     let y = Math.max(radius + 14, Math.min(z.height - radius - 14, ty));
     const boxes = [...(z.walls || [])];
 
+    if (this.zoneId === 'the_last_gate' && z.river) {
+      ({ x, y } = this._resolveSteppingRiverCollision(
+        x, y, radius, z.river, z.props.gatePads, this.arc8Flags.gatePads.map((s) => s === 'bloom'), prevX
+      ));
+    }
     if (this.zoneId === 'sky_islands' && z.river) {
       ({ x, y } = this._resolveSteppingRiverCollision(
         x, y, radius, z.river, z.props.cloudPads, this.arc7Flags.clouds.map((s) => s === 'solid'), prevX
@@ -3111,6 +3461,10 @@ export class GameEngine {
   }
 
   _updateZoneTriggers(dt) {
+    if (this.arcId === 'arc-08') {
+      this._updateArc8Triggers(dt);
+      return;
+    }
     if (this.arcId === 'arc-07') {
       this._updateArc7Triggers(dt);
       return;
@@ -3222,6 +3576,77 @@ export class GameEngine {
             this.audio.playSFX('bounce');
             this.cam.shake = 6;
           }
+        }
+      }
+    }
+  }
+
+  _updateArc8Triggers(dt) {
+    const z = this.getCurrentZone();
+    const l = this.party.leader;
+
+    if (this.zoneId === 'fading_woods' && this.arc8Flags.fadingDone && this.portalCooldown <= 0 &&
+        Math.hypot(l.x - z.props.portalExit.x, l.y - z.props.portalExit.y) < z.props.portalExit.r) {
+      this.enterZone('ancient_gathering', 245, 470, 'right');
+    }
+    if (this.zoneId === 'ancient_gathering' && this.arc8Flags.alliesUnited >= 3 && this.portalCooldown <= 0 &&
+        Math.hypot(l.x - z.props.portalExit.x, l.y - z.props.portalExit.y) < z.props.portalExit.r) {
+      this.enterZone('the_last_gate', 245, 460, 'right');
+    }
+    if (this.zoneId === 'the_last_gate') {
+      this.windClock += dt;
+      this.windActive = !this.arc8Flags.gateBridgeDone && (this.windClock % 3.6) < 2.2;
+      const wz = z.props.windZone;
+      if (this.windActive && l.x > wz.x && l.x < wz.x + wz.w && l.y > wz.y && l.y < wz.y + wz.h) {
+        if (!this.party.isShielded() && !this.party.isBouncing() && this.party.triggerBounce(-1, 0)) {
+          this.audio.playSFX('bounce'); this.cam.shake = 5;
+        }
+      }
+      if (this.arc8Flags.gateUnlocked && this.portalCooldown <= 0 &&
+          Math.hypot(l.x - z.props.portalExit.x, l.y - z.props.portalExit.y) < z.props.portalExit.r) {
+        this.enterZone('heart_of_forest', 245, 480, 'right');
+      }
+    }
+    if (this.zoneId === 'heart_of_forest') {
+      const tp = z.props.shadowTempest;
+      if (!this.tempestState.sleeping && this.tempestState.step === 'shield') {
+        this.tempestState.telegraph -= dt;
+        if (this.tempestState.telegraph <= 0) {
+          this.tempestState.telegraph = 2.4;
+          if (Math.hypot(l.x - tp.x, l.y - tp.y) < 300) {
+            if (this.party.isShielded()) {
+              this.tempestState.step = 'nature';
+              this.audio.playSFX('puzzle_solve');
+              this.renderer.spawnSparkles(l.x, l.y - 20, '#5BC0EB', 22);
+              if (this.tempestState.hits === 0) this.playDialogue('tempest_shield_ok');
+            } else if (!this.party.isBouncing() && this.party.triggerBounce(l.x - tp.x, l.y - tp.y)) {
+              this.audio.playSFX('bounce'); this.cam.shake = 6;
+            }
+          }
+        }
+      }
+      if (this.arc8Flags.tempestCalmed && this.portalCooldown <= 0 &&
+          Math.hypot(l.x - z.props.portalExit.x, l.y - z.props.portalExit.y) < z.props.portalExit.r) {
+        this.enterZone('first_light_chamber', 700, 1120, 'up');
+      }
+    }
+    if (this.zoneId === 'first_light_chamber' && !this.arc8Flags.shadowHealed && this.finaleState.phase === 'waves' && l.y < 720) {
+      const ac = z.props.altarCenter;
+      this.finaleState.windTelegraph -= dt;
+      if (this.finaleState.windTelegraph <= 0) {
+        this.finaleState.windTelegraph = 2.4;
+        if (this.party.isShielded()) {
+          this.finaleState.windHits += 1;
+          this.audio.playSFX('puzzle_solve');
+          this.renderer.spawnSparkles(l.x, l.y - 20, '#5BC0EB', 24);
+          if (this.finaleState.windHits >= 2) {
+            this.finaleState.phase = 'insight';
+            this.playDialogue('finale_waves_done');
+          } else {
+            this.onToast('Gelombang bayangan 1 tertangkis! Tahan 1 kali lagi!');
+          }
+        } else if (!this.party.isBouncing() && this.party.triggerBounce(l.x - ac.x, l.y - ac.y)) {
+          this.audio.playSFX('bounce'); this.cam.shake = 6;
         }
       }
     }
@@ -3742,6 +4167,11 @@ export class GameEngine {
         const gMap = { insight: 0, waves: 1, whisper: 2, bloom: 3, light: 3, done: 4 };
         bossInfo = { label: '5 Segel Langit', total: 4, done: gMap[this.gateState.phase] || 0 };
       }
+    } else if (this.zoneId === 'heart_of_forest' && this.mode === 'PLAYING' && !this.tempestState.sleeping) {
+      bossInfo = { label: 'Shadow Tempest', total: 3, done: this.tempestState.hits };
+    } else if (this.zoneId === 'first_light_chamber' && this.mode === 'PLAYING' && !this.arc8Flags.shadowHealed) {
+      const fMap = { waves: 0, insight: 1, whisper: 2, bloom: 3, light: 4, done: 5 };
+      bossInfo = { label: 'Sembuhkan Shadow King', total: 5, done: fMap[this.finaleState.phase] || 0 };
     }
 
     this.onHUDUpdate({
@@ -3774,6 +4204,7 @@ export class GameEngine {
       arc5Flags: this.arc5Flags,
       arc6Flags: this.arc6Flags,
       arc7Flags: this.arc7Flags,
+      arc8Flags: this.arc8Flags,
       sketches: this.sketches,
       time: this.elapsedTime,
       fadeAlpha: this.fadeAlpha,
@@ -3795,6 +4226,8 @@ export class GameEngine {
       kingState: this.kingState,
       sentinelState: this.sentinelState,
       gateState: this.gateState,
+      tempestState: this.tempestState,
+      finaleState: this.finaleState,
       relicsUpgraded: this.relicsUpgraded
     });
   }

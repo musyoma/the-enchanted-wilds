@@ -273,6 +273,42 @@ export const CHAPTERS = {
     numeral: 'EPILOG VII',
     title: 'Kebenaran Sang Penjaga',
     subtitle: 'Menuju Heart of the Forest'
+  },
+  bab_8_1: {
+    id: 'bab_8_1',
+    numeral: 'ARC VIII • BAB I',
+    title: 'Hutan Awal yang Meredup',
+    subtitle: 'Whispering Woods'
+  },
+  bab_8_2: {
+    id: 'bab_8_2',
+    numeral: 'ARC VIII • BAB II',
+    title: 'Pertemuan Para Sekutu',
+    subtitle: 'The Ancient Gathering'
+  },
+  bab_8_3: {
+    id: 'bab_8_3',
+    numeral: 'ARC VIII • BAB III',
+    title: 'Gerbang Terakhir',
+    subtitle: 'The Last Gate'
+  },
+  bab_8_4: {
+    id: 'bab_8_4',
+    numeral: 'ARC VIII • BAB IV',
+    title: 'Jantung Hutan',
+    subtitle: 'Heart of the Forest'
+  },
+  bab_8_5: {
+    id: 'bab_8_5',
+    numeral: 'ARC VIII • BAB V',
+    title: 'Ruang Cahaya Pertama',
+    subtitle: 'The First Light Chamber'
+  },
+  epilog_8: {
+    id: 'epilog_8',
+    numeral: 'EPILOG AKHIR',
+    title: 'The Five Guardians',
+    subtitle: 'TO BE CONTINUED'
   }
 };
 
@@ -661,6 +697,61 @@ export const SKETCHES = [
     icon: '☀️',
     loreText: 'Di balik gerbang megah ini terungkap satu hal penting: bayangan terdalam pun masih bisa disembuhkan dengan kasih sayang.',
     hint: 'Temukan batu sketsa di timur Celestial Gate.'
+  },
+  {
+    id: 'sketch_fading_woods',
+    arcId: 'arc-08',
+    zoneId: 'fading_woods',
+    title: 'Senja di Hutan Awal',
+    location: 'Whispering Woods',
+    artist: 'Aisy',
+    icon: '🌲',
+    loreText: 'Kembali ke tempat pertama kali kaki kecil ini melangkah, kini dengan keberanian lima pusaka emas.',
+    hint: 'Temukan batu sketsa di utara Whispering Woods (Arc 8).'
+  },
+  {
+    id: 'sketch_ancient_gathering',
+    arcId: 'arc-08',
+    zoneId: 'ancient_gathering',
+    title: 'Persatuan Delapan Wilayah',
+    location: 'The Ancient Gathering',
+    artist: 'Salma',
+    icon: '🤝',
+    loreText: 'Semua teman dari Arc 1 hingga 7 berkumpul membawa cahaya harapan yang tak terpadamkan.',
+    hint: 'Sketsa dari batu pemandangan di Ancient Gathering.'
+  },
+  {
+    id: 'sketch_last_gate',
+    arcId: 'arc-08',
+    zoneId: 'the_last_gate',
+    title: 'Gerbang Terakhir Hutan',
+    location: 'The Last Gate',
+    artist: 'Mikayla',
+    icon: '🚪',
+    loreText: 'Ukiran lima bintang ini hanya terbuka ketika lima hati yang berbeda bersatu dalam kasih sayang.',
+    hint: 'Temukan batu sketsa di tepi barat The Last Gate.'
+  },
+  {
+    id: 'sketch_heart_forest',
+    arcId: 'arc-08',
+    zoneId: 'heart_of_forest',
+    title: 'Pohon Induk Cahaya',
+    location: 'Heart of the Forest',
+    artist: 'Fatima',
+    icon: '🌳',
+    loreText: 'Akar Pohon Induk memeluk seluruh hutan—menunjukkan bahwa setiap makhluk saling terhubung.',
+    hint: 'Kunjungi batu pemandangan dekat barat Heart of the Forest.'
+  },
+  {
+    id: 'sketch_first_light',
+    arcId: 'arc-08',
+    zoneId: 'first_light_chamber',
+    title: 'The Five Guardians',
+    location: 'The First Light Chamber',
+    artist: 'Kana',
+    icon: '👑',
+    loreText: 'Sketsa terakhir di buku dongeng ini: lima anak kecil memulihkan Sang Penjaga Pertama dengan cahaya cinta.',
+    hint: 'Temukan batu sketsa di sisi timur The First Light Chamber.'
   }
 ];
 
@@ -757,7 +848,7 @@ export const WORLD_ARCS = [
     region: 'Heart of the Forest',
     keyArtifact: 'The First Light',
     summary: 'Seluruh sekutu berkumpul! Lima anak bekerja sama memulihkan cahaya serta ingatan Shadow King dan menjadi Five Guardians.',
-    status: 'upcoming',
+    status: 'playable',
     mapPos: { x: 0.44, y: 0.18 },
     color: '#F4C95D'
   }

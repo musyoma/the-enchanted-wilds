@@ -1368,3 +1368,89 @@ body,
     padding: 3px 8px;
   }
 }
+
+/* ==================== GRAND FINALE (ARC 8) ==================== */
+.title-badge.is-gold-badge {
+  background: linear-gradient(180deg, #FFE67D, #F4C95D);
+  color: var(--ink);
+}
+
+.finale-backdrop {
+  background: radial-gradient(circle at 50% 42%, rgba(255, 224, 102, 0.32), rgba(45, 72, 54, 0.62));
+}
+
+.finale-card {
+  width: min(620px, 94vw);
+  max-height: 92vh;
+  background: linear-gradient(180deg, #FFFDF5 0%, #FFF4D4 100%);
+  border: 4px solid var(--ink);
+  box-shadow: 0 8px 0 rgba(62, 44, 39, 0.38), 0 0 40px rgba(255, 214, 102, 0.45);
+  padding: clamp(12px, 2.2vh, 20px) clamp(14px, 3vw, 26px);
+}
+
+.finale-title {
+  text-shadow: 0 2px 0 #FFE066;
+  margin-bottom: 6px;
+}
+
+.finale-cast {
+  margin-bottom: 8px;
+}
+
+.finale-avatar {
+  width: clamp(38px, 6.2vw, 52px);
+  height: clamp(38px, 6.2vw, 52px);
+  background: #FFF3C2;
+}
+
+.finale-story {
+  font-size: clamp(11px, 1.65vw, 13.5px);
+  margin-bottom: 8px;
+}
+
+.finale-stats {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+  margin-bottom: 8px;
+}
+
+.finale-stats span {
+  background: rgba(255, 253, 247, 0.92);
+  border: 2px solid var(--ink);
+  border-radius: 999px;
+  padding: 2px 10px;
+  font-size: clamp(10px, 1.4vw, 12px);
+  font-weight: 800;
+  color: var(--ink);
+}
+
+.finale-tbc {
+  background: linear-gradient(135deg, #2D3142, #4F3A65);
+  color: #FFE066;
+  border: 2.5px solid var(--ink);
+  border-radius: 16px;
+  padding: 6px 14px;
+  font-size: clamp(12px, 1.8vw, 15px);
+  font-weight: 700;
+  line-height: 1.35;
+  margin-bottom: 6px;
+}
+
+.finale-tbc strong {
+  color: #FFFDF7;
+  letter-spacing: 1px;
+}
+
+.finale-credits {
+  font-size: clamp(10.5px, 1.45vw, 12px);
+  font-weight: 700;
+  color: var(--ink-soft);
+  margin-bottom: 10px;
+}
+
+.finale-actions .sb-btn {
+  padding: clamp(6px, 1vh, 9px) clamp(12px, 2vw, 18px);
+  font-size: clamp(11.5px, 1.6vw, 14px);
+}

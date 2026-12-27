@@ -1,0 +1,437 @@
+{
+  "id": "arc-08",
+  "arcNum": 8,
+  "title": "The Last Guardian",
+  "subtitle": "Jantung Hutan & Cahaya Pertama",
+  "startZone": "fading_woods",
+  "startPosition": { "x": 245, "y": 460 },
+  "nextArc": {
+    "id": "ending",
+    "title": "TO BE CONTINUED",
+    "message": "Petualangan kalian belum berakhir... — TO BE CONTINUED"
+  },
+  "quests": [
+    {
+      "stage": 1,
+      "title": "Kembali ke Hutan Awal",
+      "objective": "Usir 2 kabut pekat di Whispering Woods yang meredup dengan Liontin Kana!",
+      "hintChar": "kana",
+      "targetZone": "fading_woods",
+      "hintIcon": "✨"
+    },
+    {
+      "stage": 2,
+      "title": "Menuju Pertemuan Sekutu",
+      "objective": "Ikuti jejak emas menuju The Ancient Gathering!",
+      "hintChar": "aisy",
+      "targetZone": "fading_woods",
+      "hintIcon": "🧭"
+    },
+    {
+      "stage": 3,
+      "title": "Pertemuan Para Sekutu",
+      "objective": "Satukan 3 kelompok sekutu dari Arc 1–7 (Mikayla, Aisy, Fatima) untuk mendukung Gerbang Terakhir!",
+      "hintChar": "mikayla",
+      "targetZone": "ancient_gathering",
+      "hintIcon": "🌸"
+    },
+    {
+      "stage": 4,
+      "title": "Jembatan Gerbang Terakhir",
+      "objective": "Tahan angin gelap (Salma), usir kabut (Kana) & mekarkan jembatan cahaya (Mikayla)!",
+      "hintChar": "salma",
+      "targetZone": "the_last_gate",
+      "hintIcon": "🛡️"
+    },
+    {
+      "stage": 5,
+      "title": "Segel Lima Penjaga",
+      "objective": "Baca simbol 5 Penjaga (Aisy) & buka Gerbang Terakhir (Kana)!",
+      "hintChar": "aisy",
+      "targetZone": "the_last_gate",
+      "hintIcon": "🔑"
+    },
+    {
+      "stage": 6,
+      "title": "Badai Jantung Hutan",
+      "objective": "Tenangkan Shadow Tempest (3 kali: Salma → Fatima/Mikayla → Kana) di Pohon Induk!",
+      "hintChar": "salma",
+      "targetZone": "heart_of_forest",
+      "hintIcon": "🌳"
+    },
+    {
+      "stage": 7,
+      "title": "Menyembuhkan Shadow King",
+      "objective": "Kolaborasi 5 fase (Salma → Aisy → Fatima → Mikayla → Kana) untuk menyembuhkan Penjaga Pertama!",
+      "hintChar": "salma",
+      "targetZone": "first_light_chamber",
+      "hintIcon": "👑"
+    },
+    {
+      "stage": 8,
+      "title": "Penobatan Lima Penjaga",
+      "objective": "Shadow King pulih! Melangkahlah ke Pintu Pohon Pulang untuk Epilog!",
+      "hintChar": "kana",
+      "targetZone": "first_light_chamber",
+      "hintIcon": "🚪"
+    },
+    {
+      "stage": 9,
+      "title": "The Five Guardians",
+      "objective": "Seluruh 8 Arc tamat! Petualangan kalian belum berakhir... TO BE CONTINUED!",
+      "hintChar": "aisy",
+      "targetZone": "first_light_chamber",
+      "hintIcon": "🌟"
+    }
+  ],
+  "stickers": [
+    {
+      "id": "forest_allies",
+      "name": "Para Sekutu Hutan",
+      "subtitle": "Persatuan Arc 1–7",
+      "description": "Pip, Sylvain, Luma, Kakek Oki, Chronos, Crystal Sprites, Raja Elf, Ratu Peri, dan Elder Lumina bersatu mengirimkan cahaya dukungan!",
+      "hint": "Satukan 3 kelompok sekutu di The Ancient Gathering."
+    },
+    {
+      "id": "mother_tree",
+      "name": "Pohon Induk Heart of the Forest",
+      "subtitle": "Pusat Kehidupan Dunia Ajaib",
+      "description": "Pohon raksasa yang memberi napas bagi seluruh delapan wilayah. Kini daunnya kembali berkilau hijau emas!",
+      "hint": "Tenangkan Shadow Tempest di Heart of the Forest."
+    },
+    {
+      "id": "first_guardian",
+      "name": "Penjaga Pertama yang Pulih",
+      "subtitle": "Kisah Akhir Shadow King",
+      "description": "Shadow King telah kembali menjadi Penjaga Pertama yang penuh cahaya dan senyum hangat berkat keberanian dan kasih sayang lima anak!",
+      "hint": "Sembuhkan Shadow King di The First Light Chamber."
+    },
+    {
+      "id": "five_guardians_crown",
+      "name": "Mahkota The Five Guardians",
+      "subtitle": "Gelar Kehormatan Tertinggi",
+      "description": "Lima permata bersatu dalam satu mahkota emas—simbol Aisy, Salma, Mikayla, Fatima, dan Kana sebagai penjaga sejati The Enchanted Wilds!",
+      "hint": "Selesaikan babak pamungkas Arc 8: The Last Guardian."
+    }
+  ],
+  "dialogues": {
+    "arc8_opening": [
+      { "speaker": "narrator", "expression": "penasaran", "text": "Dari langit Celestial Sanctuary, kelima anak kembali ke Whispering Woods—hutan tempat petualangan mereka dimulai. Namun kini pepohonannya meredup dan diselimuti kabut kelabu." },
+      { "speaker": "pip", "expression": "kaget", "text": "Kalian kembali! Seluruh hutan sedang menahan napas menunggu kalian!" },
+      { "speaker": "aisy", "expression": "tegas", "text": "Kita mulai dari sini, dan kita akan menyelesaikannya bersama! Kana, usir kabut pekat di depan dengan Pendant of Light!" },
+      { "speaker": "kana", "expression": "tegas", "text": "Baa! Selamatkan hutan!" }
+    ],
+    "fading_cleared": [
+      { "speaker": "pip", "expression": "senang", "text": "Cahaya emas kembali menari! Semua teman dari perjalanan kalian sudah berkumpul di The Ancient Gathering!" }
+    ],
+    "gathering_enter": [
+      { "speaker": "narrator", "expression": "senang", "text": "Di padang pertemuan kuno, para sekutu dari Arc 1 sampai Arc 7 hadir membawa lentera harapan! Tiga kelompok menunggu untuk disatukan." },
+      { "speaker": "mikayla", "expression": "senang", "text": "Hore! Ada Sylvain, Luma, Kakek Oki, Chronos, Raja Elf, Ratu Peri, dan Elder Lumina! Ayo kita sapa mereka: aku ke kelompok hutan, Aisy ke Chronos & Crystal Sprite, Fatima ke keluarga kerajaan & Elder Lumina!" }
+    ],
+    "ally_group_1": [
+      { "speaker": "sylvain", "expression": "senang", "text": "Kami selalu bersama kalian! Cahaya Hutan Berbisik akan menuntun langkah kalian ke Gerbang Terakhir!" }
+    ],
+    "ally_group_2": [
+      { "speaker": "chronos", "expression": "senang", "text": "Waktu dan kristal bumi ikut berdiri di belakang lima anak pemberani!" }
+    ],
+    "ally_group_3": [
+      { "speaker": "elder_lumina", "expression": "senang", "text": "Cahaya dari kerajaan dan langit menyatu! Tidak ada bayangan yang tak dapat disembuhkan!" }
+    ],
+    "allies_united": [
+      { "speaker": "narrator", "expression": "senang", "text": "Semua sekutu mengirimkan seberkas cahaya emas ke timur! Jalan menuju The Last Gate terbuka lebar!" }
+    ],
+    "last_gate_enter": [
+      { "speaker": "narrator", "expression": "penasaran", "text": "Gerbang kuno raksasa berdiri kokoh di seberang sungai kabut. Angin gelap berhembus di depan tiga pijakan batu yang layu." },
+      { "speaker": "salma", "expression": "tegas", "text": "Buka Perisaiku untuk melintas angin! Lalu Kana usir kabut pada 3 pijakan, Mikayla mekarkan jembatan cahaya, Aisy baca simbol 5 Penjaga, dan Kana buka Gerbang Terakhir!" }
+    ],
+    "gate_bridge_done": [
+      { "speaker": "mikayla", "expression": "senang", "text": "Jembatan cahaya menuju Gerbang Terakhir sudah mekar penuh!" }
+    ],
+    "last_gate_decoded": [
+      { "speaker": "aisy", "expression": "senang", "text": "Simbol 5 Penjaga terbaca sempurna! Kana kecil, sekarang sentuhkan cahaya Liontinmu untuk membuka Gerbang Terakhir!" }
+    ],
+    "last_gate_opened": [
+      { "speaker": "narrator", "expression": "senang", "text": "Gerbang kuno terbuka perlahan dengan bunyi gemuruh lembut—menyingkap pusat kehidupan hutan: Heart of the Forest!" }
+    ],
+    "heart_enter": [
+      { "speaker": "narrator", "expression": "kaget", "text": "Pohon Induk raksasa yang biasanya hijau berkilau kini layu dikelilingi badai bayangan berputar—Shadow Tempest!" },
+      { "speaker": "salma", "expression": "tegas", "text": "Ini badai terakhir sebelum menemui Shadow King! Kita tenangkan 3 siklus: 1) Tahan badai dengan Perisai Salma, 2) Panggil alam & akar cahaya (Fatima/Mikayla), 3) Sapu kabut dengan Kana!" }
+    ],
+    "tempest_shield_ok": [
+      { "speaker": "salma", "expression": "senang", "text": "Badainya tertahan! Fatima atau Mikayla, bangunkan akar cahaya!" }
+    ],
+    "tempest_nature_ok": [
+      { "speaker": "fatima", "expression": "senang", "text": "Akar cahaya menyala! Kana, sapu kabutnya!" }
+    ],
+    "tempest_calmed": [
+      { "speaker": "narrator", "expression": "senang", "text": "Badai bayangan mereda dan daun-daun Pohon Induk kembali bertunas hijau emas! Gerbang menuju The First Light Chamber terbuka!" },
+      { "speaker": "mother_tree", "expression": "senang", "text": "Terima kasih, lima penjaga kecil... pergilah, sembuhkan hati saudara tuaku di dalam Ruang Cahaya Pertama." }
+    ],
+    "chamber_enter": [
+      { "speaker": "narrator", "expression": "penasaran", "text": "Ruang Cahaya Pertama terasa hening dan megah. Di atas altar berdiri Shadow King—penjaga pertama yang hatinya masih tertutup bayangan." },
+      { "speaker": "shadow_king", "expression": "penasaran", "text": "Kalian benar-benar datang sampai ke sini... Aku sudah terlalu lama sendirian dalam gelap. Apakah cahaya kalian cukup hangat untuk memulihkanku?" },
+      { "speaker": "salma", "expression": "tegas", "text": "Kami datang bukan untuk menghancurkanmu, tapi untuk menyembuhkanmu! Fase 1: Semua di belakang Perisaiku—tangkis 2 gelombang bayangan!" }
+    ],
+    "finale_waves_done": [
+      { "speaker": "salma", "expression": "senang", "text": "Gelombangnya tertangkis! Fase 2: Aisy, pakai Compass of Wisdom untuk memecahkan 4 Segel Ingatan (1→2→3→4)!" }
+    ],
+    "finale_seals_done": [
+      { "speaker": "aisy", "expression": "senang", "text": "Keempat segel ingatan terbuka! Fase 3: Fatima, bunyikan Star Bell untuk memanggil kunang-kunang dan kehidupan hutan!" }
+    ],
+    "finale_whisper_done": [
+      { "speaker": "fatima", "expression": "senang", "text": "Ting-ting! Kunang-kunang memenuhi ruangan! Fase 4: Mikayla, pakai Blooming Charm untuk melembutkan hati Shadow King!" }
+    ],
+    "finale_bloom_done": [
+      { "speaker": "mikayla", "expression": "senang", "text": "Jangan sedih lagi ya, Penjaga Pertama... kamu tidak sendirian sekarang! Fase 5: Kana kecil, maju ke tengah dan pancarkan Ancient Light penuh!" }
+    ],
+    "finale_healed": [
+      { "speaker": "narrator", "expression": "senang", "text": "Cahaya emas dan hijau kehidupan meledak lembut memenuhi seluruh ruangan dan menyebar ke delapan wilayah The Enchanted Wilds! Bayangan kelam pun luruh menjadi debu bintang..." },
+      { "speaker": "first_guardian", "expression": "senang", "text": "Akhirnya... aku ingat semuanya. Hangatnya matahari, nyanyian burung, dan indahnya menjaga dunia ini bersama..." },
+      { "speaker": "kana", "expression": "senang", "text": "CAHAYAAA! Senyum!" }
+    ],
+    "coronation_five_guardians": [
+      { "speaker": "first_guardian", "expression": "senang", "text": "Aisy yang bijak, Salma yang berani, Mikayla yang berhati lembut, Fatima sahabat alam, dan Kana sang cahaya pertama..." },
+      { "speaker": "five_guardians_crown", "expression": "senang", "text": "Dengan penuh rasa syukur, aku menobatkan kalian berlima sebagai THE FIVE GUARDIANS OF THE ENCHANTED WILDS!" },
+      { "speaker": "aisy", "expression": "senang", "text": "Lihat! Pintu Pohon Raksasa menuju rumah telah muncul di selatan altar! Ayo kita melangkah pulang bersama!" }
+    ],
+    "epilog_return_home": [
+      { "speaker": "narrator", "expression": "senang", "text": "Dengan kenangan, persahabatan, dan keberanian baru, kelima anak berjalan kembali melewati Pintu Pohon Raksasa menuju dunia manusia." },
+      { "speaker": "mikayla", "expression": "senang", "text": "Aku tidak akan pernah lupa semua teman kita di The Enchanted Wilds..." },
+      { "speaker": "narrator", "expression": "penasaran", "text": "Malam itu, di atas meja kamar, Liontin Cahaya Kana tiba-tiba kembali berkilau emas lembut... terdengar bisikan hangat dari hutan:" },
+      { "speaker": "first_guardian", "expression": "senang", "text": "Petualangan kalian belum berakhir... — TO BE CONTINUED" }
+    ],
+    "sketch_fading_woods": [
+      { "speaker": "aisy", "expression": "senang", "text": "Sketsa hutan awal saat senja meredup—di sinilah semuanya dimulai!" }
+    ],
+    "sketch_ancient_gathering": [
+      { "speaker": "salma", "expression": "senang", "text": "Semua teman dari Arc 1 hingga 7 tersenyum bersama di satu gambar!" }
+    ],
+    "sketch_last_gate": [
+      { "speaker": "mikayla", "expression": "senang", "text": "Gerbang Terakhir tampak bersinar indah dikelilingi bunga cahaya!" }
+    ],
+    "sketch_heart_forest": [
+      { "speaker": "fatima", "expression": "senang", "text": "Gambar Pohon Induk hijau besar sekali!" }
+    ],
+    "sketch_first_light": [
+      { "speaker": "kana", "expression": "senang", "text": "Lima mahkota! Rumah! Cahaya!" },
+      { "speaker": "aisy", "expression": "senang", "text": "40 dari 40 sketsa perjalanan—kisah kita akan selalu hidup di buku dongeng ini!" }
+    ]
+  },
+  "zones": {
+    "fading_woods": {
+      "id": "fading_woods",
+      "name": "Whispering Woods",
+      "subtitle": "Hutan Awal yang Meredup",
+      "chapter": "bab_8_1",
+      "arcTheme": "finale",
+      "theme": "fading_woods",
+      "bgm": "dark_forest",
+      "width": 1540,
+      "height": 900,
+      "spawn": { "x": 245, "y": 460 },
+      "walls": [
+        { "x": 0, "y": 0, "w": 1540, "h": 75 },
+        { "x": 0, "y": 825, "w": 1540, "h": 75 },
+        { "x": 0, "y": 0, "w": 75, "h": 900 },
+        { "x": 1465, "y": 0, "w": 75, "h": 900 }
+      ],
+      "paths": [
+        { "x": 380, "y": 460, "rx": 240, "ry": 165, "color": "#5C5470" },
+        { "x": 800, "y": 460, "rx": 260, "ry": 170, "color": "#554D69" },
+        { "x": 1240, "y": 460, "rx": 210, "ry": 160, "color": "#5C5470" }
+      ],
+      "grassPatches": [],
+      "decor": [
+        { "type": "leafless_tree", "x": 195, "y": 230, "scale": 1.15 },
+        { "type": "leafless_tree", "x": 195, "y": 725, "scale": 1.15 },
+        { "type": "tree", "x": 1330, "y": 225, "scale": 1.05 },
+        { "type": "tree", "x": 1330, "y": 720, "scale": 1.05 },
+        { "type": "finale_lantern", "x": 520, "y": 355, "scale": 1.0 },
+        { "type": "finale_lantern", "x": 520, "y": 565, "scale": 1.0 },
+        { "type": "finale_lantern", "x": 1080, "y": 355, "scale": 1.0 },
+        { "type": "finale_lantern", "x": 1080, "y": 565, "scale": 1.0 }
+      ],
+      "props": {
+        "pip": { "x": 420, "y": 370 },
+        "dimFogs": [
+          { "id": "df_1", "x": 650, "y": 460 },
+          { "id": "df_2", "x": 960, "y": 460 }
+        ],
+        "reunionTrail": [
+          { "x": 440, "y": 460 }, { "x": 560, "y": 450 }, { "x": 680, "y": 470 },
+          { "x": 800, "y": 455 }, { "x": 920, "y": 465 }, { "x": 1050, "y": 458 },
+          { "x": 1200, "y": 460 }
+        ],
+        "portalExit": { "x": 1380, "y": 460, "r": 62 },
+        "sketchSpot": { "id": "sketch_fading_woods", "x": 420, "y": 255, "label": "Sketsa Awal" }
+      }
+    },
+
+    "ancient_gathering": {
+      "id": "ancient_gathering",
+      "name": "The Ancient Gathering",
+      "subtitle": "Pertemuan Para Sekutu",
+      "chapter": "bab_8_2",
+      "arcTheme": "finale",
+      "theme": "gathering",
+      "bgm": "kingdom_fairy",
+      "width": 1620,
+      "height": 960,
+      "spawn": { "x": 245, "y": 470 },
+      "walls": [
+        { "x": 0, "y": 0, "w": 1620, "h": 75 },
+        { "x": 0, "y": 885, "w": 1620, "h": 75 },
+        { "x": 0, "y": 0, "w": 75, "h": 960 },
+        { "x": 1545, "y": 0, "w": 75, "h": 960 }
+      ],
+      "paths": [
+        { "x": 380, "y": 470, "rx": 240, "ry": 215, "color": "#8E849C" },
+        { "x": 860, "y": 470, "rx": 340, "ry": 255, "color": "#A395B0" },
+        { "x": 1320, "y": 470, "rx": 190, "ry": 175, "color": "#8E849C" }
+      ],
+      "grassPatches": [],
+      "decor": [
+        { "type": "tree", "x": 195, "y": 220, "scale": 1.1 },
+        { "type": "pastel_cloud_tree", "x": 1410, "y": 220, "scale": 1.1 },
+        { "type": "star_tree", "x": 1410, "y": 735, "scale": 1.1 },
+        { "type": "finale_lantern", "x": 580, "y": 380, "scale": 1.0 },
+        { "type": "finale_lantern", "x": 1160, "y": 380, "scale": 1.0 },
+        { "type": "flowers", "x": 360, "y": 605, "scale": 1.15 },
+        { "type": "flowers", "x": 1240, "y": 605, "scale": 1.15 }
+      ],
+      "props": {
+        "group1Forest": { "x": 490, "y": 690 },
+        "group2TimeCave": { "x": 840, "y": 310 },
+        "group3KingdomSky": { "x": 1140, "y": 690 },
+        "portalExit": { "x": 1470, "y": 470, "r": 62 },
+        "sketchSpot": { "id": "sketch_ancient_gathering", "x": 460, "y": 265, "label": "Sketsa Sekutu" }
+      }
+    },
+
+    "the_last_gate": {
+      "id": "the_last_gate",
+      "name": "The Last Gate",
+      "subtitle": "Gerbang Terakhir",
+      "chapter": "bab_8_3",
+      "arcTheme": "finale",
+      "theme": "last_gate",
+      "bgm": "finale_climax",
+      "width": 1620,
+      "height": 920,
+      "spawn": { "x": 245, "y": 460 },
+      "walls": [
+        { "x": 0, "y": 0, "w": 1620, "h": 75 },
+        { "x": 0, "y": 845, "w": 1620, "h": 75 },
+        { "x": 0, "y": 0, "w": 75, "h": 920 },
+        { "x": 1545, "y": 0, "w": 75, "h": 920 }
+      ],
+      "river": { "x": 580, "w": 400 },
+      "paths": [
+        { "x": 320, "y": 460, "rx": 220, "ry": 175, "color": "#5C5470" },
+        { "x": 1240, "y": 460, "rx": 240, "ry": 195, "color": "#5C5470" }
+      ],
+      "grassPatches": [],
+      "decor": [
+        { "type": "castle_pillar", "x": 200, "y": 230, "scale": 1.15 },
+        { "type": "castle_pillar", "x": 200, "y": 725, "scale": 1.15 },
+        { "type": "golden_spire", "x": 1410, "y": 230, "scale": 1.1 },
+        { "type": "golden_spire", "x": 1410, "y": 725, "scale": 1.1 },
+        { "type": "finale_lantern", "x": 525, "y": 360, "scale": 1.0 },
+        { "type": "finale_lantern", "x": 1030, "y": 360, "scale": 1.0 }
+      ],
+      "props": {
+        "windZone": { "x": 300, "y": 310, "w": 220, "h": 300 },
+        "gatePads": [
+          { "id": "gp_1", "x": 655, "y": 460, "r": 58 },
+          { "id": "gp_2", "x": 780, "y": 460, "r": 58 },
+          { "id": "gp_3", "x": 905, "y": 460, "r": 58 }
+        ],
+        "lastGate": { "x": 1260, "y": 460 },
+        "portalExit": { "x": 1465, "y": 460, "r": 62 },
+        "sketchSpot": { "id": "sketch_last_gate", "x": 440, "y": 255, "label": "Sketsa Gerbang" }
+      }
+    },
+
+    "heart_of_forest": {
+      "id": "heart_of_forest",
+      "name": "Heart of the Forest",
+      "subtitle": "Pohon Induk & Badai Bayangan",
+      "chapter": "bab_8_4",
+      "arcTheme": "finale",
+      "theme": "heart_forest",
+      "bgm": "finale_climax",
+      "width": 1540,
+      "height": 960,
+      "spawn": { "x": 245, "y": 480 },
+      "walls": [
+        { "x": 0, "y": 0, "w": 1540, "h": 75 },
+        { "x": 0, "y": 885, "w": 1540, "h": 75 },
+        { "x": 0, "y": 0, "w": 75, "h": 960 },
+        { "x": 1465, "y": 0, "w": 75, "h": 960 }
+      ],
+      "paths": [
+        { "x": 380, "y": 480, "rx": 240, "ry": 195, "color": "#5C5470" },
+        { "x": 780, "y": 480, "rx": 340, "ry": 265, "color": "#645C78" },
+        { "x": 1240, "y": 480, "rx": 200, "ry": 175, "color": "#5C5470" }
+      ],
+      "grassPatches": [],
+      "decor": [
+        { "type": "finale_lantern", "x": 510, "y": 360, "scale": 1.0 },
+        { "type": "finale_lantern", "x": 1050, "y": 360, "scale": 1.0 },
+        { "type": "finale_lantern", "x": 510, "y": 620, "scale": 1.0 },
+        { "type": "finale_lantern", "x": 1050, "y": 620, "scale": 1.0 },
+        { "type": "flowers", "x": 360, "y": 665, "scale": 1.15 },
+        { "type": "flowers", "x": 1200, "y": 665, "scale": 1.15 }
+      ],
+      "props": {
+        "motherTree": { "x": 780, "y": 330 },
+        "shadowTempest": { "x": 780, "y": 510 },
+        "portalExit": { "x": 1380, "y": 480, "r": 62 },
+        "sketchSpot": { "id": "sketch_heart_forest", "x": 390, "y": 270, "label": "Sketsa Pohon" }
+      }
+    },
+
+    "first_light_chamber": {
+      "id": "first_light_chamber",
+      "name": "The First Light Chamber",
+      "subtitle": "Ruang Cahaya Pertama",
+      "chapter": "bab_8_5",
+      "arcTheme": "finale",
+      "theme": "first_light",
+      "bgm": "finale_climax",
+      "width": 1400,
+      "height": 1280,
+      "spawn": { "x": 700, "y": 1120 },
+      "walls": [
+        { "x": 0, "y": 0, "w": 1400, "h": 75 },
+        { "x": 0, "y": 1205, "w": 1400, "h": 75 },
+        { "x": 0, "y": 0, "w": 75, "h": 1280 },
+        { "x": 1325, "y": 0, "w": 75, "h": 1280 }
+      ],
+      "paths": [
+        { "x": 700, "y": 1060, "rx": 190, "ry": 130, "color": "#5C5470" },
+        { "x": 700, "y": 430, "rx": 430, "ry": 300, "color": "#645C78" }
+      ],
+      "grassPatches": [],
+      "decor": [
+        { "type": "sky_arch", "x": 700, "y": 135, "scale": 1.28 },
+        { "type": "golden_spire", "x": 215, "y": 310, "scale": 1.2 },
+        { "type": "golden_spire", "x": 1185, "y": 310, "scale": 1.2 },
+        { "type": "finale_lantern", "x": 540, "y": 665, "scale": 1.0 },
+        { "type": "finale_lantern", "x": 860, "y": 665, "scale": 1.0 }
+      ],
+      "props": {
+        "altarCenter": { "x": 700, "y": 430 },
+        "shadowKing": { "x": 700, "y": 280 },
+        "memorySeals": [
+          { "id": 1, "x": 460, "y": 290 },
+          { "id": 2, "x": 940, "y": 290 },
+          { "id": 3, "x": 460, "y": 570 },
+          { "id": 4, "x": 940, "y": 570 }
+        ],
+        "returnDoor": { "x": 700, "y": 640 },
+        "sketchSpot": { "id": "sketch_first_light", "x": 1130, "y": 460, "label": "Sketsa Akhir" }
+      }
+    }
+  }
+}

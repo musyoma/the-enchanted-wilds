@@ -367,7 +367,8 @@ export class TouchControls {
     this.engine.setMode('TITLE');
     const saved = this.save.load();
     const hasSave = this.save.hasSave();
-    const savedArcLabel = saved?.arcId === 'arc-07' ? ' (Arc 7)' : saved?.arcId === 'arc-06' ? ' (Arc 6)' : saved?.arcId === 'arc-05' ? ' (Arc 5)' : saved?.arcId === 'arc-04' ? ' (Arc 4)' : saved?.arcId === 'arc-03' ? ' (Arc 3)' : saved?.arcId === 'arc-02' ? ' (Arc 2)' : '';
+    const savedArcLabel = saved?.arcId === 'arc-08' ? ' (Arc 8)' : saved?.arcId === 'arc-07' ? ' (Arc 7)' : saved?.arcId === 'arc-06' ? ' (Arc 6)' : saved?.arcId === 'arc-05' ? ' (Arc 5)' : saved?.arcId === 'arc-04' ? ' (Arc 4)' : saved?.arcId === 'arc-03' ? ' (Arc 3)' : saved?.arcId === 'arc-02' ? ' (Arc 2)' : '';
+    const titleBadgeText = `${saved?.sagaCompleted ? '👑 ' : ''}FULL 8 ARCS COMPLETE — STORYLINE EDITION`;
     const portraitsHTML = CHARACTERS.map((c) => `
       <div class="title-cast-avatar" title="${c.name} (${c.age} th) — ${c.roleId}">
         <img src="${getPortraitDataURL(c.id, 'senang', 96)}" alt="${c.name}" />
@@ -377,9 +378,9 @@ export class TouchControls {
     this.overlayRoot.innerHTML = `
       <div class="overlay-screen title-backdrop">
         <div class="title-card">
-          <div class="title-badge">Arc 1–7 Playable • 8-Arc Saga</div>
+          <div class="title-badge ${saved?.sagaCompleted ? 'is-gold-badge' : ''}">${titleBadgeText}</div>
           <h1 class="title-heading">The Enchanted Wilds</h1>
-          <p class="title-sub">Woods • Lake • Time • Caves • Kingdom • Shadows • Sky</p>
+          <p class="title-sub">Petualangan Lengkap 8 Wilayah • 5 Penjaga Cilik</p>
           <div class="title-cast">${portraitsHTML}</div>
           <div class="title-actions">
             ${hasSave ? `<button id="btn-continue" class="sb-btn sb-btn-primary" type="button">▶ Lanjutkan${savedArcLabel}</button>` : ''}
@@ -477,7 +478,7 @@ export class TouchControls {
     }
     const allStickers = this.engine.getAllStickers();
     const currentArcNum = this.engine.arc?.arcNum || 1;
-    const unlockedArcNums = [1, 2, 3, 4, 5, 6, 7];
+    const unlockedArcNums = [1, 2, 3, 4, 5, 6, 7, 8];
 
     let bodyHTML = '';
     if (activeTab === 'stickers') {
@@ -619,6 +620,64 @@ export class TouchControls {
 
   openCliffhanger() {
     const arcId = this.engine.arcId;
+    if (arcId === 'arc-08') {
+      const allStickers = this.engine.getAllStickers();
+      const stickerCount = this.engine.stickers.length;
+      const sketchCount = this.engine.sketches.length;
+      const portraitsHTML = CHARACTERS.map((c) => `
+        <div class="title-cast-avatar finale-avatar" title="${c.name} (${c.age} th) — ${c.roleId}">
+          <img src="${getPortraitDataURL(c.id, 'senang', 96)}" alt="${c.name}" />
+        </div>
+      `).join('');
+
+      this.overlayRoot.innerHTML = `
+        <div class="overlay-screen finale-backdrop">
+          <div class="modal-card finale-card">
+            <div class="title-badge is-gold-badge">👑 Tamat • The Five Guardians</div>
+            <h2 class="modal-title finale-title">The Enchanted Wilds Pulih!</h2>
+            <div class="title-cast finale-cast">${portraitsHTML}</div>
+            <p class="modal-subtitle finale-story">
+              Shadow King kini pulih sebagai <strong>Penjaga Pertama</strong> dan menobatkan Aisy, Salma, Mikayla, Fatima, dan Kana sebagai <strong>The Five Guardians of the Enchanted Wilds</strong>.<br />
+              Melalui Pintu Pohon Raksasa, kelimanya pulang membawa kenangan hangat & persahabatan abadi... namun liontin Kana kembali berkilau pelan!
+            </p>
+            <div class="finale-stats">
+              <span>📖 Stiker ${stickerCount}/${allStickers.length}</span>
+              <span>🎨 Sketsa ${sketchCount}/${SKETCHES.length}</span>
+              <span>🗺️ 8/8 Arc</span>
+              <span>✨ 5 Pusaka Emas</span>
+            </div>
+            <div class="finale-tbc">
+              “Petualangan kalian belum berakhir...”<br />
+              <strong>— TO BE CONTINUED —</strong>
+            </div>
+            <div class="finale-credits">
+              Terima kasih telah menemani Aisy, Salma, Mikayla, Fatima, dan Kana menjaga cahaya hutan!
+            </div>
+            <div class="modal-actions finale-actions">
+              <button id="btn-end-map" class="sb-btn sb-btn-primary" type="button">🗺️ Pilih Ulang Arc</button>
+              <button id="btn-end-journal" class="sb-btn sb-btn-sage" type="button">📖 Buku Jurnal</button>
+              <button id="btn-end-explore" class="sb-btn" type="button">✨ Jelajahi Ruang Cahaya</button>
+              <button id="btn-end-title" class="sb-btn" type="button">🏠 Layar Judul</button>
+            </div>
+          </div>
+        </div>
+      `;
+
+      this.overlayRoot.querySelector('#btn-end-map').addEventListener('click', () => {
+        this.audio.playSFX('button'); this.openJournal('PLAYING', 'map');
+      });
+      this.overlayRoot.querySelector('#btn-end-journal').addEventListener('click', () => {
+        this.audio.playSFX('button'); this.openJournal('PLAYING', 'stickers');
+      });
+      this.overlayRoot.querySelector('#btn-end-explore').addEventListener('click', () => {
+        this.audio.playSFX('button'); this.closeOverlay(); this.engine.setMode('PLAYING');
+      });
+      this.overlayRoot.querySelector('#btn-end-title').addEventListener('click', () => {
+        this.audio.playSFX('button'); this.engine.persistSave(); this.openTitle();
+      });
+      return;
+    }
+
     const isArc1 = arcId === 'arc-01';
     const isArc2 = arcId === 'arc-02';
     const isArc3 = arcId === 'arc-03';
@@ -654,7 +713,7 @@ export class TouchControls {
               ? `<button id="btn-next-arc" class="sb-btn sb-btn-primary" data-next="arc-06" type="button">🌑 Lanjut ke Arc 6: Dark Forest</button>`
               : isArc6
                 ? `<button id="btn-next-arc" class="sb-btn sb-btn-primary" data-next="arc-07" type="button">☁️ Lanjut ke Arc 7: Celestial Sanctuary</button>`
-                : '';
+                : `<button id="btn-next-arc" class="sb-btn sb-btn-primary" data-next="arc-08" type="button">🌟 Lanjut ke Arc 8: The Last Guardian</button>`;
 
     this.overlayRoot.innerHTML = `
       <div class="overlay-screen">

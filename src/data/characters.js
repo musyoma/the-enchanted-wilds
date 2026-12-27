@@ -215,5 +215,10 @@ export const NPC_META = {
   elder_lumina: { name: 'Elder Lumina', color: '#FFE066' },
   starling: { name: 'Starling', color: '#90E0EF' },
   starlight_sentinel: { name: 'Starlight Sentinel', color: '#5BC0EB' },
-  first_light_truth: { name: 'Cermin Cahaya', color: '#FFF3B0' }
+  first_light_truth: { name: 'Cermin Cahaya', color: '#FFF3B0' },
+  shadow_tempest: { name: 'Shadow Tempest', color: '#6D597A' },
+  first_guardian: { name: 'Penjaga Pertama', color: '#FFD166' },
+  forest_allies: { name: 'Para Sekutu', color: '#70E088' },
+  mother_tree: { name: 'Pohon Induk', color: '#70E088' },
+  five_guardians_crown: { name: 'Mahkota Penjaga', color: '#F4C95D' }
 };

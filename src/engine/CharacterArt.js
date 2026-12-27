@@ -1360,6 +1360,63 @@ export function drawNPC(ctx, type, x, y, animTime = 0, state = {}) {
     ctx.fillStyle = '#FFFFFF';
     ctx.beginPath(); ctx.ellipse(0, hover, 34, 46, 0, 0, Math.PI * 2); ctx.fill();
     drawStar(ctx, 0, hover, 5, 22, 10, freed ? '#FFE066' : '#90E0EF', INK, 2);
+  } else if (type === 'shadow_tempest') {
+    const calmed = Boolean(state.sleeping);
+    const spin = animTime * (calmed ? 1.5 : 5.2);
+    ctx.save();
+    ctx.translate(0, -32);
+    ctx.fillStyle = calmed ? 'rgba(112, 224, 136, 0.36)' : 'rgba(59, 46, 88, 0.55)';
+    ctx.beginPath(); ctx.arc(0, 0, calmed ? 36 : 56 + Math.sin(animTime * 5) * 5, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = calmed ? '#70E088' : '#8E7DBE'; ctx.lineWidth = 6;
+    ctx.beginPath(); ctx.arc(0, 0, calmed ? 28 : 44, spin, spin + Math.PI * 1.4); ctx.stroke();
+    ctx.fillStyle = calmed ? '#FFE066' : '#FFD166';
+    ctx.beginPath(); ctx.arc(-10, -4, 4.5, 0, Math.PI * 2); ctx.arc(10, -4, 4.5, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+  } else if (type === 'first_guardian') {
+    const hover = Math.sin(animTime * 2) * 3;
+    const g = ctx.createRadialGradient(0, -46, 12, 0, -46, 110);
+    g.addColorStop(0, 'rgba(255, 232, 138, 0.92)'); g.addColorStop(1, 'rgba(112, 224, 136, 0)');
+    ctx.fillStyle = g;
+    ctx.beginPath(); ctx.arc(0, -46, 110, 0, Math.PI * 2); ctx.fill();
+    ctx.translate(0, hover);
+    // Radiant white-gold cloak
+    ctx.fillStyle = '#FFFDF0';
+    ctx.beginPath(); ctx.moveTo(-24, -74); ctx.lineTo(24, -74); ctx.lineTo(38, 10); ctx.lineTo(-38, 10); ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#70E088'; ctx.fillRect(-14, -46, 28, 8);
+    // Warm smiling face using uniform skin palette!
+    ctx.fillStyle = SKIN_PALETTE.base;
+    ctx.beginPath(); ctx.arc(0, -82, 20, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#FFD166';
+    ctx.beginPath(); ctx.arc(0, -88, 20, Math.PI, 0); ctx.fill(); ctx.stroke();
+    drawStar(ctx, 0, -114, 5, 14, 6.5, '#FFE066', INK, 2);
+    ctx.fillStyle = INK;
+    ctx.beginPath(); ctx.arc(-6, -82, 2.5, 0, Math.PI * 2); ctx.arc(6, -82, 2.5, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(0, -76, 6, 0.2, Math.PI - 0.2); ctx.stroke();
+    ctx.fillStyle = SKIN_PALETTE.blush; ctx.globalAlpha = 0.65;
+    ctx.beginPath(); ctx.arc(-10, -77, 3, 0, Math.PI * 2); ctx.arc(10, -77, 3, 0, Math.PI * 2); ctx.fill();
+    ctx.globalAlpha = 1;
+  } else if (type === 'forest_allies') {
+    drawFireflyDot(ctx, 0, -24, 5);
+    drawNPC(ctx, 'pip', -22, -4, animTime, {});
+    drawNPC(ctx, 'luma', 22, -6, animTime, {});
+  } else if (type === 'mother_tree') {
+    ctx.fillStyle = '#8A5A3C';
+    ctx.beginPath(); ctx.roundRect(-16, -24, 32, 30, 8); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#70E088';
+    ctx.beginPath(); ctx.arc(-16, -34, 18, 0, Math.PI * 2); ctx.arc(16, -34, 18, 0, Math.PI * 2); ctx.arc(0, -48, 22, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    drawStar(ctx, 0, -48, 5, 9, 4, '#FFD166', INK, 1.8);
+  } else if (type === 'five_guardians_crown') {
+    const hover = -18 + Math.sin(animTime * 3) * 4;
+    ctx.translate(0, hover);
+    drawFireflyDot(ctx, 0, 0, 5.5);
+    ctx.fillStyle = '#F4C95D';
+    ctx.beginPath();
+    ctx.moveTo(-30, 14); ctx.lineTo(-34, -14); ctx.lineTo(-15, 0); ctx.lineTo(0, -22); ctx.lineTo(15, 0); ctx.lineTo(34, -14); ctx.lineTo(30, 14);
+    ctx.closePath(); ctx.fill(); ctx.stroke();
+    ['#6D597A', '#2A9D8F', '#F28482', '#52B788', '#FFB5A7'].forEach((c, i) => {
+      ctx.fillStyle = c;
+      ctx.beginPath(); ctx.arc(-20 + i * 10, 6, 4.2, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    });
   }
 
   ctx.restore();
@@ -1423,12 +1480,13 @@ export function drawPortrait(ctx, speakerId, expression = 'senang', size = 128) 
       baby_dragon: 'baby_dragon', unicorn: 'unicorn', phoenix_chick: 'phoenix_chick', tempest_griffin: 'tempest_griffin',
       five_relics: 'five_relics', elf_king: 'elf_king', fairy_queen: 'fairy_queen', garden_fairy: 'garden_fairy', elf_child: 'elf_child',
       friendly_wisp: 'friendly_wisp', gate_raven: 'gate_raven', shadow_knight: 'shadow_knight', shadow_king: 'shadow_king',
-      elder_lumina: 'elder_lumina', starling: 'starling', starlight_sentinel: 'starlight_sentinel', first_light_truth: 'first_light_truth'
+      elder_lumina: 'elder_lumina', starling: 'starling', starlight_sentinel: 'starlight_sentinel', first_light_truth: 'first_light_truth',
+      shadow_tempest: 'shadow_tempest', first_guardian: 'first_guardian', forest_allies: 'forest_allies', mother_tree: 'mother_tree', five_guardians_crown: 'five_guardians_crown'
     };
     const t = npcMap[speakerId];
     if (t) {
-      const z = size / (t === 'sylvain' ? 118 : t === 'boar' || t === 'tide_turtle' || t === 'tempest_griffin' || t === 'shadow_knight' || t === 'shadow_king' || t === 'starlight_sentinel' ? 114 : t === 'crystal_memory' || t === 'unicorn' || t === 'first_light_truth' ? 92 : 54);
-      const yPos = t === 'sylvain' ? size * 1.18 : t === 'boar' || t === 'tide_turtle' || t === 'tempest_griffin' || t === 'shadow_knight' || t === 'starlight_sentinel' ? size * 0.88 : t === 'shadow_king' ? size * 1.12 : t === 'crystal_memory' || t === 'unicorn' || t === 'first_light_truth' ? size * 0.82 : size * 0.96;
+      const z = size / (t === 'sylvain' ? 118 : t === 'boar' || t === 'tide_turtle' || t === 'tempest_griffin' || t === 'shadow_knight' || t === 'shadow_king' || t === 'starlight_sentinel' || t === 'first_guardian' ? 114 : t === 'crystal_memory' || t === 'unicorn' || t === 'first_light_truth' || t === 'shadow_tempest' ? 92 : 54);
+      const yPos = t === 'sylvain' ? size * 1.18 : t === 'boar' || t === 'tide_turtle' || t === 'tempest_griffin' || t === 'shadow_knight' || t === 'starlight_sentinel' ? size * 0.88 : t === 'shadow_king' || t === 'first_guardian' ? size * 1.12 : t === 'crystal_memory' || t === 'unicorn' || t === 'first_light_truth' || t === 'shadow_tempest' ? size * 0.82 : size * 0.96;
       ctx.translate(size / 2, yPos);
       ctx.scale(z, z);
       drawNPC(ctx, t, 0, 0, 0, { freed: t === 'sylvain' || t === 'crystal_memory', sleeping: false, holdingPendant: t === 'pip' });
@@ -1585,6 +1643,18 @@ export function getStickerDataURL(stickerId, unlocked = true, size = 140) {
     } else if (stickerId === 'first_light_truth') {
       ctx.translate(size * 0.5, size * 0.72); ctx.scale(0.74, 0.74);
       drawNPC(ctx, 'first_light_truth', 0, 0, 0, { freed: true });
+    } else if (stickerId === 'forest_allies') {
+      ctx.translate(size * 0.5, size * 0.84); ctx.scale(1.05, 1.05);
+      drawNPC(ctx, 'forest_allies', 0, 0, 0, {});
+    } else if (stickerId === 'mother_tree') {
+      ctx.translate(size * 0.5, size * 0.88); ctx.scale(1.2, 1.2);
+      drawNPC(ctx, 'mother_tree', 0, 0, 0, {});
+    } else if (stickerId === 'first_guardian') {
+      ctx.translate(size * 0.5, size * 0.94); ctx.scale(0.76, 0.76);
+      drawNPC(ctx, 'first_guardian', 0, 0, 0, {});
+    } else if (stickerId === 'five_guardians_crown') {
+      ctx.translate(size * 0.5, size * 0.68); ctx.scale(1.25, 1.25);
+      drawNPC(ctx, 'five_guardians_crown', 0, 0, 0, {});
     }
     ctx.restore();
     drawStar(ctx, size * 0.82, size * 0.2, 5, 11, 5, '#FFE066', INK, 2);
