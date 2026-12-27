@@ -363,7 +363,7 @@ export class TouchControls {
     this.engine.setMode('TITLE');
     const saved = this.save.load();
     const hasSave = this.save.hasSave();
-    const savedArcLabel = saved?.arcId === 'arc-02' ? ' (Arc 2)' : '';
+    const savedArcLabel = saved?.arcId === 'arc-03' ? ' (Arc 3)' : saved?.arcId === 'arc-02' ? ' (Arc 2)' : '';
     const portraitsHTML = CHARACTERS.map((c) => `
       <div class="title-cast-avatar" title="${c.name} (${c.age} th) — ${c.roleId}">
         <img src="${getPortraitDataURL(c.id, 'senang', 96)}" alt="${c.name}" />
@@ -373,9 +373,9 @@ export class TouchControls {
     this.overlayRoot.innerHTML = `
       <div class="overlay-screen title-backdrop">
         <div class="title-card">
-          <div class="title-badge">Arc 1 & 2 Playable • 8-Arc Saga</div>
+          <div class="title-badge">Arc 1–3 Playable • 8-Arc Saga</div>
           <h1 class="title-heading">The Enchanted Wilds</h1>
-          <p class="title-sub">Whispering Woods & Crystal Lake</p>
+          <p class="title-sub">Whispering Woods • Crystal Lake • River of Lost Time</p>
           <div class="title-cast">${portraitsHTML}</div>
           <div class="title-actions">
             ${hasSave ? `<button id="btn-continue" class="sb-btn sb-btn-primary" type="button">▶ Lanjutkan${savedArcLabel}</button>` : ''}
@@ -473,7 +473,7 @@ export class TouchControls {
     }
     const allStickers = this.engine.getAllStickers();
     const currentArcNum = this.engine.arc?.arcNum || 1;
-    const unlockedArcNums = [1, 2];
+    const unlockedArcNums = [1, 2, 3];
 
     let bodyHTML = '';
     if (activeTab === 'stickers') {
@@ -614,33 +614,45 @@ export class TouchControls {
   }
 
   openCliffhanger() {
-    const isArc1 = this.engine.arcId === 'arc-01';
+    const arcId = this.engine.arcId;
+    const isArc1 = arcId === 'arc-01';
+    const isArc2 = arcId === 'arc-02';
     const nextMsg = this.engine.arc?.nextArc?.message || 'Petualangan berikutnya segera hadir!';
+    const badge = isArc1 ? '🌟 Arc 1 Selesai!' : isArc2 ? '💎 Arc 2 Selesai!' : '⏳ Arc 3 Selesai!';
+    const title = isArc1 ? 'Whispering Woods Pulih!' : isArc2 ? 'Crystal of Memories Bersinar!' : 'Heart of the River Pulih!';
+    const body = isArc1
+      ? 'Cahaya Whispering Woods telah pulih dan ramalan Sylvain menggema di dalam liontin Kana!'
+      : isArc2
+        ? 'Kenangan sejati hutan kini terlihat, dan butiran air mulai mengalir balik menuju Sungai Waktu...'
+        : 'Chronos mengungkap rahasia Shadow King dan membuka petunjuk menuju gua kristal bawah tanah!';
+    const exploreLabel = isArc1 ? '🌳 Jelajahi Hutan' : isArc2 ? '🌊 Jelajahi Danau' : '⏳ Jelajahi Sungai';
+    const nextBtn = isArc1
+      ? `<button id="btn-next-arc" class="sb-btn sb-btn-primary" data-next="arc-02" type="button">🌊 Lanjut ke Arc 2: Crystal Lake</button>`
+      : isArc2
+        ? `<button id="btn-next-arc" class="sb-btn sb-btn-primary" data-next="arc-03" type="button">⏳ Lanjut ke Arc 3: River of Lost Time</button>`
+        : '';
+
     this.overlayRoot.innerHTML = `
       <div class="overlay-screen">
         <div class="modal-card">
-          <div class="title-badge">${isArc1 ? '🌟 Arc 1 Selesai!' : '💎 Arc 2 Selesai!'}</div>
-          <h2 class="modal-title">${isArc1 ? 'Whispering Woods Pulih!' : 'Crystal of Memories Bersinar!'}</h2>
-          <p class="modal-subtitle">
-            ${isArc1
-              ? 'Cahaya Whispering Woods telah pulih dan ramalan Sylvain menggema di dalam liontin Kana!'
-              : 'Kenangan sejati hutan kini terlihat, dan butiran air mulai mengalir balik menuju Sungai Waktu...'}<br><br>
-            <strong>${nextMsg}</strong>
-          </p>
+          <div class="title-badge">${badge}</div>
+          <h2 class="modal-title">${title}</h2>
+          <p class="modal-subtitle">${body}<br><br><strong>${nextMsg}</strong></p>
           <div class="modal-actions">
-            ${isArc1 ? `<button id="btn-next-arc" class="sb-btn sb-btn-primary" type="button">🌊 Lanjut ke Arc 2: Crystal Lake</button>` : ''}
-            <button id="btn-end-explore" class="sb-btn sb-btn-sage" type="button">${isArc1 ? '🌳 Jelajahi Hutan' : '🌊 Jelajahi Danau'}</button>
-            <button id="btn-end-map" class="sb-btn ${isArc1 ? '' : 'sb-btn-primary'}" type="button">🗺️ Peta 8 Wilayah</button>
+            ${nextBtn}
+            <button id="btn-end-explore" class="sb-btn sb-btn-sage" type="button">${exploreLabel}</button>
+            <button id="btn-end-map" class="sb-btn ${nextBtn ? '' : 'sb-btn-primary'}" type="button">🗺️ Peta 8 Wilayah</button>
             <button id="btn-end-title" class="sb-btn" type="button">🏠 Layar Judul</button>
           </div>
         </div>
       </div>
     `;
-    this.overlayRoot.querySelector('#btn-next-arc')?.addEventListener('click', () => {
+    const nb = this.overlayRoot.querySelector('#btn-next-arc');
+    nb?.addEventListener('click', () => {
       this.audio.unlock();
       this.audio.playSFX('button');
       this.closeOverlay();
-      this.engine.startArc('arc-02');
+      this.engine.startArc(nb.dataset.next);
     });
     this.overlayRoot.querySelector('#btn-end-explore').addEventListener('click', () => {
       this.audio.playSFX('button'); this.closeOverlay(); this.engine.setMode('PLAYING');

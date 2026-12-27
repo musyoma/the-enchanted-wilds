@@ -179,5 +179,10 @@ export const NPC_META = {
   lumi_fish: { name: 'Ikan Cahaya', color: '#72EFDD' },
   clam_gate: { name: 'Kerang Penjaga', color: '#B8C0FF' },
   tide_turtle: { name: 'Penyu Arus', color: '#48CAE4' },
-  crystal_memory: { name: 'Crystal of Memories', color: '#90E0EF' }
+  crystal_memory: { name: 'Crystal of Memories', color: '#90E0EF' },
+  marsh_croc: { name: 'Buaya Rawa', color: '#52B788' },
+  hourglass_bird: { name: 'Burung Jam Pasir', color: '#E8A85A' },
+  tide_golem: { name: 'Tide Golem', color: '#6E7F9C' },
+  chronos: { name: 'Chronos', color: '#3F51B5' },
+  heart_river: { name: 'Heart of the River', color: '#72EFDD' }
 };

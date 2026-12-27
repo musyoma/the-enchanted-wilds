@@ -4,6 +4,17 @@ Semua perubahan penting pada proyek **The Enchanted Wilds** dicatat di dokumen i
 
 ---
 
+## [1.1.0] — Ekspansi Arc 3: *The River of Lost Time*
+
+### Fitur & Konten Baru
+- **`src/data/arc-03.json`** — 5 lokasi terhubung dengan mekanik aliran waktu: *The Singing River*, *Crocodile Marsh*, *The Waterfall of Secrets* (air terjun mengalir ke atas), *Timebend Canyon*, dan *The Lost Village*.
+- **9 Tahap & Teka-Teki Kolaborasi 5 Karakter:** Batu Jam Kuno & Perahu Daun beku (Aisy + Kana), 3 Buaya Rawa ramah (Mikayla + Fatima), gelombang waktu cepat & tirai air terjun rahasia (Salma + Mikayla + Kana), misi sampingan **3 Burung Jam Pasir** (Aisy + Kana + Fatima + Mikayla), Mini Boss **Tide Golem** (siklus 3×), Main Boss **Ujian Chronos & 4 Jam Pasir Penjaga** untuk memulihkan **Heart of the River**, Kemah Senja, serta *cliffhanger* menuju **Arc 4: The Whispering Caves**.
+- **Color Scripting Biru Nila & Emas Senja (`EnvironmentArt.js`, `Renderer.js`):** Palet `#2B3A67`, `#E8A85A`, dan pirus berkilau, debu jam pasir melayang, sinar senja diagonal, halo lentera amber, prop `hourglass_spire`, `time_lantern`, `upward_waterfall`, `ancient_house`, `clock_stone`, `leaf_boat`, dan `hourglass_pillar`.
+- **Audio Baru (`AudioManager.js`):** BGM `time_river` dan `time_boss` (petikan harpa & dentingan jam kristal lembut).
+- **Koleksi Baru & Integrasi Peta:** 5 stiker baru (*Buaya Rawa Ramah*, *Hourglass Bird*, *Tide Golem*, *Chronos*, *Heart of the River*) + 5 sketsa pemandangan baru (total **14 Stiker** & **15 Sketsa**), penanda **Arc 3 Playable** di Peta 8 Arc, tombol **`⏳ Lanjut ke Arc 3: River of Lost Time`** dari penutup Arc 2, dan *Auto-Save* lintas Arc.
+
+---
+
 ## [1.0.0] — Rilis Perdana (Arc 1 & Arc 2)
 
 ### Core Engine & Arsitektur Modular

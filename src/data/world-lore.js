@@ -93,6 +93,42 @@ export const CHAPTERS = {
     numeral: 'EPILOG II',
     title: 'Pantulan Masa Lalu',
     subtitle: 'Menuju River of Lost Time'
+  },
+  bab_3_1: {
+    id: 'bab_3_1',
+    numeral: 'ARC III • BAB I',
+    title: 'Sungai yang Bersenandung',
+    subtitle: 'The Singing River'
+  },
+  bab_3_2: {
+    id: 'bab_3_2',
+    numeral: 'ARC III • BAB II',
+    title: 'Rawa Buaya Mengantuk',
+    subtitle: 'Crocodile Marsh'
+  },
+  bab_3_3: {
+    id: 'bab_3_3',
+    numeral: 'ARC III • BAB III',
+    title: 'Air Terjun ke Langit',
+    subtitle: 'The Waterfall of Secrets'
+  },
+  bab_3_4: {
+    id: 'bab_3_4',
+    numeral: 'ARC III • BAB IV',
+    title: 'Ngarai Pasir Waktu',
+    subtitle: 'Timebend Canyon'
+  },
+  bab_3_5: {
+    id: 'bab_3_5',
+    numeral: 'ARC III • BAB V',
+    title: 'Desa yang Membeku',
+    subtitle: 'The Lost Village'
+  },
+  epilog_3: {
+    id: 'epilog_3',
+    numeral: 'EPILOG III',
+    title: 'Janji Sang Penyihir',
+    subtitle: 'Menuju The Whispering Caves'
   }
 };
 
@@ -206,6 +242,61 @@ export const SKETCHES = [
     icon: '💎',
     loreText: 'Permukaan airnya menunjukkan masa lalu dan kemungkinan masa depan. Di tepinya tampak riak air mengalir balik menuju River of Lost Time.',
     hint: 'Temukan batu sketsa di sisi timur The Mirror Lake.'
+  },
+  {
+    id: 'sketch_river',
+    arcId: 'arc-03',
+    zoneId: 'singing_river',
+    title: 'Senandung Sungai Waktu',
+    location: 'The Singing River',
+    artist: 'Aisy',
+    icon: '⏳',
+    loreText: 'Batu jam di tepi sungai ini berdetak mengikuti irama ombak. Saat arus berputar mundur, perahu daun pun ikut menari melawan waktu.',
+    hint: 'Sketsa dari batu pemandangan di utara Sungai Bersenandung.'
+  },
+  {
+    id: 'sketch_marsh',
+    arcId: 'arc-03',
+    zoneId: 'crocodile_marsh',
+    title: 'Buaya Penjaga Rawa',
+    location: 'Crocodile Marsh',
+    artist: 'Salma',
+    icon: '🐊',
+    loreText: 'Konon para buaya rawa dahulu meninabobokan arus waktu dengan kibasan ekor lembut mereka setiap senja tiba.',
+    hint: 'Temukan batu sketsa di tepi barat Crocodile Marsh.'
+  },
+  {
+    id: 'sketch_waterfall',
+    arcId: 'arc-03',
+    zoneId: 'waterfall_secrets',
+    title: 'Air Terjun Terbalik',
+    location: 'The Waterfall of Secrets',
+    artist: 'Mikayla',
+    icon: '🌊',
+    loreText: 'Airnya mengalir naik ke langit biru nila seolah mencoba mengembalikan kenangan indah yang sempat hanyut.',
+    hint: 'Temukan batu sketsa di sebelah barat air terjun terbalik.'
+  },
+  {
+    id: 'sketch_canyon',
+    arcId: 'arc-03',
+    zoneId: 'timebend_canyon',
+    title: 'Ngarai Burung Jam Pasir',
+    location: 'Timebend Canyon',
+    artist: 'Fatima',
+    icon: '🕊️',
+    loreText: 'Tiga burung jam pasir ini membawa butiran cahaya emas agar jembatan masa lalu tidak pernah benar-benar padam.',
+    hint: 'Kunjungi batu sketsa di sisi selatan Timebend Canyon.'
+  },
+  {
+    id: 'sketch_lost_village',
+    arcId: 'arc-03',
+    zoneId: 'lost_village',
+    title: 'Menara Chronos Senja',
+    location: 'The Lost Village',
+    artist: 'Kana',
+    icon: '💙',
+    loreText: 'Di bawah desa yang membeku ini membentang jaringan gua kristal tempat mural lima anak perempuan menanti untuk ditemukan.',
+    hint: 'Temukan batu sketsa di sisi timur The Lost Village.'
   }
 ];
 
@@ -242,9 +333,9 @@ export const WORLD_ARCS = [
     region: 'River of Lost Time',
     keyArtifact: 'Heart of the River',
     summary: 'Sungai yang mengalir melintasi waktu! Bersama Chronos, mereka berusaha memulihkan arus waktu dan mencegah kebangkitan Shadow King.',
-    status: 'upcoming',
+    status: 'playable',
     mapPos: { x: 0.46, y: 0.66 },
-    color: '#72EFDD'
+    color: '#E8A85A'
   },
   {
     arcNum: 4,

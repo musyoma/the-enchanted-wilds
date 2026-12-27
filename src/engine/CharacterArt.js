@@ -955,6 +955,101 @@ export function drawNPC(ctx, type, x, y, animTime = 0, state = {}) {
       ctx.strokeStyle = '#5A189A'; ctx.lineWidth = 3;
       ctx.beginPath(); ctx.arc(0, hover, 62, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
     }
+  } else if (type === 'marsh_croc') {
+    const awake = Boolean(state.awake);
+    ctx.fillStyle = awake ? '#52B788' : '#3E8E63';
+    ctx.beginPath(); ctx.ellipse(0, 0, 52, 26, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#95D5B2';
+    ctx.beginPath(); ctx.ellipse(0, -4, 34, 15, 0, 0, Math.PI * 2); ctx.fill();
+    // Cute sleepy snout eyes
+    ctx.fillStyle = '#FFFDF7';
+    ctx.beginPath(); ctx.arc(-20, -14, 7, 0, Math.PI * 2); ctx.arc(-6, -14, 7, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = INK;
+    ctx.beginPath(); ctx.arc(-20, -14, 2.5, 0, Math.PI * 2); ctx.arc(-6, -14, 2.5, 0, Math.PI * 2); ctx.fill();
+    if (awake) {
+      ctx.beginPath(); ctx.arc(16, -2, 8, 0.2, Math.PI - 0.2); ctx.stroke();
+    }
+  } else if (type === 'hourglass_bird') {
+    const bob = Math.sin(animTime * 5) * 5;
+    ctx.translate(0, -18 + bob);
+    if (state.frozen) {
+      ctx.fillStyle = 'rgba(144, 224, 239, 0.35)';
+      ctx.strokeStyle = '#E8A85A'; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.arc(0, 0, 26, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    }
+    ctx.fillStyle = '#E8A85A';
+    ctx.beginPath(); ctx.ellipse(0, 0, 14, 11, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#FFE066';
+    ctx.beginPath(); ctx.ellipse(-10, -4, 10, 5, -0.4, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#FFFDF7';
+    ctx.beginPath(); ctx.arc(7, -4, 3, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = INK;
+    ctx.beginPath(); ctx.arc(8, -4, 1.5, 0, Math.PI * 2); ctx.fill();
+  } else if (type === 'tide_golem') {
+    const sleeping = Boolean(state.sleeping);
+    const shake = state.angry ? Math.sin(animTime * 18) * 2.5 : 0;
+    ctx.translate(shake, 0);
+    ctx.fillStyle = 'rgba(20,22,44,0.32)';
+    ctx.beginPath(); ctx.ellipse(0, 10, 54, 16, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = sleeping ? '#8E9AAF' : '#5E6E8C';
+    ctx.beginPath(); ctx.roundRect(-42, sleeping ? -34 : -68, 84, sleeping ? 42 : 76, 22); ctx.fill(); ctx.stroke();
+    // Glowing chest hourglass
+    ctx.fillStyle = sleeping ? '#95D5B2' : '#E8A85A';
+    ctx.beginPath(); ctx.arc(0, sleeping ? -14 : -32, 16, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    if (state.vinesVisible) {
+      ctx.strokeStyle = '#72EFDD'; ctx.lineWidth = 5;
+      ctx.beginPath(); ctx.moveTo(-40, -18); ctx.quadraticCurveTo(0, -64, 40, -18); ctx.stroke();
+      ctx.strokeStyle = INK; ctx.lineWidth = 2.5;
+    }
+    if (sleeping) {
+      ctx.font = 'bold 18px Fredoka, sans-serif'; ctx.fillStyle = '#FFF8EB';
+      ctx.strokeText('Zzz', 30, -48 - (animTime * 12) % 16);
+      ctx.fillText('Zzz', 30, -48 - (animTime * 12) % 16);
+    } else {
+      ctx.fillStyle = '#FFE066';
+      ctx.beginPath(); ctx.arc(-14, -48, 5, 0, Math.PI * 2); ctx.arc(14, -48, 5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    }
+  } else if (type === 'chronos') {
+    const hover = Math.sin(animTime * 2) * 3;
+    ctx.fillStyle = 'rgba(20,22,44,0.28)';
+    ctx.beginPath(); ctx.ellipse(0, 6, 24, 7, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.translate(0, hover);
+    // Indigo wizard robe
+    ctx.fillStyle = '#2B3A67';
+    ctx.beginPath(); ctx.moveTo(-16, -34); ctx.lineTo(16, -34); ctx.lineTo(24, 6); ctx.lineTo(-24, 6); ctx.closePath(); ctx.fill(); ctx.stroke();
+    // Gold sash & beard
+    ctx.fillStyle = '#E8A85A';
+    ctx.fillRect(-10, -24, 20, 6);
+    ctx.fillStyle = SKIN_PALETTE.base;
+    ctx.beginPath(); ctx.arc(0, -44, 13, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#F4F1DE';
+    ctx.beginPath(); ctx.moveTo(-10, -36); ctx.lineTo(10, -36); ctx.lineTo(0, -18); ctx.closePath(); ctx.fill(); ctx.stroke();
+    // Wizard hat
+    ctx.fillStyle = '#2B3A67';
+    ctx.beginPath(); ctx.moveTo(-20, -52); ctx.lineTo(20, -52); ctx.lineTo(0, -86); ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#FFE066';
+    ctx.beginPath(); ctx.arc(0, -64, 4, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = INK;
+    ctx.beginPath(); ctx.arc(-4.5, -45, 2, 0, Math.PI * 2); ctx.arc(4.5, -45, 2, 0, Math.PI * 2); ctx.fill();
+  } else if (type === 'heart_river') {
+    const freed = Boolean(state.freed);
+    const hover = -30 + Math.sin(animTime * 2.5) * 6;
+    const g = ctx.createRadialGradient(0, hover, 8, 0, hover, freed ? 96 : 64);
+    g.addColorStop(0, freed ? 'rgba(255, 224, 120, 0.95)' : 'rgba(114, 239, 221, 0.45)');
+    g.addColorStop(1, 'rgba(255, 224, 120, 0)');
+    ctx.fillStyle = g;
+    ctx.beginPath(); ctx.arc(0, hover, freed ? 96 : 64, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = freed ? '#72EFDD' : '#5BC0EB';
+    ctx.beginPath();
+    ctx.moveTo(0, hover + 34);
+    ctx.bezierCurveTo(-48, hover + 4, -44, hover - 42, 0, hover - 14);
+    ctx.bezierCurveTo(44, hover - 42, 48, hover + 4, 0, hover + 34);
+    ctx.closePath(); ctx.fill(); ctx.stroke();
+    if (!freed) {
+      ctx.fillStyle = 'rgba(114, 9, 183, 0.28)';
+      ctx.strokeStyle = '#E8A85A'; ctx.lineWidth = 3.5;
+      ctx.beginPath(); ctx.arc(0, hover, 58, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    }
   }
 
   ctx.restore();
@@ -1012,7 +1107,8 @@ export function drawPortrait(ctx, speakerId, expression = 'senang', size = 128) 
   } else {
     const npcMap = {
       tupai: 'squirrel', pip: 'pip', luma: 'luma', oki: 'oki', boar: 'boar', sylvain: 'sylvain',
-      marina: 'marina', coralina: 'coralina', lumi_fish: 'lumi_fish', tide_turtle: 'tide_turtle', crystal_memory: 'crystal_memory'
+      marina: 'marina', coralina: 'coralina', lumi_fish: 'lumi_fish', tide_turtle: 'tide_turtle', crystal_memory: 'crystal_memory',
+      marsh_croc: 'marsh_croc', hourglass_bird: 'hourglass_bird', tide_golem: 'tide_golem', chronos: 'chronos', heart_river: 'heart_river'
     };
     const t = npcMap[speakerId];
     if (t) {
@@ -1108,6 +1204,21 @@ export function getStickerDataURL(stickerId, unlocked = true, size = 140) {
     } else if (stickerId === 'crystal_memory') {
       ctx.translate(size * 0.5, size * 0.74); ctx.scale(0.78, 0.78);
       drawNPC(ctx, 'crystal_memory', 0, 0, 0, { freed: true });
+    } else if (stickerId === 'marsh_croc') {
+      ctx.translate(size * 0.5, size * 0.56); ctx.scale(0.95, 0.95);
+      drawNPC(ctx, 'marsh_croc', 0, 0, 0, { awake: true });
+    } else if (stickerId === 'hourglass_bird') {
+      ctx.translate(size * 0.5, size * 0.65); ctx.scale(1.6, 1.6);
+      drawNPC(ctx, 'hourglass_bird', 0, 0, 0, { frozen: false });
+    } else if (stickerId === 'tide_golem') {
+      ctx.translate(size * 0.5, size * 0.78); ctx.scale(0.86, 0.86);
+      drawNPC(ctx, 'tide_golem', 0, 0, 0, { sleeping: true });
+    } else if (stickerId === 'chronos') {
+      ctx.translate(size * 0.5, size * 0.92); ctx.scale(1.05, 1.05);
+      drawNPC(ctx, 'chronos', 0, 0, 0, {});
+    } else if (stickerId === 'heart_river') {
+      ctx.translate(size * 0.5, size * 0.74); ctx.scale(0.92, 0.92);
+      drawNPC(ctx, 'heart_river', 0, 0, 0, { freed: true });
     }
     ctx.restore();
     drawStar(ctx, size * 0.82, size * 0.2, 5, 11, 5, '#FFE066', INK, 2);

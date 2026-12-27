@@ -51,7 +51,15 @@ export function bakeZoneTerrain(zone, healed = false) {
     palace: { base: '#3C7E9C', mid: '#2D6786', hi: '#74BDD1', shade: '#224F6A', rim: '#18374E' },
     mirror: healed
       ? { base: '#6EC8CE', mid: '#56B4C2', hi: '#CFF6F8', shade: '#3F8EA3', rim: '#296075' }
-      : { base: '#467494', mid: '#345B7A', hi: '#7BA8C4', shade: '#294563', rim: '#1B314A' }
+      : { base: '#467494', mid: '#345B7A', hi: '#7BA8C4', shade: '#294563', rim: '#1B314A' },
+    // === ARC 3: RIVER OF LOST TIME (Indigo #2B3A67, Dusk Gold #E8A85A & Turquoise) ===
+    river: { base: '#3A4F7A', mid: '#2B3A67', hi: '#5C77A6', shade: '#233057', rim: '#1B2545' },
+    marsh: { base: '#355D6E', mid: '#2B4A5E', hi: '#548C94', shade: '#223A4A', rim: '#1A2B38' },
+    waterfall: { base: '#344F78', mid: '#2B3A67', hi: '#5B7BA8', shade: '#233057', rim: '#1A2442' },
+    canyon: { base: '#6E5A5E', mid: '#594654', hi: '#B08A6B', shade: '#40344A', rim: '#2B2840' },
+    lost_village: healed
+      ? { base: '#4F7694', mid: '#3E5E82', hi: '#9AB8C9', shade: '#2F486B', rim: '#223452' }
+      : { base: '#36456B', mid: '#2B3A67', hi: '#5E6E96', shade: '#222D52', rim: '#1A2240' }
   };
   const pal = palettes[zone.theme] || palettes.sunlit;
 
@@ -117,17 +125,20 @@ export function bakeZoneTerrain(zone, healed = false) {
   // Organic painted dirt trails with stepping stones & pebbled borders
   if (zone.paths) {
     const isCrystal = zone.arcTheme === 'crystal';
-    // Soft mossy/aqua trail shadow first
+    const isTime = zone.arcTheme === 'time';
+    ctx.fillStyle = isTime ? 'rgba(28, 30, 58, 0.34)' : isCrystal ? 'rgba(28, 72, 92, 0.28)' : 'rgba(72, 92, 54, 0.28)';
     zone.paths.forEach((p) => {
-      ctx.fillStyle = isCrystal ? 'rgba(28, 72, 92, 0.28)' : 'rgba(72, 92, 54, 0.28)';
       ctx.beginPath();
       ctx.ellipse(p.x, p.y + 4, p.rx + 12, p.ry + 12, 0, 0, Math.PI * 2);
       ctx.fill();
     });
-    // Warm earth or pearl-silver sand fill
     zone.paths.forEach((p) => {
       const g = ctx.createRadialGradient(p.x, p.y - 10, 12, p.x, p.y, Math.max(p.rx, p.ry));
-      if (isCrystal) {
+      if (isTime) {
+        g.addColorStop(0, '#F5DFAF');
+        g.addColorStop(0.72, p.color || '#E8C587');
+        g.addColorStop(1, '#C99658');
+      } else if (isCrystal) {
         g.addColorStop(0, '#F1FBFC');
         g.addColorStop(0.72, p.color || '#D4EDF3');
         g.addColorStop(1, '#A4D2DE');
@@ -140,13 +151,12 @@ export function bakeZoneTerrain(zone, healed = false) {
       ctx.beginPath();
       ctx.ellipse(p.x, p.y, p.rx, p.ry, 0, 0, Math.PI * 2);
       ctx.fill();
-      ctx.strokeStyle = isCrystal ? 'rgba(42, 98, 118, 0.28)' : 'rgba(110, 82, 52, 0.28)';
+      ctx.strokeStyle = isTime ? 'rgba(62, 44, 39, 0.35)' : isCrystal ? 'rgba(42, 98, 118, 0.28)' : 'rgba(110, 82, 52, 0.28)';
       ctx.lineWidth = 3;
       ctx.setLineDash([12, 9]);
       ctx.stroke();
       ctx.setLineDash([]);
     });
-    // Hand-inked flat stepping stones & pearls
     zone.paths.forEach((p) => {
       const stoneCount = Math.max(5, Math.floor((p.rx + p.ry) / 56));
       for (let i = 0; i < stoneCount; i++) {
@@ -154,9 +164,11 @@ export function bakeZoneTerrain(zone, healed = false) {
         const sy = p.y + (rand() - 0.5) * p.ry * 1.2;
         const sw = 10 + rand() * 14;
         const sh = 6 + rand() * 8;
-        ctx.fillStyle = isCrystal
-          ? (i % 2 === 0 ? '#E5F7FA' : '#C6E4EE')
-          : (i % 2 === 0 ? '#DFD4C0' : '#CEC2AA');
+        ctx.fillStyle = isTime
+          ? (i % 2 === 0 ? '#EED7A8' : '#CFA972')
+          : isCrystal
+            ? (i % 2 === 0 ? '#E5F7FA' : '#C6E4EE')
+            : (i % 2 === 0 ? '#DFD4C0' : '#CEC2AA');
         ctx.strokeStyle = 'rgba(62, 44, 39, 0.32)';
         ctx.lineWidth = 1.6;
         ctx.beginPath();
@@ -607,6 +619,76 @@ export function drawDecorProp(ctx, d, flags, time) {
       ctx.beginPath(); ctx.arc(0, -56, 10, Math.PI, 0); ctx.closePath(); ctx.fill(); ctx.stroke();
       break;
     }
+    // === ARC 3: RIVER OF LOST TIME PROPS ===
+    case 'hourglass_spire': {
+      ctx.fillStyle = 'rgba(20, 22, 44, 0.28)';
+      ctx.beginPath(); ctx.ellipse(0, 6, 30, 10, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#E8A85A';
+      ctx.beginPath(); ctx.roundRect(-18, -12, 36, 18, 6); ctx.fill(); ctx.stroke();
+      ctx.beginPath(); ctx.roundRect(-18, -86, 36, 14, 6); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#90E0EF';
+      ctx.beginPath(); ctx.moveTo(-14, -72); ctx.lineTo(14, -72); ctx.lineTo(0, -44); ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(0, -44); ctx.lineTo(14, -12); ctx.lineTo(-14, -12); ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#FFE066';
+      ctx.beginPath(); ctx.moveTo(-9, -68); ctx.lineTo(9, -68); ctx.lineTo(0, -49); ctx.closePath(); ctx.fill();
+      ctx.beginPath(); ctx.moveTo(0, -24); ctx.lineTo(10, -14); ctx.lineTo(-10, -14); ctx.closePath(); ctx.fill();
+      break;
+    }
+    case 'time_lantern': {
+      ctx.fillStyle = 'rgba(20, 22, 44, 0.24)';
+      ctx.beginPath(); ctx.ellipse(0, 4, 10, 4, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#534034';
+      ctx.fillRect(-3.5, -46, 7, 47); ctx.strokeRect(-3.5, -46, 7, 47);
+      ctx.fillStyle = '#F7C97E';
+      ctx.beginPath(); ctx.arc(0, -50, 11, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#2B3A67';
+      ctx.beginPath(); ctx.arc(0, -56, 10, Math.PI, 0); ctx.closePath(); ctx.fill(); ctx.stroke();
+      break;
+    }
+    case 'upward_waterfall': {
+      // Rocky cliff basin
+      ctx.fillStyle = '#5B627A';
+      ctx.beginPath(); ctx.roundRect(-150, -76, 300, 108, 28); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#E8A85A';
+      ctx.beginPath(); ctx.roundRect(-130, -68, 260, 18, 9); ctx.fill(); ctx.stroke();
+      // Turquoise water sheet flowing UPWARD!
+      const wg = ctx.createLinearGradient(0, 32, 0, -68);
+      wg.addColorStop(0, '#48CAE4');
+      wg.addColorStop(0.55, '#72EFDD');
+      wg.addColorStop(1, '#FFF3B0');
+      ctx.fillStyle = wg;
+      ctx.beginPath(); ctx.roundRect(-72, -64, 144, 102, 12); ctx.fill(); ctx.stroke();
+      // Animated UPWARD foam streaks
+      ctx.strokeStyle = 'rgba(255,255,255,0.82)'; ctx.lineWidth = 4;
+      for (let i = 0; i < 6; i++) {
+        const fx = -52 + i * 21;
+        const fy = 26 - ((time * 95 + i * 22) % 82);
+        ctx.beginPath(); ctx.moveTo(fx, fy); ctx.lineTo(fx, fy - 16); ctx.stroke();
+      }
+      // Rising golden mist sparkles
+      ctx.fillStyle = 'rgba(255, 232, 160, 0.7)';
+      for (let i = 0; i < 5; i++) {
+        const mx = -56 + i * 28 + Math.sin(time * 2 + i) * 5;
+        ctx.beginPath(); ctx.arc(mx, -68 + Math.sin(time * 3 + i) * 5, 11, 0, Math.PI * 2); ctx.fill();
+      }
+      break;
+    }
+    case 'ancient_house': {
+      ctx.fillStyle = 'rgba(20, 22, 44, 0.28)';
+      ctx.beginPath(); ctx.ellipse(0, 8, 58, 18, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#E8D5B2';
+      ctx.beginPath(); ctx.roundRect(-42, -78, 84, 84, 14); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#2B3A67';
+      ctx.beginPath(); ctx.moveTo(-58, -74); ctx.lineTo(0, -124); ctx.lineTo(58, -74); ctx.closePath(); ctx.fill(); ctx.stroke();
+      // Golden clock emblem on gable
+      ctx.fillStyle = '#E8A85A';
+      ctx.beginPath(); ctx.arc(0, -94, 12, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#FFE66D';
+      ctx.beginPath(); ctx.roundRect(-14, -46, 28, 22, 6); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#5C3D2E';
+      ctx.beginPath(); ctx.arc(0, -4, 14, Math.PI, 0); ctx.lineTo(14, 6); ctx.lineTo(-14, 6); ctx.closePath(); ctx.fill(); ctx.stroke();
+      break;
+    }
     default:
       break;
   }
@@ -998,6 +1080,65 @@ export function drawMemoryMirror(ctx, x, y, num, lit, showSeq, time) {
   ctx.restore();
 }
 
+// ==================== ARC 3 LANDMARKS ====================
+export function drawClockStone(ctx, x, y, read, time) {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.strokeStyle = INK; ctx.lineWidth = 3;
+  ctx.fillStyle = '#D9D2C5';
+  ctx.beginPath(); ctx.roundRect(-24, -64, 48, 68, 18); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = read ? '#FFE066' : '#90E0EF';
+  ctx.beginPath(); ctx.arc(0, -34, 17, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+  // Moving clock hands
+  const a = read ? time * 1.2 : -time * 2.5;
+  ctx.strokeStyle = INK; ctx.lineWidth = 2.6;
+  ctx.beginPath(); ctx.moveTo(0, -34); ctx.lineTo(Math.cos(a) * 11, -34 + Math.sin(a) * 11); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(0, -34); ctx.lineTo(Math.cos(a * 0.25) * 8, -34 + Math.sin(a * 0.25) * 8); ctx.stroke();
+  ctx.restore();
+}
+
+export function drawLeafBoat(ctx, x, y, unfrozen, time) {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.strokeStyle = INK; ctx.lineWidth = 3;
+  const spin = unfrozen ? 0 : Math.sin(time * 4) * 0.22;
+  ctx.rotate(spin);
+  ctx.fillStyle = unfrozen ? '#52B788' : '#7D9AA8';
+  ctx.beginPath();
+  ctx.ellipse(0, 0, 128, 48, 0, 0, Math.PI * 2);
+  ctx.fill(); ctx.stroke();
+  ctx.strokeStyle = '#D8F3DC'; ctx.lineWidth = 3;
+  ctx.beginPath(); ctx.moveTo(-98, 0); ctx.lineTo(98, 0); ctx.stroke();
+  if (!unfrozen) {
+    ctx.fillStyle = 'rgba(144, 224, 239, 0.34)';
+    ctx.strokeStyle = '#E8A85A'; ctx.lineWidth = 4;
+    ctx.beginPath(); ctx.ellipse(0, 0, 138, 60, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+  }
+  ctx.restore();
+}
+
+export function drawHourglassPillar(ctx, x, y, num, lit, showSeq, time) {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.strokeStyle = INK; ctx.lineWidth = 3;
+  ctx.fillStyle = lit ? '#FFE8A3' : '#C9C4B5';
+  ctx.beginPath(); ctx.roundRect(-24, -76, 48, 78, 12); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = lit ? '#FFE066' : '#72EFDD';
+  ctx.beginPath(); ctx.moveTo(-12, -70); ctx.lineTo(12, -70); ctx.lineTo(0, -48); ctx.closePath(); ctx.fill(); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(0, -48); ctx.lineTo(12, -26); ctx.lineTo(-12, -26); ctx.closePath(); ctx.fill(); ctx.stroke();
+  if (showSeq || lit) {
+    ctx.fillStyle = INK; ctx.font = '800 22px Fredoka, sans-serif';
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText(String(num), 0, -14);
+  }
+  if (showSeq && !lit) {
+    ctx.strokeStyle = `rgba(232, 168, 90, ${0.5 + Math.sin(time * 5 + num) * 0.4})`;
+    ctx.lineWidth = 4;
+    ctx.beginPath(); ctx.arc(0, -48, 28, 0, Math.PI * 2); ctx.stroke();
+  }
+  ctx.restore();
+}
+
 // ==================== OGU-STYLE WATERCOLOR SKETCH POSTCARDS ====================
 export function getSketchDataURL(sketchId, unlocked = true, w = 280, h = 160) {
   const key = `${sketchId}_${unlocked ? 1 : 0}_${w}x${h}`;
@@ -1045,7 +1186,12 @@ export function getSketchDataURL(sketchId, unlocked = true, w = 280, h = 160) {
     sketch_islands: ['#7ECAE0', '#DCF7FF'],
     sketch_garden: ['#84DFD8', '#FFF0F5'],
     sketch_palace: ['#4895B8', '#B8E9F5'],
-    sketch_mirror: ['#7DD6EC', '#FFF9DB']
+    sketch_mirror: ['#7DD6EC', '#FFF9DB'],
+    sketch_river: ['#2B3A67', '#E8A85A'],
+    sketch_marsh: ['#2B4A5E', '#72EFDD'],
+    sketch_waterfall: ['#2B3A67', '#90E0EF'],
+    sketch_canyon: ['#40344A', '#E8A85A'],
+    sketch_lost_village: ['#2B3A67', '#F7C97E']
   };
   const [s1, s2] = skies[sketchId] || skies.sketch_entrance;
   const sky = ctx.createLinearGradient(0, 0, 0, h);
@@ -1112,6 +1258,24 @@ export function getSketchDataURL(sketchId, unlocked = true, w = 280, h = 160) {
     drawMemoryMirror(ctx, w * 0.72, h * 0.86, 2, true, true, 0);
     ctx.fillStyle = '#90E0EF'; ctx.strokeStyle = INK; ctx.lineWidth = 3;
     ctx.beginPath(); ctx.moveTo(w * 0.5, h * 0.24); ctx.lineTo(w * 0.58, h * 0.48); ctx.lineTo(w * 0.5, h * 0.72); ctx.lineTo(w * 0.42, h * 0.48); ctx.closePath(); ctx.fill(); ctx.stroke();
+  } else if (sketchId === 'sketch_river') {
+    ctx.fillStyle = '#48CAE4'; ctx.fillRect(0, h * 0.62, w, h * 0.4);
+    drawDecorProp(ctx, { type: 'hourglass_spire', x: w * 0.28, y: h * 0.82, scale: 0.78 }, {}, 0);
+    drawClockStone(ctx, w * 0.7, h * 0.84, true, 0);
+  } else if (sketchId === 'sketch_marsh') {
+    ctx.fillStyle = '#2B4A5E'; ctx.fillRect(0, h * 0.6, w, h * 0.4);
+    ctx.fillStyle = '#52B788'; ctx.strokeStyle = INK; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.ellipse(w * 0.5, h * 0.78, 52, 18, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+  } else if (sketchId === 'sketch_waterfall') {
+    drawDecorProp(ctx, { type: 'upward_waterfall', x: w * 0.5, y: h * 0.68, scale: 0.7 }, {}, 0);
+  } else if (sketchId === 'sketch_canyon') {
+    drawDecorProp(ctx, { type: 'hourglass_spire', x: w * 0.24, y: h * 0.86, scale: 0.8 }, {}, 0);
+    drawDecorProp(ctx, { type: 'hourglass_spire', x: w * 0.76, y: h * 0.86, scale: 0.8 }, {}, 0);
+    ctx.fillStyle = '#FFE066'; ctx.strokeStyle = INK; ctx.lineWidth = 2.5;
+    ctx.beginPath(); ctx.arc(w * 0.5, h * 0.45, 16, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+  } else if (sketchId === 'sketch_lost_village') {
+    drawDecorProp(ctx, { type: 'ancient_house', x: w * 0.32, y: h * 0.88, scale: 0.68 }, {}, 0);
+    drawDecorProp(ctx, { type: 'ancient_house', x: w * 0.68, y: h * 0.88, scale: 0.68 }, {}, 0);
   }
   ctx.restore();
 

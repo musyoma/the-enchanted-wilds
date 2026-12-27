@@ -14,7 +14,10 @@ import {
   drawPillar,
   drawMoonBeacon,
   drawClamGate,
-  drawMemoryMirror
+  drawMemoryMirror,
+  drawClockStone,
+  drawLeafBoat,
+  drawHourglassPillar
 } from './EnvironmentArt.js';
 
 const INK = '#3E2C27';
@@ -160,16 +163,17 @@ export class Renderer {
   render(state) {
     const ctx = this.ctx;
     const {
-      zone, cam, party, flags, arc2Flags = {}, sketches = [], time, fadeAlpha,
-      pipHelper, hintChar, interactTarget, windActive, altarState, boarState, turtleState, mirrorState
+      zone, cam, party, flags, arc2Flags = {}, arc3Flags = {}, sketches = [], time, fadeAlpha,
+      pipHelper, hintChar, interactTarget, windActive, altarState, boarState, turtleState, mirrorState, golemState, chronosState
     } = state;
     if (!zone) return;
 
     const isCrystal = zone.arcTheme === 'crystal';
-    const isHealed = isCrystal ? Boolean(arc2Flags.crystalFreed) : Boolean(flags.forestHealed);
+    const isTime = zone.arcTheme === 'time';
+    const isHealed = isTime ? Boolean(arc3Flags.riverFreed) : isCrystal ? Boolean(arc2Flags.crystalFreed) : Boolean(flags.forestHealed);
 
     ctx.save();
-    ctx.fillStyle = isCrystal ? (isHealed ? '#3F8EA3' : '#235364') : (isHealed ? '#4E9F6F' : '#3B664B');
+    ctx.fillStyle = isTime ? (isHealed ? '#3E5E82' : '#1B2545') : isCrystal ? (isHealed ? '#3F8EA3' : '#235364') : (isHealed ? '#4E9F6F' : '#3B664B');
     ctx.fillRect(0, 0, this.width, this.height);
 
     // Camera transform
@@ -181,7 +185,7 @@ export class Renderer {
     const baked = bakeZoneTerrain(zone, isHealed);
     ctx.drawImage(baked.canvas, -baked.margin, -baked.margin);
 
-    // Soft purple mist over Altar / Mirror Lake before freed
+    // Soft purple mist over Altar / Mirror Lake / Lost Village before freed
     if (zone.id === 'broken_bridge_altar' && !flags.forestHealed) {
       ctx.fillStyle = `rgba(114, 70, 148, ${0.14 + Math.sin(time * 1.5) * 0.035})`;
       ctx.fillRect(0, 0, zone.width, 690);
@@ -190,13 +194,17 @@ export class Renderer {
       ctx.fillStyle = `rgba(98, 70, 148, ${0.14 + Math.sin(time * 1.5) * 0.035})`;
       ctx.fillRect(0, 0, zone.width, 650);
     }
+    if (zone.id === 'lost_village' && !arc3Flags.riverFreed) {
+      ctx.fillStyle = `rgba(43, 58, 103, ${0.2 + Math.sin(time * 1.5) * 0.04})`;
+      ctx.fillRect(0, 0, zone.width, 725);
+    }
 
     // 2. River or chasm features
     if (zone.river) this._drawRiver(ctx, zone, time);
     if (zone.chasm) this._drawChasm(ctx, zone, flags, time);
 
     // 3. Zone-specific ground elements
-    this._drawZoneFloorDetails(ctx, zone, flags, arc2Flags, party, altarState, mirrorState, windActive, time);
+    this._drawZoneFloorDetails(ctx, zone, flags, arc2Flags, arc3Flags, party, altarState, mirrorState, chronosState, windActive, time);
 
     // 4. Reactive swaying tall grass / aquatic reeds
     this._drawGrassPatches(ctx, zone, party, { forestHealed: isHealed }, time);
@@ -214,7 +222,7 @@ export class Renderer {
       drawList.push({ y: sp.y, draw: () => drawSketchStone(ctx, sp.x, sp.y, done, time) });
     }
 
-    this._queueZoneObjects(drawList, ctx, zone, flags, arc2Flags, boarState, altarState, turtleState, mirrorState, time);
+    this._queueZoneObjects(drawList, ctx, zone, flags, arc2Flags, arc3Flags, boarState, altarState, turtleState, mirrorState, golemState, chronosState, time);
 
     // Party members (with blinking + squash-stretch + fireflies)
     party.members.forEach((m, idx) => {
@@ -268,15 +276,18 @@ export class Renderer {
     drawList.sort((a, b) => a.y - b.y);
     drawList.forEach((item) => item.draw());
 
-    // 6. Additive lantern & moon-lantern warm/silver glow halos
+    // 6. Additive lantern / moon-lantern / time-lantern glow halos
     ctx.save();
     ctx.globalCompositeOperation = 'lighter';
     (zone.decor || []).forEach((d) => {
-      if (d.type === 'lantern' || d.type === 'moon_lantern') {
+      if (d.type === 'lantern' || d.type === 'moon_lantern' || d.type === 'time_lantern') {
         const g = ctx.createRadialGradient(d.x, d.y - 50, 4, d.x, d.y - 50, 58 + Math.sin(time * 3 + d.x) * 4);
         if (d.type === 'moon_lantern') {
           g.addColorStop(0, 'rgba(180, 245, 255, 0.36)');
           g.addColorStop(1, 'rgba(114, 239, 221, 0)');
+        } else if (d.type === 'time_lantern') {
+          g.addColorStop(0, 'rgba(232, 168, 90, 0.42)');
+          g.addColorStop(1, 'rgba(232, 168, 90, 0)');
         } else {
           g.addColorStop(0, 'rgba(255, 224, 120, 0.34)');
           g.addColorStop(1, 'rgba(255, 190, 80, 0)');
@@ -334,11 +345,26 @@ export class Renderer {
       ctx.restore();
     });
 
-    // 9. Ambient fireflies/petals (Arc 1) or rising bubbles/crystal sparkles (Arc 2)
+    // 9. Ambient fireflies/petals (Arc 1), bubbles (Arc 2), or golden hourglass dust (Arc 3)
     this.ambientParticles.forEach((p) => {
       if (p.x > zone.width + 60 || p.y > zone.height + 60) return;
       ctx.save();
-      if (isCrystal) {
+      if (isTime) {
+        if (p.kind === 'petal') {
+          const pulse = 0.4 + Math.sin(time * 3 + p.phase) * 0.35;
+          ctx.globalAlpha = pulse;
+          ctx.fillStyle = '#E8A85A';
+          ctx.beginPath(); ctx.arc(p.x, p.y, p.r * 0.9, 0, Math.PI * 2); ctx.fill();
+        } else {
+          const pulse = 0.55 + Math.sin(time * 3.8 + p.phase) * 0.4;
+          ctx.globalAlpha = pulse;
+          const g = ctx.createRadialGradient(p.x, p.y, 0.5, p.x, p.y, p.r * 3.5);
+          g.addColorStop(0, '#FFE8A3');
+          g.addColorStop(1, 'rgba(232, 168, 90, 0)');
+          ctx.fillStyle = g;
+          ctx.beginPath(); ctx.arc(p.x, p.y, p.r * 3.5, 0, Math.PI * 2); ctx.fill();
+        }
+      } else if (isCrystal) {
         if (p.kind === 'petal') {
           ctx.strokeStyle = 'rgba(220, 252, 255, 0.72)';
           ctx.fillStyle = 'rgba(180, 244, 255, 0.25)';
@@ -401,11 +427,11 @@ export class Renderer {
 
     ctx.restore();
 
-    // 11. Screen-space golden sunbeams (Arc 1) or silver moonlight beams (Arc 2)
-    this._drawSunbeams(ctx, zone, flags, isCrystal, time);
+    // 11. Screen-space golden sunbeams (Arc 1), silver moonlight (Arc 2), or dusk gold (Arc 3)
+    this._drawSunbeams(ctx, zone, flags, isCrystal, isTime, time);
 
-    // 12. Subtle Ogu-style foreground leaf/kelp canopy framing corners
-    this._drawCornerCanopy(ctx, flags, isCrystal, time);
+    // 12. Subtle Ogu-style foreground leaf/kelp/indigo canopy framing corners
+    this._drawCornerCanopy(ctx, flags, isCrystal, isTime, time);
 
     // 13. Warm storybook vignette
     const vig = ctx.createRadialGradient(
@@ -463,10 +489,12 @@ export class Renderer {
     });
   }
 
-  _drawCornerCanopy(ctx, flags, isCrystal, time) {
-    const col = isCrystal
-      ? 'rgba(26, 86, 106, 0.36)'
-      : (flags.forestHealed ? 'rgba(42, 108, 68, 0.36)' : 'rgba(34, 72, 48, 0.38)');
+  _drawCornerCanopy(ctx, flags, isCrystal, isTime, time) {
+    const col = isTime
+      ? 'rgba(30, 38, 72, 0.42)'
+      : isCrystal
+        ? 'rgba(26, 86, 106, 0.36)'
+        : (flags.forestHealed ? 'rgba(42, 108, 68, 0.36)' : 'rgba(34, 72, 48, 0.38)');
     const sway = Math.sin(time * 0.8) * 6;
     ctx.save();
     ctx.fillStyle = col;
@@ -554,7 +582,92 @@ export class Renderer {
     }
   }
 
-  _drawZoneFloorDetails(ctx, zone, flags, arc2Flags, party, altarState, mirrorState, windActive, time) {
+  _drawZoneFloorDetails(ctx, zone, flags, arc2Flags, arc3Flags, party, altarState, mirrorState, chronosState, windActive, time) {
+    // === ARC 3 FLOOR DETAILS ===
+    if (zone.id === 'singing_river') {
+      const lb = zone.props.leafBoat;
+      drawLeafBoat(ctx, lb.x, lb.y, Boolean(arc3Flags.boatUnfrozen), time);
+      this._drawPortalRing(ctx, zone.props.portalExit.x, zone.props.portalExit.y, 48, '#E8A85A', time, 'Crocodile Marsh');
+    }
+    if (zone.id === 'crocodile_marsh') {
+      zone.props.crocs.forEach((c, i) => {
+        const st = arc3Flags.crocs?.[i] || 'restless';
+        drawNPC(ctx, 'marsh_croc', c.x, c.y, time, { awake: st === 'bridge' });
+        if (st === 'calmed') {
+          ctx.save(); ctx.strokeStyle = '#FFE066'; ctx.lineWidth = 3;
+          ctx.beginPath(); ctx.ellipse(c.x, c.y, 58, 30, 0, 0, Math.PI * 2); ctx.stroke(); ctx.restore();
+        }
+      });
+      this._drawPortalRing(ctx, zone.props.portalExit.x, zone.props.portalExit.y, 48, '#72EFDD', time, 'Waterfall of Secrets');
+    }
+    if (zone.id === 'waterfall_secrets') {
+      const wz = zone.props.windZone;
+      if (!arc3Flags.waterfallOpen) {
+        ctx.save();
+        ctx.fillStyle = windActive ? 'rgba(232, 168, 90, 0.22)' : 'rgba(232, 168, 90, 0.06)';
+        ctx.fillRect(wz.x, wz.y, wz.w, wz.h);
+        if (windActive) {
+          ctx.strokeStyle = 'rgba(255, 232, 160, 0.85)'; ctx.lineWidth = 4;
+          for (let i = 0; i < 6; i++) {
+            const wy = wz.y + 30 + i * 48;
+            const wx = wz.x + ((time * 260 + i * 65) % wz.w);
+            ctx.beginPath(); ctx.moveTo(Math.max(wz.x, wx - 48), wy); ctx.lineTo(Math.min(wz.x + wz.w, wx), wy); ctx.stroke();
+          }
+        }
+        ctx.restore();
+      }
+      if (arc3Flags.waterfallVines) {
+        const vs = zone.props.vineSpot;
+        ctx.save(); ctx.fillStyle = '#52B788'; ctx.strokeStyle = INK; ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.roundRect(vs.x - 54, vs.y - 12, 148, 28, 12); ctx.fill(); ctx.stroke(); ctx.restore();
+      }
+      if (arc3Flags.waterfallOpen) {
+        this._drawPortalRing(ctx, zone.props.secretDoor.x, zone.props.secretDoor.y, 48, '#FFE066', time, 'Timebend Canyon');
+      }
+    }
+    if (zone.id === 'timebend_canyon') {
+      if (party.isInsightActive() || arc3Flags.canyonRevealed) {
+        ctx.save();
+        zone.props.echoTrail.forEach((pt, idx) => {
+          ctx.globalAlpha = 0.55 + Math.sin(time * 5 - idx * 0.6) * 0.4;
+          ctx.fillStyle = '#FFE066'; ctx.beginPath(); ctx.arc(pt.x, pt.y, 12, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#FFFDF0'; ctx.beginPath(); ctx.arc(pt.x, pt.y, 5, 0, Math.PI * 2); ctx.fill();
+        });
+        ctx.restore();
+      }
+      if (arc3Flags.birdsRescued >= 3) {
+        this._drawPortalRing(ctx, zone.props.portalExit.x, zone.props.portalExit.y, 50, '#E8A85A', time, 'The Lost Village');
+      }
+    }
+    if (zone.id === 'lost_village') {
+      const c = zone.props.altarCenter;
+      ctx.save();
+      ctx.fillStyle = arc3Flags.riverFreed ? '#E6F5FA' : '#C7C9D6';
+      ctx.strokeStyle = INK; ctx.lineWidth = 4;
+      ctx.beginPath(); ctx.arc(c.x, c.y, 152, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.strokeStyle = arc3Flags.riverFreed ? '#FFE066' : '#E8A85A';
+      ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.arc(c.x, c.y, 102, 0, Math.PI * 2); ctx.stroke();
+      ctx.restore();
+      if (chronosState && chronosState.vinesDone) {
+        ctx.save(); ctx.strokeStyle = '#E8A85A'; ctx.lineWidth = 7;
+        zone.props.hourglasses.forEach((p) => {
+          ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(c.x, c.y); ctx.stroke();
+        });
+        ctx.restore();
+      }
+      if (chronosState && chronosState.phase === 'waves' && chronosState.windTelegraph > 0) {
+        ctx.save();
+        const r = 100 + (1 - chronosState.windTelegraph / 2.2) * 230;
+        ctx.strokeStyle = `rgba(232, 168, 90, ${0.5 + Math.sin(time * 12) * 0.2})`;
+        ctx.lineWidth = 10; ctx.beginPath(); ctx.arc(c.x, c.y, r, 0, Math.PI * 2); ctx.stroke(); ctx.restore();
+      }
+      if (chronosState && chronosState.phase === 'light') {
+        ctx.save(); ctx.strokeStyle = '#FFE066'; ctx.lineWidth = 5;
+        ctx.beginPath(); ctx.arc(c.x, c.y + 92, 38 + Math.sin(time * 5) * 6, 0, Math.PI * 2); ctx.stroke(); ctx.restore();
+      }
+    }
+
     // === ARC 2 FLOOR DETAILS ===
     if (zone.id === 'moonlight_shore') {
       const br = zone.props.bridgeRect;
@@ -800,7 +913,60 @@ export class Renderer {
     }
   }
 
-  _queueZoneObjects(drawList, ctx, zone, flags, arc2Flags, boarState, altarState, turtleState, mirrorState, time) {
+  _queueZoneObjects(drawList, ctx, zone, flags, arc2Flags, arc3Flags, boarState, altarState, turtleState, mirrorState, golemState, chronosState, time) {
+    // === ARC 3 OBJECTS ===
+    if (zone.id === 'singing_river') {
+      const cs = zone.props.clockStone;
+      drawList.push({ y: cs.y, draw: () => drawClockStone(ctx, cs.x, cs.y, Boolean(arc3Flags.clockRead), time) });
+    }
+    if (zone.id === 'timebend_canyon') {
+      if (!arc3Flags.bird1) drawList.push({ y: zone.props.bird1.y, draw: () => drawNPC(ctx, 'hourglass_bird', zone.props.bird1.x, zone.props.bird1.y, time, { frozen: true }) });
+      if (!arc3Flags.bird2) drawList.push({ y: zone.props.bird2.y, draw: () => drawNPC(ctx, 'hourglass_bird', zone.props.bird2.x, zone.props.bird2.y, time, { frozen: false }) });
+      if (!arc3Flags.bird3) drawList.push({ y: zone.props.bird3.y, draw: () => drawNPC(ctx, 'hourglass_bird', zone.props.bird3.x, zone.props.bird3.y, time, { frozen: false }) });
+    }
+    if (zone.id === 'lost_village') {
+      const gp = zone.props.golem;
+      drawList.push({
+        y: gp.y,
+        draw: () => {
+          if (golemState && golemState.step === 'shield' && !golemState.sleeping && golemState.telegraph > 0) {
+            ctx.save();
+            const rr = 64 + (1 - golemState.telegraph / 2.2) * 85;
+            ctx.strokeStyle = 'rgba(232, 168, 90, 0.78)'; ctx.lineWidth = 7;
+            ctx.beginPath(); ctx.arc(gp.x, gp.y - 10, rr, 0, Math.PI * 2); ctx.stroke(); ctx.restore();
+          }
+          drawNPC(ctx, 'tide_golem', gp.x, gp.y, time, {
+            sleeping: golemState?.sleeping,
+            angry: golemState && !golemState.sleeping && golemState.step === 'shield',
+            vinesVisible: golemState && !golemState.sleeping && golemState.step === 'light'
+          });
+        }
+      });
+      if (!golemState?.sleeping) {
+        const tb = zone.props.thornBarrier;
+        drawList.push({
+          y: tb.y,
+          draw: () => {
+            ctx.save(); ctx.fillStyle = '#3F4F7A'; ctx.strokeStyle = INK; ctx.lineWidth = 3.5;
+            for (let tx = tb.x - tb.w / 2 + 40; tx < tb.x + tb.w / 2; tx += 72) {
+              ctx.beginPath(); ctx.ellipse(tx, tb.y - 16, 40, 26, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+            }
+            ctx.restore();
+          }
+        });
+      }
+      drawList.push({ y: zone.props.chronos.y, draw: () => drawNPC(ctx, 'chronos', zone.props.chronos.x, zone.props.chronos.y, time, {}) });
+      zone.props.hourglasses.forEach((p) => {
+        const lit = chronosState?.litHourglasses?.includes(p.id);
+        drawList.push({ y: p.y, draw: () => drawHourglassPillar(ctx, p.x, p.y, p.id, lit, chronosState?.sequenceVisible, time) });
+      });
+      const ac = zone.props.altarCenter;
+      drawList.push({ y: ac.y, draw: () => drawNPC(ctx, 'heart_river', ac.x, ac.y, time, { freed: Boolean(arc3Flags.riverFreed) }) });
+      if (arc3Flags.riverFreed) {
+        drawList.push({ y: zone.props.campfire.y, draw: () => drawCampfireAndTent(ctx, zone.props.campfire.x, zone.props.campfire.y, time) });
+      }
+    }
+
     // === ARC 2 OBJECTS ===
     if (zone.id === 'moonlight_shore') {
       drawList.push({ y: zone.props.marina.y, draw: () => drawNPC(ctx, 'marina', zone.props.marina.x, zone.props.marina.y, time, {}) });
@@ -1045,11 +1211,11 @@ export class Renderer {
     ctx.restore();
   }
 
-  _drawSunbeams(ctx, zone, flags, isCrystal, time) {
+  _drawSunbeams(ctx, zone, flags, isCrystal, isTime, time) {
     if (zone.id === 'broken_bridge_altar' && !flags.forestHealed) return;
     ctx.save();
-    const beamAlpha = isCrystal ? 0.13 : (flags.forestHealed ? 0.14 : 0.095);
-    const beamColor = isCrystal ? '205, 245, 255' : '255, 245, 190';
+    const beamAlpha = isTime ? 0.13 : isCrystal ? 0.13 : (flags.forestHealed ? 0.14 : 0.095);
+    const beamColor = isTime ? '232, 168, 90' : isCrystal ? '205, 245, 255' : '255, 245, 190';
     for (let i = 0; i < 4; i++) {
       const bx = this.width * (0.14 + i * 0.24) + Math.sin(time * 0.4 + i) * 28;
       const g = ctx.createLinearGradient(bx, 0, bx + 110, this.height * 0.85);

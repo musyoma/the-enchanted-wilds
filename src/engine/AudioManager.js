@@ -42,6 +42,17 @@ const TRACKS = {
     tempo: 0.36,
     pad: [['E3', 'B3', 'G4'], ['C3', 'G3', 'E4'], ['D3', 'A3', 'F4'], ['B3', 'F4', 'D4']],
     melody: ['B4', 'E5', 'G5', 'F5', 'E5', 'D5', 'B4', null, 'C5', 'E5', 'G5', 'A5', 'F5', 'D5', 'E5', null]
+  },
+  // === ARC 3: RIVER OF LOST TIME (mysterious harp & gentle crystal clock chimes) ===
+  time_river: {
+    tempo: 0.44,
+    pad: [['A3', 'E4', 'C4'], ['F3', 'C4', 'A3'], ['D3', 'A3', 'F4'], ['E3', 'B3', 'G4']],
+    melody: ['E5', 'C5', 'A4', 'E5', 'F5', 'C5', 'D5', null, 'G5', 'E5', 'C5', 'B4', 'A4', 'E5', 'C5', null]
+  },
+  time_boss: {
+    tempo: 0.35,
+    pad: [['D3', 'A3', 'F4'], ['Bb3', 'F4', 'D4'], ['C3', 'G3', 'E4'], ['A3', 'E4', 'C4']],
+    melody: ['F5', 'E5', 'D5', 'A4', 'Bb4', 'D5', 'F5', 'E5', 'G5', 'F5', 'E5', 'C5', 'D5', 'A4', null, null]
   }
 };
 

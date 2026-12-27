@@ -88,4 +88,4 @@ Kelima anak **selalu berjalan bersama dalam 1 rombongan (*Party Follow*)**. Pema
 - [x] **Fase 1 (Fondasi):** Setup Vite PWA, `GameEngine`, `PartySystem` (5 anak), `Renderer`, `CharacterArt`, `EnvironmentArt`, `AudioManager`, `TouchControls`, `SaveManager`.
 - [x] **Fase 2 (Arc 1 Playable):** Implementasi penuh `arc-01.json` (5 lokasi, 9 tahap, 5 teka-teki power, Mini Boss, Main Boss, Buku Jurnal 3 Tab, Prolog 3 Slide, Kartu Bab, Kemah Antar-Arc).
 - [x] **Fase 3 (Polish HP/Tablet):** Pengujian layar *landscape* 640px–1280px, penyesuaian ukuran tombol & bingkai warna switch bar, potret 256×256, dan keseimbangan volume BGM/SFX.
-- [ ] **Fase 4 (Ekspansi):** Penambahan `arc-02.json` (*Crystal Lake* — **Selesai!**) hingga `arc-08.json` (*Heart of the Forest*).
+- [ ] **Fase 4 (Ekspansi):** Penambahan `arc-02.json` (*Crystal Lake* — **Selesai!**), `arc-03.json` (*River of Lost Time* — **Selesai!**) hingga `arc-08.json` (*Heart of the Forest*).

@@ -37,11 +37,14 @@ export class GameEngine {
     this.chaptersSeen = [];
     this.flags = this._createDefaultFlags();
     this.arc2Flags = this._createDefaultArc2Flags();
+    this.arc3Flags = this._createDefaultArc3Flags();
 
     this.boarState = { step: 'shield', hits: 0, telegraph: 2.2, sleeping: false };
     this.altarState = { phase: 'insight', sequenceVisible: false, litPillars: [], windHits: 0, windTelegraph: 2.2, firefliesDone: false, vinesDone: false };
     this.turtleState = { step: 'shield', hits: 0, telegraph: 2.2, sleeping: false };
     this.mirrorState = { phase: 'insight', sequenceVisible: false, litMirrors: [], windHits: 0, windTelegraph: 2.2, bubblesDone: false, vinesDone: false };
+    this.golemState = { step: 'shield', hits: 0, telegraph: 2.2, sleeping: false };
+    this.chronosState = { phase: 'insight', sequenceVisible: false, litHourglasses: [], windHits: 0, windTelegraph: 2.2, birdsDone: false, vinesDone: false };
     this.windActive = false;
     this.windClock = 0;
 
@@ -122,6 +125,31 @@ export class GameEngine {
       turtleCalmed: false,
       mirrorIntroShown: false,
       crystalFreed: false,
+      arcCompleted: false
+    };
+  }
+
+  _createDefaultArc3Flags() {
+    return {
+      openingShown: false,
+      clockRead: false,
+      boatUnfrozen: false,
+      marshIntroShown: false,
+      crocs: ['restless', 'restless', 'restless'],
+      crocsDone: false,
+      waterfallIntroShown: false,
+      waterfallVines: false,
+      waterfallOpen: false,
+      canyonIntroShown: false,
+      canyonRevealed: false,
+      bird1: false,
+      bird2: false,
+      bird3: false,
+      birdsRescued: 0,
+      villageIntroShown: false,
+      golemCalmed: false,
+      chronosIntroShown: false,
+      riverFreed: false,
       arcCompleted: false
     };
   }
@@ -208,6 +236,16 @@ export class GameEngine {
         this.arc2Flags.openingShown = true;
         this.playDialogue('arc2_opening');
       }
+    } else if (targetArcId === 'arc-03') {
+      this.flags.hasGear = true;
+      this.arc3Flags = this._createDefaultArc3Flags();
+      this.golemState = { step: 'shield', hits: 0, telegraph: 2.2, sleeping: false };
+      this.chronosState = { phase: 'insight', sequenceVisible: false, litHourglasses: [], windHits: 0, windTelegraph: 2.2, birdsDone: false, vinesDone: false };
+      this.enterZone(nextArc.startZone, nextArc.startPosition.x, nextArc.startPosition.y, 'right', false);
+      if (!this.arc3Flags.openingShown) {
+        this.arc3Flags.openingShown = true;
+        this.playDialogue('arc3_opening');
+      }
     } else {
       this.enterZone(nextArc.startZone, nextArc.startPosition.x, nextArc.startPosition.y, 'up', false);
     }
@@ -234,6 +272,7 @@ export class GameEngine {
     this.chaptersSeen = Array.isArray(saved.chaptersSeen) ? saved.chaptersSeen : [];
     this.flags = { ...this._createDefaultFlags(), ...(saved.flags || {}) };
     this.arc2Flags = { ...this._createDefaultArc2Flags(), ...(saved.arc2Flags || {}) };
+    this.arc3Flags = { ...this._createDefaultArc3Flags(), ...(saved.arc3Flags || {}) };
     this.boarState = saved.boarState || { step: 'shield', hits: 0, telegraph: 2.2, sleeping: Boolean(this.flags.boarCalmed) };
     this.altarState = saved.altarState || {
       phase: this.flags.forestHealed ? 'done' : 'insight',
@@ -245,6 +284,12 @@ export class GameEngine {
       phase: this.arc2Flags.crystalFreed ? 'done' : 'insight',
       sequenceVisible: false, litMirrors: [], windHits: 0, windTelegraph: 2.2,
       bubblesDone: this.arc2Flags.crystalFreed, vinesDone: this.arc2Flags.crystalFreed
+    };
+    this.golemState = saved.golemState || { step: 'shield', hits: 0, telegraph: 2.2, sleeping: Boolean(this.arc3Flags.golemCalmed) };
+    this.chronosState = saved.chronosState || {
+      phase: this.arc3Flags.riverFreed ? 'done' : 'insight',
+      sequenceVisible: false, litHourglasses: [], windHits: 0, windTelegraph: 2.2,
+      birdsDone: this.arc3Flags.riverFreed, vinesDone: this.arc3Flags.riverFreed
     };
 
     const zid = saved.zoneId && this.arc.zones[saved.zoneId] ? saved.zoneId : this.arc.startZone;
@@ -278,10 +323,13 @@ export class GameEngine {
       chaptersSeen: this.chaptersSeen,
       flags: this.flags,
       arc2Flags: this.arc2Flags,
+      arc3Flags: this.arc3Flags,
       boarState: this.boarState,
       altarState: this.altarState,
       turtleState: this.turtleState,
       mirrorState: this.mirrorState,
+      golemState: this.golemState,
+      chronosState: this.chronosState,
       pos: { x: Math.round(this.party.leader.x), y: Math.round(this.party.leader.y) }
     });
   }
@@ -358,6 +406,22 @@ export class GameEngine {
       this.playDialogue('palace_enter');
     } else if (zoneId === 'mirror_lake') {
       this.stage = Math.max(this.stage, 7);
+    } else if (zoneId === 'crocodile_marsh' && !this.arc3Flags.marshIntroShown) {
+      this.arc3Flags.marshIntroShown = true;
+      this.stage = Math.max(this.stage, 3);
+      this.playDialogue('marsh_enter');
+    } else if (zoneId === 'waterfall_secrets' && !this.arc3Flags.waterfallIntroShown) {
+      this.arc3Flags.waterfallIntroShown = true;
+      this.stage = Math.max(this.stage, 4);
+      this.playDialogue('waterfall_enter');
+    } else if (zoneId === 'timebend_canyon' && !this.arc3Flags.canyonIntroShown) {
+      this.arc3Flags.canyonIntroShown = true;
+      this.stage = Math.max(this.stage, 5);
+      this.playDialogue('canyon_enter');
+    } else if (zoneId === 'lost_village' && !this.arc3Flags.villageIntroShown) {
+      this.arc3Flags.villageIntroShown = true;
+      this.stage = Math.max(this.stage, 6);
+      this.playDialogue('village_enter');
     }
   }
 
@@ -498,6 +562,10 @@ export class GameEngine {
   }
 
   _applyPowerToWorld(charId, x, y) {
+    if (this.arcId === 'arc-03') {
+      this._applyArc3Power(charId, x, y);
+      return;
+    }
     if (this.arcId === 'arc-02') {
       this._applyArc2Power(charId, x, y);
       return;
@@ -633,6 +701,182 @@ export class GameEngine {
         }
       }
     }
+  }
+
+  _applyArc3Power(charId, x, y) {
+    const z = this.getCurrentZone();
+
+    // 1. Singing River: Aisy reads clock stone & Kana unfreezes leaf boat
+    if (this.zoneId === 'singing_river') {
+      const cs = z.props.clockStone;
+      if (charId === 'aisy' && !this.arc3Flags.clockRead && Math.hypot(x - cs.x, y - cs.y) < 220) {
+        this.arc3Flags.clockRead = true;
+        this.stage = Math.max(this.stage, 2);
+        this.audio.playSFX('puzzle_solve');
+        this.renderer.spawnSparkles(cs.x, cs.y - 24, '#FFE066', 24);
+        this.playDialogue('clock_stone_read');
+        this.persistSave();
+      }
+      const lb = z.props.leafBoat;
+      if (charId === 'kana' && !this.arc3Flags.boatUnfrozen && Math.hypot(x - lb.x, y - lb.y) < 240) {
+        this.arc3Flags.boatUnfrozen = true;
+        this.audio.playSFX('puzzle_solve');
+        this.renderer.spawnSparkles(lb.x, lb.y, '#FFE066', 30);
+        this.playDialogue('boat_unfrozen');
+        this.persistSave();
+      }
+    }
+
+    // 2. Crocodile Marsh: Mikayla calms crocs -> Fatima talks to form safe bridge
+    if (this.zoneId === 'crocodile_marsh') {
+      z.props.crocs.forEach((c, idx) => {
+        if (Math.hypot(x - c.x, y - c.y) < 185) {
+          const st = this.arc3Flags.crocs[idx];
+          if (charId === 'mikayla' && st === 'restless') {
+            this.arc3Flags.crocs[idx] = 'calmed';
+            this.audio.playSFX('puzzle_solve');
+            this.renderer.spawnSparkles(c.x, c.y, '#FFADAD', 20);
+            if (idx === 0) this.playDialogue('croc_calm_hint');
+            this.persistSave();
+          } else if (charId === 'fatima' && st === 'calmed') {
+            this.arc3Flags.crocs[idx] = 'bridge';
+            this.audio.playSFX('puzzle_solve');
+            this.renderer.spawnSparkles(c.x, c.y, '#95D5B2', 24);
+            this.unlockSticker('marsh_croc');
+            if (this.arc3Flags.crocs.every((v) => v === 'bridge')) {
+              this.arc3Flags.crocsDone = true;
+              this.playDialogue('croc_bridge_done');
+            }
+            this.persistSave();
+          }
+        }
+      });
+    }
+
+    // 3. Waterfall of Secrets: Mikayla grows vines -> Kana parts water curtain
+    if (this.zoneId === 'waterfall_secrets') {
+      const vs = z.props.vineSpot;
+      if (charId === 'mikayla' && !this.arc3Flags.waterfallVines && Math.hypot(x - vs.x, y - vs.y) < 200) {
+        this.arc3Flags.waterfallVines = true;
+        this.audio.playSFX('puzzle_solve');
+        this.renderer.spawnSparkles(vs.x, vs.y, '#74C69D', 24);
+        this.playDialogue('waterfall_vines');
+        this.persistSave();
+      }
+      const sd = z.props.secretDoor;
+      if (charId === 'kana' && this.arc3Flags.waterfallVines && !this.arc3Flags.waterfallOpen && Math.hypot(x - sd.x, y - sd.y) < 220) {
+        this.arc3Flags.waterfallOpen = true;
+        this.audio.playSFX('door');
+        this.renderer.spawnSparkles(sd.x, sd.y, '#FFE066', 32);
+        this.playDialogue('waterfall_open');
+        this.persistSave();
+      }
+    }
+
+    // 4. Timebend Canyon: Aisy reveals echo path + rescue 3 Hourglass Birds
+    if (this.zoneId === 'timebend_canyon') {
+      if (charId === 'aisy' && !this.arc3Flags.canyonRevealed) {
+        this.arc3Flags.canyonRevealed = true;
+        this.audio.playSFX('puzzle_solve');
+        this.playDialogue('canyon_revealed');
+        this.persistSave();
+      }
+      if (charId === 'kana' && !this.arc3Flags.bird1 && Math.hypot(x - z.props.bird1.x, y - z.props.bird1.y) < 180) {
+        this.arc3Flags.bird1 = true;
+        this._recordBirdRescued('bird_1', z.props.bird1);
+      }
+      if (charId === 'fatima' && !this.arc3Flags.bird2 && Math.hypot(x - z.props.bird2.x, y - z.props.bird2.y) < 180) {
+        this.arc3Flags.bird2 = true;
+        this._recordBirdRescued('bird_2', z.props.bird2);
+      }
+      if (charId === 'mikayla' && !this.arc3Flags.bird3 && Math.hypot(x - z.props.bird3.x, y - z.props.bird3.y) < 180) {
+        this.arc3Flags.bird3 = true;
+        this._recordBirdRescued('bird_3', z.props.bird3);
+      }
+    }
+
+    // 5. The Lost Village: Tide Golem 3-cycle + Chronos 5-sister finale
+    if (this.zoneId === 'lost_village') {
+      const gp = z.props.golem;
+      if (!this.golemState.sleeping && Math.hypot(x - gp.x, y - gp.y) < 250) {
+        if (this.golemState.step === 'light' && charId === 'kana') {
+          this.golemState.step = 'bloom';
+          this.audio.playSFX('puzzle_solve');
+          this.renderer.spawnSparkles(gp.x, gp.y - 20, '#FFF3B0', 22);
+          if (this.golemState.hits === 0) this.playDialogue('golem_light_ok');
+        } else if (this.golemState.step === 'bloom' && charId === 'mikayla') {
+          this.golemState.hits += 1;
+          this.renderer.spawnSparkles(gp.x, gp.y - 20, '#FFADAD', 26);
+          if (this.golemState.hits >= 3) {
+            this.golemState.sleeping = true;
+            this.arc3Flags.golemCalmed = true;
+            this.stage = Math.max(this.stage, 7);
+            this.audio.playSFX('puzzle_solve');
+            this.unlockSticker('tide_golem');
+            this.playDialogue('golem_calmed');
+            this.persistSave();
+          } else {
+            this.golemState.step = 'shield';
+            this.golemState.telegraph = 2.0;
+            this.onToast(`Tide Golem mulai tenang (${this.golemState.hits}/3)!`);
+          }
+        }
+      }
+
+      const ac = z.props.altarCenter;
+      if (this.golemState.sleeping && !this.arc3Flags.riverFreed && Math.hypot(x - ac.x, y - ac.y) < 390) {
+        if (this.chronosState.phase === 'insight' && charId === 'aisy') {
+          this.chronosState.sequenceVisible = true;
+          this.audio.playSFX('puzzle_solve');
+          this.onToast('Selaraskan Jam Pasir sesuai urutan: 1 → 2 → 3 → 4!');
+        } else if (this.chronosState.phase === 'birds' && charId === 'fatima') {
+          this.chronosState.birdsDone = true;
+          this.chronosState.phase = 'vines';
+          this.audio.playSFX('puzzle_solve');
+          this.renderer.spawnSparkles(ac.x, ac.y - 20, '#E8A85A', 36);
+          this.playDialogue('chronos_birds_done');
+        } else if (this.chronosState.phase === 'vines' && charId === 'mikayla') {
+          this.chronosState.vinesDone = true;
+          this.chronosState.phase = 'light';
+          this.audio.playSFX('puzzle_solve');
+          this.renderer.spawnSparkles(ac.x, ac.y - 20, '#FFADAD', 36);
+          this.playDialogue('chronos_vines_done');
+        } else if (this.chronosState.phase === 'light' && charId === 'kana' && Math.hypot(x - ac.x, y - (ac.y + 92)) < 150) {
+          this._completeChronosFinale();
+        }
+      }
+    }
+  }
+
+  _recordBirdRescued(dialogueKey, pos) {
+    this.arc3Flags.birdsRescued = [this.arc3Flags.bird1, this.arc3Flags.bird2, this.arc3Flags.bird3].filter(Boolean).length;
+    this.audio.playSFX('puzzle_solve');
+    this.renderer.spawnSparkles(pos.x, pos.y - 16, '#E8A85A', 24);
+    this.playDialogue(dialogueKey, () => {
+      if (this.arc3Flags.birdsRescued >= 3) {
+        this.unlockSticker('hourglass_bird');
+        this.playDialogue('birds_complete');
+      }
+    });
+    this.persistSave();
+  }
+
+  _completeChronosFinale() {
+    this.chronosState.phase = 'done';
+    this.arc3Flags.riverFreed = true;
+    this.stage = 8;
+    this.audio.playSFX('shatter');
+    this.audio.playBGM('time_river');
+    this.cam.shake = 10;
+    const ac = this.getCurrentZone().props.altarCenter;
+    this.renderer.spawnWave(ac.x, ac.y - 30, 380, '#FFE8A3', 14);
+    this.renderer.spawnSparkles(ac.x, ac.y - 30, '#72EFDD', 44);
+    this.unlockSticker('chronos');
+    this.unlockSticker('heart_river');
+    this._maybeShowChapter('epilog_3');
+    this.playDialogue('river_freed', () => {
+      this.playDialogue('chronos_resolution', () => this.persistSave());
+    });
   }
 
   _applyArc2Power(charId, x, y) {
@@ -845,6 +1089,9 @@ export class GameEngine {
       }
     }
 
+    if (this.arcId === 'arc-03') {
+      return this._computeArc3InteractTarget(z, d);
+    }
     if (this.arcId === 'arc-02') {
       return this._computeArc2InteractTarget(z, d);
     }
@@ -954,6 +1201,63 @@ export class GameEngine {
     return null;
   }
 
+  _computeArc3InteractTarget(z, d) {
+    if (this.zoneId === 'singing_river' && !this.arc3Flags.clockRead && d(z.props.clockStone.x, z.props.clockStone.y) < 120) {
+      return {
+        x: z.props.clockStone.x, y: z.props.clockStone.y, label: 'Batu Jam Kuno',
+        onInteract: () => {
+          this.arc3Flags.clockRead = true;
+          this.stage = Math.max(this.stage, 2);
+          this.playDialogue('clock_stone_read');
+          this.persistSave();
+        }
+      };
+    }
+    if (this.zoneId === 'lost_village') {
+      if (this.golemState.sleeping && !this.arc3Flags.riverFreed && this.chronosState.phase === 'insight' && this.chronosState.sequenceVisible) {
+        for (const p of z.props.hourglasses) {
+          if (!this.chronosState.litHourglasses.includes(p.id) && d(p.x, p.y) < 95) {
+            return {
+              x: p.x, y: p.y, label: `Jam ${p.id}`,
+              onInteract: () => {
+                const expected = this.chronosState.litHourglasses.length + 1;
+                if (p.id === expected) {
+                  this.chronosState.litHourglasses.push(p.id);
+                  this.audio.playSFX('puzzle_solve');
+                  this.renderer.spawnSparkles(p.x, p.y - 40, '#FFE066', 20);
+                  if (this.chronosState.litHourglasses.length === 4) {
+                    this.chronosState.phase = 'waves';
+                    this.chronosState.windTelegraph = 2.2;
+                    this.playDialogue('hourglasses_done');
+                  }
+                } else {
+                  this.audio.playSFX('bounce');
+                  this.onToast(`Coba Jam Pasir nomor ${expected} dulu, ya!`);
+                }
+              }
+            };
+          }
+        }
+      }
+      if (this.arc3Flags.riverFreed && d(z.props.campfire.x, z.props.campfire.y) < 115) {
+        return {
+          x: z.props.campfire.x, y: z.props.campfire.y, label: 'Kemah Senja',
+          onInteract: () => {
+            this.stage = 9;
+            this.arc3Flags.arcCompleted = true;
+            this.persistSave();
+            this.playDialogue('time_cliffhanger', () => {
+              this.mode = 'CLIFFHANGER';
+              this.onShowCliffhanger();
+              this.emitHUD();
+            });
+          }
+        };
+      }
+    }
+    return null;
+  }
+
   _computeArc2InteractTarget(z, d) {
     if (this.zoneId === 'moonlight_shore') {
       if (d(z.props.marina.x, z.props.marina.y) < 120) {
@@ -1028,6 +1332,41 @@ export class GameEngine {
   }
 
   _computeSmartHint() {
+    if (this.arcId === 'arc-03') {
+      if (this.zoneId === 'singing_river') return this.arc3Flags.clockRead ? { char: 'kana', icon: '✨' } : { char: 'aisy', icon: '🧭' };
+      if (this.zoneId === 'crocodile_marsh') {
+        const nextIdx = this.arc3Flags.crocs.findIndex((s) => s !== 'bridge');
+        if (nextIdx >= 0) return this.arc3Flags.crocs[nextIdx] === 'restless' ? { char: 'mikayla', icon: '🌸' } : { char: 'fatima', icon: '🔔' };
+        return { char: 'aisy', icon: '➡️' };
+      }
+      if (this.zoneId === 'waterfall_secrets') {
+        if (!this.arc3Flags.waterfallVines) return this.party.leader.x > 640 ? { char: 'mikayla', icon: '🌸' } : { char: 'salma', icon: '🛡️' };
+        if (!this.arc3Flags.waterfallOpen) return { char: 'kana', icon: '✨' };
+        return { char: 'aisy', icon: '➡️' };
+      }
+      if (this.zoneId === 'timebend_canyon') {
+        if (!this.arc3Flags.canyonRevealed) return { char: 'aisy', icon: '🧭' };
+        if (!this.arc3Flags.bird1) return { char: 'kana', icon: '✨' };
+        if (!this.arc3Flags.bird2) return { char: 'fatima', icon: '🔔' };
+        if (!this.arc3Flags.bird3) return { char: 'mikayla', icon: '🌸' };
+        return { char: 'aisy', icon: '➡️' };
+      }
+      if (this.zoneId === 'lost_village') {
+        if (!this.golemState.sleeping) {
+          if (this.golemState.step === 'shield') return { char: 'salma', icon: '🛡️' };
+          if (this.golemState.step === 'light') return { char: 'kana', icon: '✨' };
+          return { char: 'mikayla', icon: '🌸' };
+        }
+        if (!this.arc3Flags.riverFreed) {
+          if (this.chronosState.phase === 'insight') return { char: 'aisy', icon: '🧭' };
+          if (this.chronosState.phase === 'waves') return { char: 'salma', icon: '🛡️' };
+          if (this.chronosState.phase === 'birds') return { char: 'fatima', icon: '🔔' };
+          if (this.chronosState.phase === 'vines') return { char: 'mikayla', icon: '🌸' };
+          return { char: 'kana', icon: '✨' };
+        }
+        return { char: 'kana', icon: '🔥' };
+      }
+    }
     if (this.arcId === 'arc-02') {
       if (this.zoneId === 'moonlight_shore') return { char: 'kana', icon: '✨' };
       if (this.zoneId === 'floating_islands') return { char: 'aisy', icon: '🧭' };
@@ -1101,6 +1440,33 @@ export class GameEngine {
     if (this.zoneId === 'old_tree_village' && !this.flags.rootGateAwake) {
       const rg = z.props.rootGate;
       boxes.push({ x: rg.x - rg.w / 2, y: rg.y - rg.h / 2, w: rg.w, h: rg.h });
+    }
+    if (this.zoneId === 'singing_river' && z.river) {
+      const { x: rx, w: rw } = z.river;
+      const lb = z.props.leafBoat;
+      if (x + radius > rx && x - radius < rx + rw) {
+        const onBoat = this.arc3Flags.boatUnfrozen && y >= lb.y1 && y <= lb.y2;
+        if (!onBoat) {
+          if (Math.abs(x - rx) < Math.abs(x - (rx + rw))) x = Math.min(x, rx - radius);
+          else x = Math.max(x, rx + rw + radius);
+        }
+      }
+    }
+    if (this.zoneId === 'crocodile_marsh' && z.river) {
+      const { x: rx, w: rw } = z.river;
+      if (x + radius > rx && x - radius < rx + rw) {
+        const onCroc = z.props.crocs.some((c, idx) =>
+          this.arc3Flags.crocs[idx] === 'bridge' && Math.hypot(x - c.x, y - c.y) <= c.r + 10
+        );
+        if (!onCroc) {
+          if (Math.abs(x - rx) < Math.abs(x - (rx + rw))) x = Math.min(x, rx - radius);
+          else x = Math.max(x, rx + rw + radius);
+        }
+      }
+    }
+    if (this.zoneId === 'lost_village' && !this.golemState.sleeping) {
+      const tb = z.props.thornBarrier;
+      boxes.push({ x: tb.x - tb.w / 2, y: tb.y - tb.h / 2, w: tb.w, h: tb.h });
     }
     if (this.zoneId === 'sunken_palace' && !this.arc2Flags.clamAwake) {
       const cg = z.props.clamGate;
@@ -1282,6 +1648,10 @@ export class GameEngine {
   }
 
   _updateZoneTriggers(dt) {
+    if (this.arcId === 'arc-03') {
+      this._updateArc3Triggers(dt);
+      return;
+    }
     if (this.arcId === 'arc-02') {
       this._updateArc2Triggers(dt);
       return;
@@ -1372,6 +1742,81 @@ export class GameEngine {
           } else if (!this.party.isBouncing() && this.party.triggerBounce(l.x - ac.x, l.y - ac.y)) {
             this.audio.playSFX('bounce');
             this.cam.shake = 6;
+          }
+        }
+      }
+    }
+  }
+
+  _updateArc3Triggers(dt) {
+    const z = this.getCurrentZone();
+    const l = this.party.leader;
+
+    if (this.zoneId === 'singing_river' && this.portalCooldown <= 0 && this.arc3Flags.boatUnfrozen &&
+        Math.hypot(l.x - z.props.portalExit.x, l.y - z.props.portalExit.y) < z.props.portalExit.r) {
+      this.enterZone('crocodile_marsh', 245, 460, 'right');
+    }
+    if (this.zoneId === 'crocodile_marsh' && this.portalCooldown <= 0 && this.arc3Flags.crocsDone &&
+        Math.hypot(l.x - z.props.portalExit.x, l.y - z.props.portalExit.y) < z.props.portalExit.r) {
+      this.enterZone('waterfall_secrets', 245, 540, 'right');
+    }
+    if (this.zoneId === 'waterfall_secrets') {
+      this.windClock += dt;
+      this.windActive = !this.arc3Flags.waterfallOpen && (this.windClock % 3.6) < 2.2;
+      const wz = z.props.windZone;
+      if (this.windActive && l.x > wz.x && l.x < wz.x + wz.w && l.y > wz.y && l.y < wz.y + wz.h) {
+        if (!this.party.isShielded() && !this.party.isBouncing() && this.party.triggerBounce(-1, 0)) {
+          this.audio.playSFX('bounce'); this.cam.shake = 5;
+        }
+      }
+      if (this.arc3Flags.waterfallOpen && this.portalCooldown <= 0 &&
+          Math.hypot(l.x - z.props.secretDoor.x, l.y - z.props.secretDoor.y) < z.props.secretDoor.r) {
+        this.enterZone('timebend_canyon', 245, 480, 'right');
+      }
+    }
+    if (this.zoneId === 'timebend_canyon' && this.arc3Flags.birdsRescued >= 3 && this.portalCooldown <= 0 &&
+        Math.hypot(l.x - z.props.portalExit.x, l.y - z.props.portalExit.y) < z.props.portalExit.r) {
+      this.enterZone('lost_village', 700, 1310, 'up');
+    }
+    if (this.zoneId === 'lost_village') {
+      const gp = z.props.golem;
+      if (!this.golemState.sleeping && this.golemState.step === 'shield') {
+        this.golemState.telegraph -= dt;
+        if (this.golemState.telegraph <= 0) {
+          this.golemState.telegraph = 2.4;
+          if (Math.hypot(l.x - gp.x, l.y - gp.y) < 260) {
+            if (this.party.isShielded()) {
+              this.golemState.step = 'light';
+              this.audio.playSFX('puzzle_solve');
+              this.renderer.spawnSparkles(l.x, l.y - 20, '#5BC0EB', 20);
+              if (this.golemState.hits === 0) this.playDialogue('golem_shield_ok');
+            } else if (!this.party.isBouncing() && this.party.triggerBounce(l.x - gp.x, l.y - gp.y)) {
+              this.audio.playSFX('bounce'); this.cam.shake = 6;
+            }
+          }
+        }
+      }
+      const ac = z.props.altarCenter;
+      if (this.golemState.sleeping && !this.arc3Flags.chronosIntroShown && l.y < 640) {
+        this.arc3Flags.chronosIntroShown = true;
+        this.playDialogue('chronos_intro');
+      }
+      if (this.chronosState.phase === 'waves') {
+        this.chronosState.windTelegraph -= dt;
+        if (this.chronosState.windTelegraph <= 0) {
+          this.chronosState.windTelegraph = 2.5;
+          if (this.party.isShielded()) {
+            this.chronosState.windHits += 1;
+            this.audio.playSFX('puzzle_solve');
+            this.renderer.spawnSparkles(l.x, l.y - 20, '#5BC0EB', 22);
+            if (this.chronosState.windHits >= 2) {
+              this.chronosState.phase = 'birds';
+              this.playDialogue('chronos_waves_done');
+            } else {
+              this.onToast('Gelombang waktu 1 tertangkis! Tahan 1 kali lagi!');
+            }
+          } else if (!this.party.isBouncing() && this.party.triggerBounce(l.x - ac.x, l.y - ac.y)) {
+            this.audio.playSFX('bounce'); this.cam.shake = 6;
           }
         }
       }
@@ -1482,6 +1927,13 @@ export class GameEngine {
     } else if (this.zoneId === 'mirror_lake' && this.mode === 'PLAYING' && !this.arc2Flags.crystalFreed) {
       const mMap = { insight: 0, waves: 1, bubbles: 2, vines: 3, light: 3, done: 4 };
       bossInfo = { label: 'Crystal of Memories', total: 4, done: mMap[this.mirrorState.phase] || 0 };
+    } else if (this.zoneId === 'lost_village' && this.mode === 'PLAYING') {
+      if (!this.golemState.sleeping) {
+        bossInfo = { label: 'Tide Golem', total: 3, done: this.golemState.hits };
+      } else if (!this.arc3Flags.riverFreed) {
+        const cMap = { insight: 0, waves: 1, birds: 2, vines: 3, light: 3, done: 4 };
+        bossInfo = { label: 'Heart of the River', total: 4, done: cMap[this.chronosState.phase] || 0 };
+      }
     }
 
     this.onHUDUpdate({
@@ -1508,6 +1960,7 @@ export class GameEngine {
       party: this.party,
       flags: this.flags,
       arc2Flags: this.arc2Flags,
+      arc3Flags: this.arc3Flags,
       sketches: this.sketches,
       time: this.elapsedTime,
       fadeAlpha: this.fadeAlpha,
@@ -1518,7 +1971,9 @@ export class GameEngine {
       altarState: this.altarState,
       boarState: this.boarState,
       turtleState: this.turtleState,
-      mirrorState: this.mirrorState
+      mirrorState: this.mirrorState,
+      golemState: this.golemState,
+      chronosState: this.chronosState
     });
   }
 }
