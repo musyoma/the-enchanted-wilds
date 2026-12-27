@@ -4,6 +4,17 @@ Semua perubahan penting pada proyek **The Enchanted Wilds** dicatat di dokumen i
 
 ---
 
+## [1.5.0] — Ekspansi Arc 7: *The Secret of the First Light* (*Celestial Sanctuary*)
+
+### Fitur & Konten Baru
+- **`src/data/arc-07.json`** — 5 lokasi pulau langit yang saling terhubung: *Sky Islands*, *Temple of the First Light*, *The Garden of Stars*, *The Hall of Creation*, dan *The Celestial Gate*.
+- **9 Tahap & Teka-Teki 5 Karakter (dengan 5 Pusaka Aktif):** Tahan angin langit & panggil 3 awan hidup (Salma + Fatima, bebas *softlock*), temui **Elder Lumina** & nyalakan 2 Obor Cahaya Pertama (Kana), baca rasi bintang & mekarkan 3 bunga bintang (Aisy + Kana + Mikayla, bebas *softlock*), nyalakan **3 Kristal Sejarah** & tolong **3 Starlings** (Aisy + Fatima + Kana), Mini Boss **Starlight Sentinel** (siklus 3×), Main Boss **Ujian Gerbang Langit — 5 Segel Cahaya Pertama**, pengungkapan kebenaran Penjaga Pertama (*Shadow King bisa disembuhkan*), Kemah Awan, dan *cliffhanger* menuju babak terakhir **Arc 8: *The Last Guardian* (*Heart of the Forest*)**.
+- **Color Scripting Pulau Langit (`EnvironmentArt.js`, `Renderer.js`):** Palet putih awan, biru langit cerah (`#7CC6F2`), dan emas bintang (`#FFE066`), partikel bintang & awan halus, sinar emas cerah, serta prop baru (`cloud_pillar`, `star_tree`, `sky_arch`, `celestial_lantern`, `drawFirstLightTorch`, `drawHistoryCrystal`, `drawStarPillar`).
+- **Audio Baru (`AudioManager.js`):** BGM `celestial_sky` & `celestial_boss` bernuansa harpa dan lonceng emas di atas awan.
+- **Koleksi Baru & Integrasi Peta:** 4 stiker baru (*Elder Lumina*, *Starling*, *Starlight Sentinel*, *Cermin Cahaya Pertama*) + 5 sketsa pemandangan baru (total **31 Stiker** & **35 Sketsa**), penanda **Arc 7 Playable** di Peta 8 Arc, tombol **`☁️ Lanjut ke Arc 7: Celestial Sanctuary`** dari penutup Arc 6, dan *Auto-Save* lintas Arc.
+
+---
+
 ## [1.4.0] — Ekspansi Arc 6: *The Dark Forest of Shadows*
 
 ### Fitur & Konten Baru

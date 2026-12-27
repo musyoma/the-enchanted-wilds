@@ -83,7 +83,15 @@ export function bakeZoneTerrain(zone, healed = false) {
     graveyard: { base: '#3B3752', mid: '#3B2E58', hi: '#575073', shade: '#29253B', rim: '#1F1B2E' },
     shadow_castle: healed
       ? { base: '#4C476E', mid: '#3E3A5E', hi: '#8276A3', shade: '#312B4A', rim: '#242038' }
-      : { base: '#352C4D', mid: '#3B2E58', hi: '#534573', shade: '#26203B', rim: '#1C172B' }
+      : { base: '#352C4D', mid: '#3B2E58', hi: '#534573', shade: '#26203B', rim: '#1C172B' },
+    // === ARC 7: CELESTIAL SANCTUARY (Cloud White, Sky Blue #7CC6F2, Star Gold #FFE066) ===
+    sky_islands: { base: '#EBF5FF', mid: '#DCEEFF', hi: '#FFFFFF', shade: '#C0DEFA', rim: '#7CC6F2' },
+    temple_light: { base: '#F7FBFF', mid: '#FFF6DC', hi: '#FFFFFF', shade: '#DCEEFF', rim: '#7CC6F2' },
+    garden_stars: { base: '#E6F2FF', mid: '#D4E9FF', hi: '#FFF8D6', shade: '#BDD9F7', rim: '#70B8EB' },
+    hall_creation: { base: '#F2F6FF', mid: '#E3ECFF', hi: '#FFF6CC', shade: '#C8D6F5', rim: '#7AB3E8' },
+    celestial_gate: healed
+      ? { base: '#FFFBF0', mid: '#FFF2CC', hi: '#FFFFFF', shade: '#DCEEFF', rim: '#8AD0FA' }
+      : { base: '#EEF5FF', mid: '#DCEAFF', hi: '#FFF6CC', shade: '#C0D8F5', rim: '#6EB5E8' }
   };
   const pal = palettes[zone.theme] || palettes.sunlit;
 
@@ -153,7 +161,8 @@ export function bakeZoneTerrain(zone, healed = false) {
     const isCave = zone.arcTheme === 'cave';
     const isKingdom = zone.arcTheme === 'kingdom';
     const isShadow = zone.arcTheme === 'shadow';
-    ctx.fillStyle = isShadow ? 'rgba(18, 16, 30, 0.42)' : isCave ? 'rgba(20, 14, 34, 0.36)' : isTime ? 'rgba(28, 30, 58, 0.34)' : isCrystal ? 'rgba(28, 72, 92, 0.28)' : isKingdom ? 'rgba(244, 211, 94, 0.24)' : 'rgba(72, 92, 54, 0.28)';
+    const isCelestial = zone.arcTheme === 'celestial';
+    ctx.fillStyle = isCelestial ? 'rgba(124, 198, 242, 0.28)' : isShadow ? 'rgba(18, 16, 30, 0.42)' : isCave ? 'rgba(20, 14, 34, 0.36)' : isTime ? 'rgba(28, 30, 58, 0.34)' : isCrystal ? 'rgba(28, 72, 92, 0.28)' : isKingdom ? 'rgba(244, 211, 94, 0.24)' : 'rgba(72, 92, 54, 0.28)';
     zone.paths.forEach((p) => {
       ctx.beginPath();
       ctx.ellipse(p.x, p.y + 4, p.rx + 12, p.ry + 12, 0, 0, Math.PI * 2);
@@ -161,7 +170,11 @@ export function bakeZoneTerrain(zone, healed = false) {
     });
     zone.paths.forEach((p) => {
       const g = ctx.createRadialGradient(p.x, p.y - 10, 12, p.x, p.y, Math.max(p.rx, p.ry));
-      if (isShadow) {
+      if (isCelestial) {
+        g.addColorStop(0, '#FFFFFF');
+        g.addColorStop(0.72, p.color || '#FFFDF5');
+        g.addColorStop(1, '#FDE9A6');
+      } else if (isShadow) {
         g.addColorStop(0, '#625D82');
         g.addColorStop(0.72, p.color || '#4F4B6B');
         g.addColorStop(1, '#34304A');
@@ -190,7 +203,7 @@ export function bakeZoneTerrain(zone, healed = false) {
       ctx.beginPath();
       ctx.ellipse(p.x, p.y, p.rx, p.ry, 0, 0, Math.PI * 2);
       ctx.fill();
-      ctx.strokeStyle = isShadow ? 'rgba(255, 209, 102, 0.38)' : isCave ? 'rgba(200, 162, 255, 0.35)' : isKingdom ? 'rgba(244, 211, 94, 0.65)' : isTime ? 'rgba(62, 44, 39, 0.35)' : isCrystal ? 'rgba(42, 98, 118, 0.28)' : 'rgba(110, 82, 52, 0.28)';
+      ctx.strokeStyle = isCelestial ? 'rgba(244, 201, 93, 0.65)' : isShadow ? 'rgba(255, 209, 102, 0.38)' : isCave ? 'rgba(200, 162, 255, 0.35)' : isKingdom ? 'rgba(244, 211, 94, 0.65)' : isTime ? 'rgba(62, 44, 39, 0.35)' : isCrystal ? 'rgba(42, 98, 118, 0.28)' : 'rgba(110, 82, 52, 0.28)';
       ctx.lineWidth = 3;
       ctx.setLineDash([12, 9]);
       ctx.stroke();
@@ -203,7 +216,9 @@ export function bakeZoneTerrain(zone, healed = false) {
         const sy = p.y + (rand() - 0.5) * p.ry * 1.2;
         const sw = 10 + rand() * 14;
         const sh = 6 + rand() * 8;
-        ctx.fillStyle = isShadow
+        ctx.fillStyle = isCelestial
+          ? (i % 2 === 0 ? '#FFFFFF' : '#FFF3B0')
+          : isShadow
           ? (i % 2 === 0 ? '#746F96' : '#585478')
           : isCave
           ? (i % 2 === 0 ? '#9B85C4' : '#736096')
@@ -912,6 +927,54 @@ export function drawDecorProp(ctx, d, flags, time) {
       ctx.beginPath(); ctx.arc(0, -56, 10, Math.PI, 0); ctx.closePath(); ctx.fill(); ctx.stroke();
       break;
     }
+    // === ARC 7: CELESTIAL SANCTUARY PROPS ===
+    case 'cloud_pillar': {
+      ctx.fillStyle = 'rgba(124, 198, 242, 0.24)';
+      ctx.beginPath(); ctx.ellipse(0, 8, 36, 11, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#FFFFFF';
+      ctx.beginPath(); ctx.roundRect(-20, -82, 40, 86, 10); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#FFE066';
+      ctx.beginPath(); ctx.roundRect(-26, -90, 52, 12, 6); ctx.roundRect(-24, -4, 48, 12, 6); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#90E0EF';
+      ctx.beginPath(); ctx.arc(0, -104, 10, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      break;
+    }
+    case 'star_tree': {
+      ctx.fillStyle = 'rgba(124, 198, 242, 0.22)';
+      ctx.beginPath(); ctx.ellipse(0, 7, 42, 12, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#D4B483';
+      ctx.beginPath(); ctx.roundRect(-11, -50, 22, 56, 8); ctx.fill(); ctx.stroke();
+      const sway = Math.sin(time * 1.4 + d.x * 0.02) * 3;
+      ctx.fillStyle = '#A8E0FF';
+      [[-26 + sway, -56, 25], [26 + sway, -54, 23], [0 + sway, -82, 32]].forEach(([cx, cy, r]) => {
+        ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      });
+      ctx.fillStyle = '#FFFFFF';
+      ctx.beginPath(); ctx.arc(-10 + sway, -90, 15, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#FFE066';
+      ctx.beginPath(); ctx.arc(14 + sway, -68, 5.5, 0, Math.PI * 2); ctx.arc(-16 + sway, -58, 4.5, 0, Math.PI * 2); ctx.fill();
+      break;
+    }
+    case 'sky_arch': {
+      ctx.fillStyle = '#FFFFFF';
+      ctx.beginPath(); ctx.roundRect(-72, -108, 26, 114, 10); ctx.roundRect(46, -108, 26, 114, 10); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#FFE066';
+      ctx.beginPath(); ctx.arc(0, -108, 72, Math.PI, 0); ctx.arc(0, -108, 46, 0, Math.PI, true); ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#FFFDF5';
+      ctx.beginPath(); ctx.arc(0, -158, 12, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      break;
+    }
+    case 'celestial_lantern': {
+      ctx.fillStyle = 'rgba(124, 198, 242, 0.22)';
+      ctx.beginPath(); ctx.ellipse(0, 4, 10, 4, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#D4B483';
+      ctx.fillRect(-3.5, -46, 7, 47); ctx.strokeRect(-3.5, -46, 7, 47);
+      ctx.fillStyle = '#FFF3B0';
+      ctx.beginPath(); ctx.arc(0, -50, 11, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#7CC6F2';
+      ctx.beginPath(); ctx.arc(0, -56, 10, Math.PI, 0); ctx.closePath(); ctx.fill(); ctx.stroke();
+      break;
+    }
     default:
       break;
   }
@@ -1534,6 +1597,79 @@ export function drawMemoryLantern(ctx, x, y, lit, symbol, time) {
   ctx.restore();
 }
 
+// ==================== ARC 7 LANDMARKS ====================
+export function drawFirstLightTorch(ctx, x, y, lit, time) {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.strokeStyle = INK; ctx.lineWidth = 3;
+  ctx.fillStyle = '#FFFFFF';
+  ctx.beginPath(); ctx.roundRect(-16, -46, 32, 50, 10); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = '#FFE066';
+  ctx.beginPath(); ctx.roundRect(-22, -52, 44, 12, 6); ctx.fill(); ctx.stroke();
+  if (lit) {
+    const g = ctx.createRadialGradient(0, -68, 6, 0, -68, 72);
+    g.addColorStop(0, 'rgba(255, 243, 176, 0.92)'); g.addColorStop(1, 'rgba(255, 224, 102, 0)');
+    ctx.fillStyle = g;
+    ctx.beginPath(); ctx.arc(0, -68, 72, 0, Math.PI * 2); ctx.fill();
+    const fl = Math.sin(time * 9) * 4;
+    ctx.fillStyle = '#FFE066';
+    ctx.beginPath(); ctx.moveTo(-14, -50); ctx.quadraticCurveTo(0, -104 - fl, 14, -50); ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#FFFFFF';
+    ctx.beginPath(); ctx.moveTo(-7, -50); ctx.quadraticCurveTo(0, -78 + fl * 0.4, 7, -50); ctx.closePath(); ctx.fill();
+  } else {
+    ctx.strokeStyle = `rgba(255, 224, 102, ${0.45 + Math.sin(time * 4) * 0.35})`;
+    ctx.lineWidth = 3.5;
+    ctx.beginPath(); ctx.arc(0, -62, 26, 0, Math.PI * 2); ctx.stroke();
+  }
+  ctx.restore();
+}
+
+export function drawHistoryCrystal(ctx, x, y, lit, symbol, time) {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.strokeStyle = INK; ctx.lineWidth = 3;
+  if (lit) {
+    const g = ctx.createRadialGradient(0, -34, 6, 0, -34, 72);
+    g.addColorStop(0, 'rgba(255, 243, 176, 0.85)'); g.addColorStop(1, 'rgba(124, 198, 242, 0)');
+    ctx.fillStyle = g;
+    ctx.beginPath(); ctx.arc(0, -34, 72, 0, Math.PI * 2); ctx.fill();
+  }
+  ctx.fillStyle = lit ? '#FFE066' : '#A8E0FF';
+  ctx.beginPath();
+  ctx.moveTo(0, -76); ctx.lineTo(24, -36); ctx.lineTo(14, 4); ctx.lineTo(-14, 4); ctx.lineTo(-24, -36);
+  ctx.closePath(); ctx.fill(); ctx.stroke();
+  if (!lit) {
+    ctx.strokeStyle = `rgba(255, 224, 102, ${0.45 + Math.sin(time * 4) * 0.3})`;
+    ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.arc(0, -36, 30, 0, Math.PI * 2); ctx.stroke();
+    ctx.font = '16px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText(symbol, 0, -36);
+  }
+  ctx.restore();
+}
+
+export function drawStarPillar(ctx, x, y, num, symbol, lit, showSeq, time) {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.strokeStyle = INK; ctx.lineWidth = 3;
+  ctx.fillStyle = lit ? '#FFF3B0' : '#FFFFFF';
+  ctx.beginPath(); ctx.roundRect(-24, -76, 48, 78, 14); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = lit ? '#FFE066' : '#A8E0FF';
+  ctx.beginPath(); ctx.arc(0, -82, 16, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+  ctx.font = '16px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillText(symbol, 0, -81);
+  if (showSeq || lit) {
+    ctx.fillStyle = INK; ctx.font = '800 20px Fredoka, sans-serif';
+    ctx.fillText(String(num), 0, -34);
+  }
+  if (showSeq && !lit) {
+    ctx.strokeStyle = `rgba(255, 224, 102, ${0.5 + Math.sin(time * 5 + num) * 0.4})`;
+    ctx.lineWidth = 4;
+    ctx.beginPath(); ctx.arc(0, -82, 24, 0, Math.PI * 2); ctx.stroke();
+  }
+  ctx.restore();
+}
+
 // ==================== OGU-STYLE WATERCOLOR SKETCH POSTCARDS ====================
 export function getSketchDataURL(sketchId, unlocked = true, w = 280, h = 160) {
   const key = `${sketchId}_${unlocked ? 1 : 0}_${w}x${h}`;
@@ -1601,7 +1737,12 @@ export function getSketchDataURL(sketchId, unlocked = true, w = 280, h = 160) {
     sketch_lost_souls: ['#3B2E58', '#9B85C4'],
     sketch_silent_swamp: ['#2C3545', '#74C69D'],
     sketch_graveyard: ['#3B2E58', '#FFD166'],
-    sketch_shadow_castle: ['#2C3545', '#8E7DBE']
+    sketch_shadow_castle: ['#2C3545', '#8E7DBE'],
+    sketch_sky_islands: ['#7CC6F2', '#FFFFFF'],
+    sketch_temple_light: ['#FFF3B0', '#DCEEFF'],
+    sketch_garden_stars: ['#A8E0FF', '#FFF8D6'],
+    sketch_hall_creation: ['#DCEEFF', '#FFE066'],
+    sketch_celestial_gate: ['#FFFFFF', '#FFE066']
   };
   const [s1, s2] = skies[sketchId] || skies.sketch_entrance;
   const sky = ctx.createLinearGradient(0, 0, 0, h);
@@ -1736,6 +1877,20 @@ export function getSketchDataURL(sketchId, unlocked = true, w = 280, h = 160) {
     drawDecorProp(ctx, { type: 'castle_pillar', x: w * 0.3, y: h * 0.88, scale: 0.7 }, {}, 0);
     drawDecorProp(ctx, { type: 'castle_pillar', x: w * 0.7, y: h * 0.88, scale: 0.7 }, {}, 0);
     ctx.fillStyle = '#FFD166'; ctx.beginPath(); ctx.arc(w * 0.5, h * 0.38, 18, 0, Math.PI * 2); ctx.fill();
+  } else if (sketchId === 'sketch_sky_islands') {
+    drawDecorProp(ctx, { type: 'cloud_pillar', x: w * 0.28, y: h * 0.86, scale: 0.7 }, {}, 0);
+    drawDecorProp(ctx, { type: 'star_tree', x: w * 0.72, y: h * 0.86, scale: 0.7 }, {}, 0);
+  } else if (sketchId === 'sketch_temple_light') {
+    drawFirstLightTorch(ctx, w * 0.34, h * 0.88, true, 0);
+    drawFirstLightTorch(ctx, w * 0.66, h * 0.88, true, 0);
+  } else if (sketchId === 'sketch_garden_stars') {
+    drawDecorProp(ctx, { type: 'star_tree', x: w * 0.3, y: h * 0.86, scale: 0.72 }, {}, 0);
+    ctx.fillStyle = '#FFE066';
+    [0.5, 0.64, 0.78].forEach((px) => { ctx.beginPath(); ctx.arc(w * px, h * 0.76, 12, 0, Math.PI * 2); ctx.fill(); });
+  } else if (sketchId === 'sketch_hall_creation') {
+    drawHistoryCrystal(ctx, w * 0.5, h * 0.88, true, '⭐', 0);
+  } else if (sketchId === 'sketch_celestial_gate') {
+    drawDecorProp(ctx, { type: 'sky_arch', x: w * 0.5, y: h * 0.82, scale: 0.8 }, {}, 0);
   }
   ctx.restore();
 

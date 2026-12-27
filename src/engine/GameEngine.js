@@ -41,6 +41,7 @@ export class GameEngine {
     this.arc4Flags = this._createDefaultArc4Flags();
     this.arc5Flags = this._createDefaultArc5Flags();
     this.arc6Flags = this._createDefaultArc6Flags();
+    this.arc7Flags = this._createDefaultArc7Flags();
     this.relicsUpgraded = false;
 
     this.boarState = { step: 'shield', hits: 0, telegraph: 2.2, sleeping: false };
@@ -55,6 +56,8 @@ export class GameEngine {
     this.councilState = { phase: 'insight', sequenceVisible: false, litPillars: [], windHits: 0, windTelegraph: 2.2, whisperDone: false, bloomDone: false };
     this.knightState = { step: 'shield', hits: 0, telegraph: 2.2, sleeping: false };
     this.kingState = { step: 'shield', hits: 0, telegraph: 2.2, finished: false };
+    this.sentinelState = { step: 'shield', hits: 0, telegraph: 2.2, sleeping: false };
+    this.gateState = { phase: 'insight', sequenceVisible: false, litPillars: [], windHits: 0, windTelegraph: 2.2, whisperDone: false, bloomDone: false };
     this.windActive = false;
     this.windClock = 0;
 
@@ -241,6 +244,31 @@ export class GameEngine {
     };
   }
 
+  _createDefaultArc7Flags() {
+    return {
+      openingShown: false,
+      clouds: ['faded', 'faded', 'faded'],
+      cloudsDone: false,
+      templeIntroShown: false,
+      torches: [false, false],
+      templeDone: false,
+      gardenIntroShown: false,
+      starMapRevealed: false,
+      stars: ['mist', 'mist', 'mist'],
+      gardenDone: false,
+      hallIntroShown: false,
+      crystal1: false,
+      crystal2: false,
+      crystal3: false,
+      crystalsLit: 0,
+      gateIntroShown: false,
+      sentinelCalmed: false,
+      trialIntroShown: false,
+      truthRevealed: false,
+      arcCompleted: false
+    };
+  }
+
   getPowerRange(base) {
     return Math.round(base * (this.relicsUpgraded ? 1.2 : 1));
   }
@@ -293,6 +321,7 @@ export class GameEngine {
     this.arc4Flags = this._createDefaultArc4Flags();
     this.arc5Flags = this._createDefaultArc5Flags();
     this.arc6Flags = this._createDefaultArc6Flags();
+    this.arc7Flags = this._createDefaultArc7Flags();
     this.relicsUpgraded = false;
     this.boarState = { step: 'shield', hits: 0, telegraph: 2.2, sleeping: false };
     this.altarState = { phase: 'insight', sequenceVisible: false, litPillars: [], windHits: 0, windTelegraph: 2.2, firefliesDone: false, vinesDone: false };
@@ -302,6 +331,8 @@ export class GameEngine {
     this.councilState = { phase: 'insight', sequenceVisible: false, litPillars: [], windHits: 0, windTelegraph: 2.2, whisperDone: false, bloomDone: false };
     this.knightState = { step: 'shield', hits: 0, telegraph: 2.2, sleeping: false };
     this.kingState = { step: 'shield', hits: 0, telegraph: 2.2, finished: false };
+    this.sentinelState = { step: 'shield', hits: 0, telegraph: 2.2, sleeping: false };
+    this.gateState = { phase: 'insight', sequenceVisible: false, litPillars: [], windHits: 0, windTelegraph: 2.2, whisperDone: false, bloomDone: false };
     this.party.leaderId = 'aisy';
     this.party.order = ['aisy', 'salma', 'mikayla', 'fatima', 'kana'];
     this.mode = 'PLAYING';
@@ -377,6 +408,17 @@ export class GameEngine {
         this.arc6Flags.openingShown = true;
         this.playDialogue('arc6_opening');
       }
+    } else if (targetArcId === 'arc-07') {
+      this.flags.hasGear = true;
+      this.relicsUpgraded = true;
+      this.arc7Flags = this._createDefaultArc7Flags();
+      this.sentinelState = { step: 'shield', hits: 0, telegraph: 2.2, sleeping: false };
+      this.gateState = { phase: 'insight', sequenceVisible: false, litPillars: [], windHits: 0, windTelegraph: 2.2, whisperDone: false, bloomDone: false };
+      this.enterZone(nextArc.startZone, nextArc.startPosition.x, nextArc.startPosition.y, 'right', false);
+      if (!this.arc7Flags.openingShown) {
+        this.arc7Flags.openingShown = true;
+        this.playDialogue('arc7_opening');
+      }
     } else {
       this.enterZone(nextArc.startZone, nextArc.startPosition.x, nextArc.startPosition.y, 'up', false);
     }
@@ -407,7 +449,8 @@ export class GameEngine {
     this.arc4Flags = { ...this._createDefaultArc4Flags(), ...(saved.arc4Flags || {}) };
     this.arc5Flags = { ...this._createDefaultArc5Flags(), ...(saved.arc5Flags || {}) };
     this.arc6Flags = { ...this._createDefaultArc6Flags(), ...(saved.arc6Flags || {}) };
-    this.relicsUpgraded = Boolean(saved.relicsUpgraded || this.arc5Flags.peaceRestored || this.arcId === 'arc-06');
+    this.arc7Flags = { ...this._createDefaultArc7Flags(), ...(saved.arc7Flags || {}) };
+    this.relicsUpgraded = Boolean(saved.relicsUpgraded || this.arc5Flags.peaceRestored || this.arcId === 'arc-06' || this.arcId === 'arc-07');
     this.boarState = saved.boarState || { step: 'shield', hits: 0, telegraph: 2.2, sleeping: Boolean(this.flags.boarCalmed) };
     this.altarState = saved.altarState || {
       phase: this.flags.forestHealed ? 'done' : 'insight',
@@ -440,6 +483,12 @@ export class GameEngine {
     };
     this.knightState = saved.knightState || { step: 'shield', hits: 0, telegraph: 2.2, sleeping: Boolean(this.arc6Flags.knightCalmed) };
     this.kingState = saved.kingState || { step: 'shield', hits: 0, telegraph: 2.2, finished: Boolean(this.arc6Flags.escapedCastle) };
+    this.sentinelState = saved.sentinelState || { step: 'shield', hits: 0, telegraph: 2.2, sleeping: Boolean(this.arc7Flags.sentinelCalmed) };
+    this.gateState = saved.gateState || {
+      phase: this.arc7Flags.truthRevealed ? 'done' : 'insight',
+      sequenceVisible: false, litPillars: [], windHits: 0, windTelegraph: 2.2,
+      whisperDone: this.arc7Flags.truthRevealed, bloomDone: this.arc7Flags.truthRevealed
+    };
 
     const zid = saved.zoneId && this.arc.zones[saved.zoneId] ? saved.zoneId : this.arc.startZone;
     const z = this.arc.zones[zid];
@@ -476,6 +525,7 @@ export class GameEngine {
       arc4Flags: this.arc4Flags,
       arc5Flags: this.arc5Flags,
       arc6Flags: this.arc6Flags,
+      arc7Flags: this.arc7Flags,
       relicsUpgraded: this.relicsUpgraded,
       boarState: this.boarState,
       altarState: this.altarState,
@@ -489,6 +539,8 @@ export class GameEngine {
       councilState: this.councilState,
       knightState: this.knightState,
       kingState: this.kingState,
+      sentinelState: this.sentinelState,
+      gateState: this.gateState,
       pos: { x: Math.round(this.party.leader.x), y: Math.round(this.party.leader.y) }
     });
   }
@@ -520,7 +572,9 @@ export class GameEngine {
         ? 'resolution'
         : this.arc5Flags.peaceRestored && zoneId === 'royal_tree_palace'
           ? 'kingdom_fairy'
-          : z.bgm;
+          : this.arc7Flags.truthRevealed && zoneId === 'celestial_gate'
+            ? 'celestial_sky'
+            : z.bgm;
       this.audio.playBGM(bgm);
       if (z.chapter && !this.chaptersSeen.includes(z.chapter)) {
         this._maybeShowChapter(z.chapter);
@@ -633,6 +687,22 @@ export class GameEngine {
       this.arc6Flags.castleIntroShown = true;
       this.stage = Math.max(this.stage, 6);
       this.playDialogue('castle_enter');
+    } else if (zoneId === 'temple_first_light' && !this.arc7Flags.templeIntroShown) {
+      this.arc7Flags.templeIntroShown = true;
+      this.stage = Math.max(this.stage, 3);
+      this.playDialogue('temple_enter');
+    } else if (zoneId === 'garden_of_stars' && !this.arc7Flags.gardenIntroShown) {
+      this.arc7Flags.gardenIntroShown = true;
+      this.stage = Math.max(this.stage, 4);
+      this.playDialogue('garden_stars_enter');
+    } else if (zoneId === 'hall_of_creation' && !this.arc7Flags.hallIntroShown) {
+      this.arc7Flags.hallIntroShown = true;
+      this.stage = Math.max(this.stage, 5);
+      this.playDialogue('hall_enter');
+    } else if (zoneId === 'celestial_gate' && !this.arc7Flags.gateIntroShown) {
+      this.arc7Flags.gateIntroShown = true;
+      this.stage = Math.max(this.stage, 6);
+      this.playDialogue('gate_enter');
     }
   }
 
@@ -778,6 +848,10 @@ export class GameEngine {
   }
 
   _applyPowerToWorld(charId, x, y) {
+    if (this.arcId === 'arc-07') {
+      this._applyArc7Power(charId, x, y);
+      return;
+    }
     if (this.arcId === 'arc-06') {
       this._applyArc6Power(charId, x, y);
       return;
@@ -936,6 +1010,185 @@ export class GameEngine {
         }
       }
     }
+  }
+
+  _applyArc7Power(charId, x, y) {
+    const z = this.getCurrentZone();
+
+    if (this.zoneId === 'sky_islands' && charId === 'fatima') {
+      let changed = false;
+      let allSolidNow = false;
+      z.props.cloudPads.forEach((pad, idx) => {
+        if (this.arc7Flags.clouds[idx] !== 'solid' && Math.hypot(x - pad.x, y - pad.y) < this.getPowerRange(390)) {
+          this.arc7Flags.clouds[idx] = 'solid';
+          changed = true;
+          this.stage = Math.max(this.stage, 2);
+          this.renderer.spawnSparkles(pad.x, pad.y, '#FFFFFF', 20);
+          if (this.arc7Flags.clouds.every((v) => v === 'solid')) {
+            this.arc7Flags.cloudsDone = true;
+            allSolidNow = true;
+          }
+        }
+      });
+      if (changed) {
+        this.audio.playSFX('puzzle_solve');
+        if (allSolidNow) this.playDialogue('clouds_bridged');
+        this.persistSave();
+      }
+    }
+
+    if (this.zoneId === 'temple_first_light' && charId === 'kana') {
+      let changed = false;
+      let allLitNow = false;
+      z.props.torches.forEach((t, idx) => {
+        if (!this.arc7Flags.torches[idx] && Math.hypot(x - t.x, y - t.y) < this.getPowerRange(280)) {
+          this.arc7Flags.torches[idx] = true;
+          changed = true;
+          this.renderer.spawnSparkles(t.x, t.y - 30, '#FFE066', 26);
+          if (this.arc7Flags.torches.every(Boolean)) {
+            this.arc7Flags.templeDone = true;
+            allLitNow = true;
+            this.unlockSticker('elder_lumina');
+          }
+        }
+      });
+      if (changed) {
+        this.audio.playSFX('puzzle_solve');
+        this.playDialogue(allLitNow ? 'temple_done' : 'torch_hint');
+        this.persistSave();
+      }
+    }
+
+    if (this.zoneId === 'garden_of_stars') {
+      if (charId === 'aisy' && !this.arc7Flags.starMapRevealed) {
+        this.arc7Flags.starMapRevealed = true;
+        this.audio.playSFX('puzzle_solve');
+        this.playDialogue('star_map_found');
+        this.persistSave();
+      }
+      let changed = false;
+      let playHint = false;
+      let allDoneNow = false;
+      z.props.starPads.forEach((pad, idx) => {
+        if (Math.hypot(x - pad.x, y - pad.y) < this.getPowerRange(390)) {
+          const st = this.arc7Flags.stars[idx];
+          if (charId === 'kana' && st === 'mist') {
+            this.arc7Flags.stars[idx] = 'bud';
+            changed = true;
+            this.renderer.spawnSparkles(pad.x, pad.y, '#FFF3B0', 20);
+            if (idx === 0) playHint = true;
+          } else if (charId === 'mikayla' && st === 'bud') {
+            this.arc7Flags.stars[idx] = 'bloom';
+            changed = true;
+            this.renderer.spawnSparkles(pad.x, pad.y, '#FFE066', 24);
+            if (this.arc7Flags.stars.every((v) => v === 'bloom')) {
+              this.arc7Flags.gardenDone = true;
+              allDoneNow = true;
+            }
+          }
+        }
+      });
+      if (changed) {
+        this.audio.playSFX('puzzle_solve');
+        if (allDoneNow) this.playDialogue('garden_stars_done');
+        else if (playHint) this.playDialogue('star_mist_hint');
+        this.persistSave();
+      }
+    }
+
+    if (this.zoneId === 'hall_of_creation') {
+      if (charId === 'aisy' && !this.arc7Flags.crystal1 && Math.hypot(x - z.props.crystal1Order.x, y - z.props.crystal1Order.y) < this.getPowerRange(250)) {
+        this.arc7Flags.crystal1 = true;
+        this._recordHistoryCrystal('hist_crystal_1', z.props.crystal1Order);
+      }
+      if (charId === 'fatima' && !this.arc7Flags.crystal2 && Math.hypot(x - z.props.crystal2Starling.x, y - z.props.crystal2Starling.y) < this.getPowerRange(250)) {
+        this.arc7Flags.crystal2 = true;
+        this.unlockSticker('starling');
+        this._recordHistoryCrystal('hist_crystal_2', z.props.crystal2Starling);
+      }
+      if (charId === 'kana' && !this.arc7Flags.crystal3 && Math.hypot(x - z.props.crystal3Memory.x, y - z.props.crystal3Memory.y) < this.getPowerRange(250)) {
+        this.arc7Flags.crystal3 = true;
+        this._recordHistoryCrystal('hist_crystal_3', z.props.crystal3Memory);
+      }
+    }
+
+    if (this.zoneId === 'celestial_gate') {
+      const sp = z.props.sentinel;
+      if (!this.sentinelState.sleeping && Math.hypot(x - sp.x, y - sp.y) < this.getPowerRange(290)) {
+        if (this.sentinelState.step === 'light' && charId === 'kana') {
+          this.sentinelState.step = 'bloom';
+          this.audio.playSFX('puzzle_solve');
+          this.renderer.spawnSparkles(sp.x, sp.y - 20, '#FFF3B0', 22);
+          if (this.sentinelState.hits === 0) this.playDialogue('sentinel_light_ok');
+        } else if (this.sentinelState.step === 'bloom' && charId === 'mikayla') {
+          this.sentinelState.hits += 1;
+          this.renderer.spawnSparkles(sp.x, sp.y - 20, '#FFADAD', 26);
+          if (this.sentinelState.hits >= 3) {
+            this.sentinelState.sleeping = true;
+            this.arc7Flags.sentinelCalmed = true;
+            this.stage = Math.max(this.stage, 7);
+            this.audio.playSFX('puzzle_solve');
+            this.unlockSticker('starlight_sentinel');
+            this.playDialogue('sentinel_calmed');
+            this.persistSave();
+          } else {
+            this.sentinelState.step = 'shield';
+            this.sentinelState.telegraph = 2.0;
+            this.onToast(`Starlight Sentinel tersenyum (${this.sentinelState.hits}/3)!`);
+          }
+        }
+      }
+
+      const ac = z.props.altarCenter;
+      if (this.sentinelState.sleeping && !this.arc7Flags.truthRevealed && Math.hypot(x - ac.x, y - ac.y) < this.getPowerRange(400)) {
+        if (this.gateState.phase === 'insight' && charId === 'aisy') {
+          this.gateState.sequenceVisible = true;
+          this.audio.playSFX('puzzle_solve');
+          this.onToast('Selaraskan 5 Segel Langit: 1 → 2 → 3 → 4 → 5!');
+        } else if (this.gateState.phase === 'whisper' && charId === 'fatima') {
+          this.gateState.whisperDone = true;
+          this.gateState.phase = 'bloom';
+          this.audio.playSFX('puzzle_solve');
+          this.renderer.spawnSparkles(ac.x, ac.y - 20, '#90E0EF', 36);
+          this.playDialogue('gate_whisper_done');
+        } else if (this.gateState.phase === 'bloom' && charId === 'mikayla') {
+          this.gateState.bloomDone = true;
+          this.gateState.phase = 'light';
+          this.audio.playSFX('puzzle_solve');
+          this.renderer.spawnSparkles(ac.x, ac.y - 20, '#FFE066', 36);
+          this.playDialogue('gate_bloom_done');
+        } else if (this.gateState.phase === 'light' && charId === 'kana' && Math.hypot(x - ac.x, y - ac.y) < this.getPowerRange(220)) {
+          this._completeCelestialFinale();
+        }
+      }
+    }
+  }
+
+  _recordHistoryCrystal(dialogueKey, pos) {
+    this.arc7Flags.crystalsLit = [this.arc7Flags.crystal1, this.arc7Flags.crystal2, this.arc7Flags.crystal3].filter(Boolean).length;
+    this.audio.playSFX('puzzle_solve');
+    this.renderer.spawnSparkles(pos.x, pos.y - 20, '#FFE066', 24);
+    this.playDialogue(dialogueKey, () => {
+      if (this.arc7Flags.crystalsLit >= 3) this.playDialogue('hall_done');
+    });
+    this.persistSave();
+  }
+
+  _completeCelestialFinale() {
+    this.gateState.phase = 'done';
+    this.arc7Flags.truthRevealed = true;
+    this.stage = 8;
+    this.audio.playSFX('relic_upgrade');
+    this.audio.playBGM('celestial_sky');
+    this.cam.shake = 10;
+    const ac = this.getCurrentZone().props.altarCenter;
+    this.renderer.spawnWave(ac.x, ac.y - 30, 420, '#FFE066', 14);
+    this.renderer.spawnSparkles(ac.x, ac.y - 30, '#FFFFFF', 48);
+    this.unlockSticker('first_light_truth');
+    this._maybeShowChapter('epilog_7');
+    this.playDialogue('celestial_truth', () => {
+      this.playDialogue('celestial_resolution', () => this.persistSave());
+    });
   }
 
   _applyArc6Power(charId, x, y) {
@@ -1910,6 +2163,9 @@ export class GameEngine {
       }
     }
 
+    if (this.arcId === 'arc-07') {
+      return this._computeArc7InteractTarget(z, d);
+    }
     if (this.arcId === 'arc-06') {
       return this._computeArc6InteractTarget(z, d);
     }
@@ -2028,6 +2284,52 @@ export class GameEngine {
       }
     }
 
+    return null;
+  }
+
+  _computeArc7InteractTarget(z, d) {
+    if (this.zoneId === 'celestial_gate') {
+      if (this.sentinelState.sleeping && !this.arc7Flags.truthRevealed && this.gateState.phase === 'insight' && this.gateState.sequenceVisible) {
+        for (const p of z.props.starPillars) {
+          if (!this.gateState.litPillars.includes(p.id) && d(p.x, p.y) < 95) {
+            return {
+              x: p.x, y: p.y, label: `Segel ${p.id} ${p.label}`,
+              onInteract: () => {
+                const expected = this.gateState.litPillars.length + 1;
+                if (p.id === expected) {
+                  this.gateState.litPillars.push(p.id);
+                  this.audio.playSFX('puzzle_solve');
+                  this.renderer.spawnSparkles(p.x, p.y - 40, '#FFE066', 22);
+                  if (this.gateState.litPillars.length === 5) {
+                    this.gateState.phase = 'waves';
+                    this.gateState.windTelegraph = 2.2;
+                    this.playDialogue('star_pillars_done');
+                  }
+                } else {
+                  this.audio.playSFX('bounce');
+                  this.onToast(`Coba Segel Langit nomor ${expected} dulu, ya!`);
+                }
+              }
+            };
+          }
+        }
+      }
+      if (this.arc7Flags.truthRevealed && d(z.props.campfire.x, z.props.campfire.y) < 115) {
+        return {
+          x: z.props.campfire.x, y: z.props.campfire.y, label: 'Kemah Awan',
+          onInteract: () => {
+            this.stage = 9;
+            this.arc7Flags.arcCompleted = true;
+            this.persistSave();
+            this.playDialogue('celestial_cliffhanger', () => {
+              this.mode = 'CLIFFHANGER';
+              this.onShowCliffhanger();
+              this.emitHUD();
+            });
+          }
+        };
+      }
+    }
     return null;
   }
 
@@ -2273,6 +2575,40 @@ export class GameEngine {
   }
 
   _computeSmartHint() {
+    if (this.arcId === 'arc-07') {
+      if (this.zoneId === 'sky_islands') {
+        if (!this.arc7Flags.cloudsDone) return this.party.leader.x < 500 ? { char: 'salma', icon: '🛡️' } : { char: 'fatima', icon: '🔔' };
+        return { char: 'aisy', icon: '➡️' };
+      }
+      if (this.zoneId === 'temple_first_light') return this.arc7Flags.templeDone ? { char: 'aisy', icon: '➡️' } : { char: 'kana', icon: '✨' };
+      if (this.zoneId === 'garden_of_stars') {
+        if (!this.arc7Flags.starMapRevealed) return { char: 'aisy', icon: '🧭' };
+        const idx = this.arc7Flags.stars.findIndex((s) => s !== 'bloom');
+        if (idx >= 0) return this.arc7Flags.stars[idx] === 'mist' ? { char: 'kana', icon: '✨' } : { char: 'mikayla', icon: '🌸' };
+        return { char: 'aisy', icon: '➡️' };
+      }
+      if (this.zoneId === 'hall_of_creation') {
+        if (!this.arc7Flags.crystal1) return { char: 'aisy', icon: '🧭' };
+        if (!this.arc7Flags.crystal2) return { char: 'fatima', icon: '🔔' };
+        if (!this.arc7Flags.crystal3) return { char: 'kana', icon: '✨' };
+        return { char: 'aisy', icon: '➡️' };
+      }
+      if (this.zoneId === 'celestial_gate') {
+        if (!this.sentinelState.sleeping) {
+          if (this.sentinelState.step === 'shield') return { char: 'salma', icon: '🛡️' };
+          if (this.sentinelState.step === 'light') return { char: 'kana', icon: '✨' };
+          return { char: 'mikayla', icon: '🌸' };
+        }
+        if (!this.arc7Flags.truthRevealed) {
+          if (this.gateState.phase === 'insight') return { char: 'aisy', icon: '🧭' };
+          if (this.gateState.phase === 'waves') return { char: 'salma', icon: '🛡️' };
+          if (this.gateState.phase === 'whisper') return { char: 'fatima', icon: '🔔' };
+          if (this.gateState.phase === 'bloom') return { char: 'mikayla', icon: '🌸' };
+          return { char: 'kana', icon: '✨' };
+        }
+        return { char: 'kana', icon: '🔥' };
+      }
+    }
     if (this.arcId === 'arc-06') {
       if (this.zoneId === 'blackwood_forest') return this.arc6Flags.blackwoodDone ? { char: 'aisy', icon: '➡️' } : { char: 'kana', icon: '✨' };
       if (this.zoneId === 'valley_lost_souls') {
@@ -2550,6 +2886,20 @@ export class GameEngine {
     let y = Math.max(radius + 14, Math.min(z.height - radius - 14, ty));
     const boxes = [...(z.walls || [])];
 
+    if (this.zoneId === 'sky_islands' && z.river) {
+      ({ x, y } = this._resolveSteppingRiverCollision(
+        x, y, radius, z.river, z.props.cloudPads, this.arc7Flags.clouds.map((s) => s === 'solid'), prevX
+      ));
+    }
+    if (this.zoneId === 'garden_of_stars' && z.river) {
+      ({ x, y } = this._resolveSteppingRiverCollision(
+        x, y, radius, z.river, z.props.starPads, this.arc7Flags.stars.map((s) => s === 'bloom'), prevX
+      ));
+    }
+    if (this.zoneId === 'celestial_gate' && !this.sentinelState.sleeping) {
+      const tb = z.props.thornBarrier;
+      boxes.push({ x: tb.x - tb.w / 2, y: tb.y - tb.h / 2, w: tb.w, h: tb.h });
+    }
     if (this.zoneId === 'silent_swamp' && z.river) {
       ({ x, y } = this._resolveSteppingRiverCollision(
         x, y, radius, z.river, z.props.swampPads, this.arc6Flags.swamp.map((s) => s === 'bloom'), prevX
@@ -2761,6 +3111,10 @@ export class GameEngine {
   }
 
   _updateZoneTriggers(dt) {
+    if (this.arcId === 'arc-07') {
+      this._updateArc7Triggers(dt);
+      return;
+    }
     if (this.arcId === 'arc-06') {
       this._updateArc6Triggers(dt);
       return;
@@ -2867,6 +3221,80 @@ export class GameEngine {
           } else if (!this.party.isBouncing() && this.party.triggerBounce(l.x - ac.x, l.y - ac.y)) {
             this.audio.playSFX('bounce');
             this.cam.shake = 6;
+          }
+        }
+      }
+    }
+  }
+
+  _updateArc7Triggers(dt) {
+    const z = this.getCurrentZone();
+    const l = this.party.leader;
+
+    if (this.zoneId === 'sky_islands') {
+      this.windClock += dt;
+      this.windActive = !this.arc7Flags.cloudsDone && (this.windClock % 3.6) < 2.2;
+      const wz = z.props.windZone;
+      if (this.windActive && l.x > wz.x && l.x < wz.x + wz.w && l.y > wz.y && l.y < wz.y + wz.h) {
+        if (!this.party.isShielded() && !this.party.isBouncing() && this.party.triggerBounce(-1, 0)) {
+          this.audio.playSFX('bounce'); this.cam.shake = 5;
+        }
+      }
+      if (this.portalCooldown <= 0 && Math.hypot(l.x - z.props.portalExit.x, l.y - z.props.portalExit.y) < z.props.portalExit.r) {
+        this.enterZone('temple_first_light', 245, 460, 'right');
+      }
+    }
+    if (this.zoneId === 'temple_first_light' && this.arc7Flags.templeDone && this.portalCooldown <= 0 &&
+        Math.hypot(l.x - z.props.portalExit.x, l.y - z.props.portalExit.y) < z.props.portalExit.r) {
+      this.enterZone('garden_of_stars', 245, 460, 'right');
+    }
+    if (this.zoneId === 'garden_of_stars' && this.portalCooldown <= 0 &&
+        Math.hypot(l.x - z.props.portalExit.x, l.y - z.props.portalExit.y) < z.props.portalExit.r) {
+      this.enterZone('hall_of_creation', 245, 470, 'right');
+    }
+    if (this.zoneId === 'hall_of_creation' && this.arc7Flags.crystalsLit >= 3 && this.portalCooldown <= 0 &&
+        Math.hypot(l.x - z.props.portalExit.x, l.y - z.props.portalExit.y) < z.props.portalExit.r) {
+      this.enterZone('celestial_gate', 700, 1370, 'up');
+    }
+    if (this.zoneId === 'celestial_gate') {
+      const sp = z.props.sentinel;
+      if (!this.sentinelState.sleeping && this.sentinelState.step === 'shield') {
+        this.sentinelState.telegraph -= dt;
+        if (this.sentinelState.telegraph <= 0) {
+          this.sentinelState.telegraph = 2.4;
+          if (Math.hypot(l.x - sp.x, l.y - sp.y) < 260) {
+            if (this.party.isShielded()) {
+              this.sentinelState.step = 'light';
+              this.audio.playSFX('puzzle_solve');
+              this.renderer.spawnSparkles(l.x, l.y - 20, '#5BC0EB', 20);
+              if (this.sentinelState.hits === 0) this.playDialogue('sentinel_shield_ok');
+            } else if (!this.party.isBouncing() && this.party.triggerBounce(l.x - sp.x, l.y - sp.y)) {
+              this.audio.playSFX('bounce'); this.cam.shake = 6;
+            }
+          }
+        }
+      }
+      const ac = z.props.altarCenter;
+      if (this.sentinelState.sleeping && !this.arc7Flags.trialIntroShown && l.y < 680) {
+        this.arc7Flags.trialIntroShown = true;
+        this.playDialogue('gate_trial_intro');
+      }
+      if (this.gateState.phase === 'waves') {
+        this.gateState.windTelegraph -= dt;
+        if (this.gateState.windTelegraph <= 0) {
+          this.gateState.windTelegraph = 2.5;
+          if (this.party.isShielded()) {
+            this.gateState.windHits += 1;
+            this.audio.playSFX('puzzle_solve');
+            this.renderer.spawnSparkles(l.x, l.y - 20, '#5BC0EB', 22);
+            if (this.gateState.windHits >= 2) {
+              this.gateState.phase = 'whisper';
+              this.playDialogue('gate_waves_done');
+            } else {
+              this.onToast('Gelombang uji 1 tertangkis! Tahan 1 kali lagi!');
+            }
+          } else if (!this.party.isBouncing() && this.party.triggerBounce(l.x - ac.x, l.y - ac.y)) {
+            this.audio.playSFX('bounce'); this.cam.shake = 6;
           }
         }
       }
@@ -3307,6 +3735,13 @@ export class GameEngine {
       } else if (!this.kingState.finished) {
         bossInfo = { label: 'Shadow King', total: 3, done: this.kingState.hits };
       }
+    } else if (this.zoneId === 'celestial_gate' && this.mode === 'PLAYING') {
+      if (!this.sentinelState.sleeping) {
+        bossInfo = { label: 'Starlight Sentinel', total: 3, done: this.sentinelState.hits };
+      } else if (!this.arc7Flags.truthRevealed) {
+        const gMap = { insight: 0, waves: 1, whisper: 2, bloom: 3, light: 3, done: 4 };
+        bossInfo = { label: '5 Segel Langit', total: 4, done: gMap[this.gateState.phase] || 0 };
+      }
     }
 
     this.onHUDUpdate({
@@ -3338,6 +3773,7 @@ export class GameEngine {
       arc4Flags: this.arc4Flags,
       arc5Flags: this.arc5Flags,
       arc6Flags: this.arc6Flags,
+      arc7Flags: this.arc7Flags,
       sketches: this.sketches,
       time: this.elapsedTime,
       fadeAlpha: this.fadeAlpha,
@@ -3357,6 +3793,8 @@ export class GameEngine {
       councilState: this.councilState,
       knightState: this.knightState,
       kingState: this.kingState,
+      sentinelState: this.sentinelState,
+      gateState: this.gateState,
       relicsUpgraded: this.relicsUpgraded
     });
   }

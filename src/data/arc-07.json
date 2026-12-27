@@ -1,0 +1,459 @@
+{
+  "id": "arc-07",
+  "arcNum": 7,
+  "title": "The Secret of the First Light",
+  "subtitle": "Kuil Cahaya Pertama",
+  "startZone": "sky_islands",
+  "startPosition": { "x": 245, "y": 460 },
+  "nextArc": {
+    "id": "arc-08",
+    "title": "The Last Guardian",
+    "message": "Bersambung ke Babak Terakhir — Arc 8: The Last Guardian (Heart of the Forest) — Segera Hadir!"
+  },
+  "quests": [
+    {
+      "stage": 1,
+      "title": "Pulau Awan Langit",
+      "objective": "Tahan angin langit dengan Perisai Salma di tepi Sky Islands!",
+      "hintChar": "salma",
+      "targetZone": "sky_islands",
+      "hintIcon": "🛡️"
+    },
+    {
+      "stage": 2,
+      "title": "Jembatan Awan Hidup",
+      "objective": "Ajak 3 awan hidup membentuk pijakan dengan Lonceng Fatima!",
+      "hintChar": "fatima",
+      "targetZone": "sky_islands",
+      "hintIcon": "🔔"
+    },
+    {
+      "stage": 3,
+      "title": "Kuil Cahaya Pertama",
+      "objective": "Temui Elder Lumina & nyalakan 2 Obor Cahaya Pertama dengan Liontin Kana!",
+      "hintChar": "kana",
+      "targetZone": "temple_first_light",
+      "hintIcon": "✨"
+    },
+    {
+      "stage": 4,
+      "title": "Taman Bunga Bintang",
+      "objective": "Baca rasi bintang (Aisy), usir kabut langit (Kana) & mekarkan 3 bunga bintang (Mikayla)!",
+      "hintChar": "aisy",
+      "targetZone": "garden_of_stars",
+      "hintIcon": "🧭"
+    },
+    {
+      "stage": 5,
+      "title": "Aula Penciptaan",
+      "objective": "Nyalakan 3 Kristal Sejarah & tolong 3 Starlings (Aisy, Fatima, Kana) untuk membuka rekaman masa lalu!",
+      "hintChar": "aisy",
+      "targetZone": "hall_of_creation",
+      "hintIcon": "🌟"
+    },
+    {
+      "stage": 6,
+      "title": "Penjaga Kuil Langit",
+      "objective": "Lulus ujian Starlight Sentinel (3 kali: Salma → Kana → Mikayla)!",
+      "hintChar": "salma",
+      "targetZone": "celestial_gate",
+      "hintIcon": "🛡️"
+    },
+    {
+      "stage": 7,
+      "title": "Lima Segel Cahaya Pertama",
+      "objective": "Selaraskan 5 Pilar Bintang berlima untuk membuka kebenaran terakhir!",
+      "hintChar": "aisy",
+      "targetZone": "celestial_gate",
+      "hintIcon": "👑"
+    },
+    {
+      "stage": 8,
+      "title": "Kebenaran Sang Penjaga & Kemah",
+      "objective": "Dengarkan rahasia Shadow King & istirahat di Api Unggun Awan.",
+      "hintChar": "kana",
+      "targetZone": "celestial_gate",
+      "hintIcon": "🔥"
+    },
+    {
+      "stage": 9,
+      "title": "Kembali ke Jantung Hutan",
+      "objective": "Arc 7 selesai! Celestial Gate terbuka menuju babak terakhir Arc 8!",
+      "hintChar": "aisy",
+      "targetZone": "celestial_gate",
+      "hintIcon": "🌟"
+    }
+  ],
+  "stickers": [
+    {
+      "id": "elder_lumina",
+      "name": "Elder Lumina",
+      "subtitle": "Penjaga Tertua Kuil Langit",
+      "description": "Sosok bijaksana yang menjaga sejarah The First Light sejak dunia ajaib diciptakan. Ia menyambut hangat hubungan Kana dengan cahaya pertama.",
+      "hint": "Nyalakan 2 Obor Cahaya Pertama di Temple of the First Light."
+    },
+    {
+      "id": "starling",
+      "name": "Starling",
+      "subtitle": "Burung Cahaya Bintang",
+      "description": "Tiga burung cahaya kecil berwarna biru-emas yang senang menyanyikan sejarah hutan bersama Fatima!",
+      "hint": "Tolong Starlings di The Hall of Creation."
+    },
+    {
+      "id": "starlight_sentinel",
+      "name": "Starlight Sentinel",
+      "subtitle": "Penjaga Kuil Langit",
+      "description": "Ksatria cahaya yang terlalu bersemangat menguji lima penjaga kecil. Setelah ditenangkan Mikayla, ia membungkuk penuh hormat!",
+      "hint": "Lulus ujian Starlight Sentinel di The Celestial Gate."
+    },
+    {
+      "id": "first_light_truth",
+      "name": "Cermin Cahaya Pertama",
+      "subtitle": "Kebenaran Penjaga Pertama",
+      "description": "Cermin emas langit yang mengungkap kisah sejati: Shadow King dahulu adalah Penjaga Pertama yang terluka dan masih bisa disembuhkan!",
+      "hint": "Buka 5 Segel Cahaya Pertama di The Celestial Gate."
+    }
+  ],
+  "dialogues": {
+    "arc7_opening": [
+      { "speaker": "narrator", "expression": "senang", "text": "Awan putih selembut kapas mengapung di langit biru cerah bertabur bintang emas. Selamat datang di Celestial Sanctuary—pulau langit di atas seluruh hutan!" },
+      { "speaker": "mikayla", "expression": "senang", "text": "Wah! Kita benar-benar berjalan di atas awan! Rasanya seperti mimpi indah!" },
+      { "speaker": "salma", "expression": "tegas", "text": "Angin langitnya cukup kencang di tepi pulau! Semuanya di belakang Perisaiku, lalu Fatima ajak awan-awan hidup itu membentuk jembatan!" },
+      { "speaker": "fatima", "expression": "senang", "text": "Ting-ting! Awan empuk, bantu kami lewat!" }
+    ],
+    "clouds_bridged": [
+      { "speaker": "fatima", "expression": "senang", "text": "Yey! Awan hidupnya berkumpul jadi jembatan lembut!" },
+      { "speaker": "aisy", "expression": "senang", "text": "Ayo seberangi menuju Temple of the First Light!" }
+    ],
+    "temple_enter": [
+      { "speaker": "narrator", "expression": "senang", "text": "Di puncak pulau marmer putih, seorang penjaga sepuh bercahaya emas menyambut lima saudara dengan senyum hangat." },
+      { "speaker": "elder_lumina", "expression": "senang", "text": "Selamat datang, lima penjaga kecil. Aku Elder Lumina. Aku telah menunggu sejak lama agar gema Cahaya Pertama kembali ke kuil ini." },
+      { "speaker": "elder_lumina", "expression": "penasaran", "text": "Kana kecil, nyalakan kedua Obor Cahaya Pertama dengan liontinmu agar cahaya langit kembali terang!" }
+    ],
+    "torch_hint": [
+      { "speaker": "kana", "expression": "senang", "text": "Obor satu nyala! Satu lagi!" }
+    ],
+    "temple_done": [
+      { "speaker": "elder_lumina", "expression": "senang", "text": "Indahnya... liontinmu memang menyimpan percikan murni The First Light, Kana. Lanjutkan ke Garden of Stars untuk membaca peta masa lalu!" }
+    ],
+    "garden_stars_enter": [
+      { "speaker": "narrator", "expression": "senang", "text": "Bunga-bunga bintang berkilau lembut di tepi kolam awan yang terselubung kabut tipis langit." },
+      { "speaker": "aisy", "expression": "tegas", "text": "Nyalakan Kompasku (Pathfinder's Insight) untuk membaca rasi bintang! Lalu Kana usir kabut langit dan Mikayla mekarkan 3 bunga bintang!" }
+    ],
+    "star_map_found": [
+      { "speaker": "aisy", "expression": "senang", "text": "Rasi bintangnya menunjuk jalur lurus ke timur menuju Hall of Creation!" }
+    ],
+    "star_mist_hint": [
+      { "speaker": "mikayla", "expression": "senang", "text": "Kabut langitnya hilang! Giliranku memekarkan bunga bintang bercahaya!" }
+    ],
+    "garden_stars_done": [
+      { "speaker": "mikayla", "expression": "senang", "text": "Jembatan bunga bintang sudah mekar berkilau! Ayo menuju Hall of Creation!" }
+    ],
+    "hall_enter": [
+      { "speaker": "narrator", "expression": "penasaran", "text": "Aula penciptaan penuh mural keemasan terasa hening dan khidmat. Tiga Kristal Sejarah menunggu untuk dinyalakan bersama para Starlings." },
+      { "speaker": "aisy", "expression": "tegas", "text": "Ayo bekerja sama: aku susun urutan Kristal 1 (barat daya), Fatima panggil 3 Starlings di Kristal 2 (utara), dan Kana nyalakan proyeksi ingatan di Kristal 3 (tenggara)!" }
+    ],
+    "hist_crystal_1": [
+      { "speaker": "aisy", "expression": "senang", "text": "Kristal Sejarah 1 menyala! Di awal waktu, dunia ajaib dijaga oleh satu penjaga penuh kasih." }
+    ],
+    "hist_crystal_2": [
+      { "speaker": "fatima", "expression": "senang", "text": "Ting-ting! Starling datang! Kristal 2 menyala!" },
+      { "speaker": "starling", "expression": "senang", "text": "Cuit-ting! Terima kasih, sahabat kecil! Kami ikut bernyanyi!" }
+    ],
+    "hist_crystal_3": [
+      { "speaker": "kana", "expression": "senang", "text": "Cahaya! Lihat gambar lama!" }
+    ],
+    "hall_done": [
+      { "speaker": "narrator", "expression": "kaget", "text": "Proyeksi emas memperlihatkan seorang penjaga bersinar yang kehilangan cahayanya lalu berubah menjadi siluet kelam... Gerbang menuju The Celestial Gate pun terbuka!" }
+    ],
+    "gate_enter": [
+      { "speaker": "narrator", "expression": "senang", "text": "Gerbang langit raksasa menjulang megah. Starlight Sentinel berdiri berjaga dengan penuh semangat." },
+      { "speaker": "starlight_sentinel", "expression": "tegas", "text": "Halt! Siapakah yang hendak membuka Cermin Cahaya Pertama? Mari kuuji keberanian kalian!" },
+      { "speaker": "salma", "expression": "tegas", "text": "Kita hadapi dengan tenang (3 siklus): 1) Tahan gelombang cahaya (Salma), 2) Selaraskan inti (Kana), 3) Tenangkan semangatnya (Mikayla)!" }
+    ],
+    "sentinel_shield_ok": [
+      { "speaker": "salma", "expression": "senang", "text": "Tertahan! Sekarang giliran Kana menyelaraskan inti cahayanya!" }
+    ],
+    "sentinel_light_ok": [
+      { "speaker": "kana", "expression": "senang", "text": "Cahaya tenang! Mikayla, senyum bunga!" }
+    ],
+    "sentinel_calmed": [
+      { "speaker": "starlight_sentinel", "expression": "senang", "text": "Kalian sungguh layak menjadi lima penjaga sejati! Aku membungkuk penuh hormat. Silakan menuju lima segel langit!" }
+    ],
+    "gate_trial_intro": [
+      { "speaker": "elder_lumina", "expression": "senang", "text": "Inilah Ujian Gerbang Langit! Bekerja samalah berlima menyelaraskan 5 Segel Cahaya Pertama: 1) Aisy baca urutannya (1→2→3→4→5)!" }
+    ],
+    "star_pillars_done": [
+      { "speaker": "aisy", "expression": "senang", "text": "Kelima pilar bintang bersinar selaras! Awas, 2 gelombang uji datang!" },
+      { "speaker": "salma", "expression": "tegas", "text": "Semua di belakang Perisai Keberanianku!" }
+    ],
+    "gate_waves_done": [
+      { "speaker": "salma", "expression": "senang", "text": "Berhasil tertangkis! Fatima, panggil para Starlings dan awan!" }
+    ],
+    "gate_whisper_done": [
+      { "speaker": "fatima", "expression": "senang", "text": "Burung dan awan datang semua! Mikayla, sambung bunga bintangnya!" }
+    ],
+    "gate_bloom_done": [
+      { "speaker": "mikayla", "expression": "senang", "text": "Seluruh bintang sudah terhubung! Kana kecil, melangkahlah ke tengah dan pancarkan Ancient Light!" }
+    ],
+    "celestial_truth": [
+      { "speaker": "narrator", "expression": "senang", "text": "Cermin Cahaya Pertama menyala sehangat matahari pagi, menampakkan kebenaran yang selama ini tersembunyi..." },
+      { "speaker": "first_light_truth", "expression": "senang", "text": "Shadow King tidak lahir dari kejahatan. Dahulu ia adalah Penjaga Pertama yang hatinya tertutup bayangan karena kehilangan cahaya yang paling ia sayangi." },
+      { "speaker": "mikayla", "expression": "senang", "text": "Aku tahu! Matanya memang terlihat sedih! Berarti kita tidak perlu menghancurkannya—kita bisa menyembuhkan hatinya!" }
+    ],
+    "celestial_resolution": [
+      { "speaker": "elder_lumina", "expression": "senang", "text": "Benar sekali, anak berhati lembut. Hanya cinta persaudaraan kalian berlima bersama 5 Pusaka Emas yang mampu memulihkannya." },
+      { "speaker": "aisy", "expression": "penasaran", "text": "Ayo kita istirahat sejenak di Api Unggun Awan sebelum kembali ke hutan di bawah!" }
+    ],
+    "celestial_cliffhanger": [
+      { "speaker": "narrator", "expression": "kaget", "text": "Di bawah lautan awan, seluruh hutan The Enchanted Wilds mulai meredup! Celestial Gate berputar perlahan dan membuka jembatan cahaya langsung kembali menuju Whispering Woods dan Heart of the Forest!" },
+      { "speaker": "salma", "expression": "tegas", "text": "Waktunya pulang ke jantung hutan bersama seluruh sahabat yang sudah kita tolong!" },
+      { "speaker": "aisy", "expression": "senang", "text": "Bersambung ke Babak Terakhir — Arc 8: The Last Guardian (Heart of the Forest) — Segera Hadir!" }
+    ],
+    "sketch_sky_islands": [
+      { "speaker": "aisy", "expression": "senang", "text": "Sketsa pulau-pulau awan putih sudah jadi! Rasanya ringan sekali!" }
+    ],
+    "sketch_temple_light": [
+      { "speaker": "salma", "expression": "senang", "text": "Kuil emas Cahaya Pertama terlihat begitu damai dan megah!" }
+    ],
+    "sketch_garden_stars": [
+      { "speaker": "mikayla", "expression": "senang", "text": "Taman bunga bintang warna pastel ini favoritku!" }
+    ],
+    "sketch_hall_creation": [
+      { "speaker": "fatima", "expression": "senang", "text": "Gambar burung Starling dan kristal berkilau!" }
+    ],
+    "sketch_celestial_gate": [
+      { "speaker": "kana", "expression": "senang", "text": "Gerbang bintang! Cahaya pertama!" },
+      { "speaker": "aisy", "expression": "senang", "text": "Kita sudah hampir sampai di akhir perjalanan—saatnya menyembuhkan seluruh hutan!" }
+    ]
+  },
+  "zones": {
+    "sky_islands": {
+      "id": "sky_islands",
+      "name": "Sky Islands",
+      "subtitle": "Gugusan Pulau Awan",
+      "chapter": "bab_7_1",
+      "arcTheme": "celestial",
+      "theme": "sky_islands",
+      "bgm": "celestial_sky",
+      "width": 1580,
+      "height": 920,
+      "spawn": { "x": 245, "y": 460 },
+      "walls": [
+        { "x": 0, "y": 0, "w": 1580, "h": 75 },
+        { "x": 0, "y": 845, "w": 1580, "h": 75 },
+        { "x": 0, "y": 0, "w": 75, "h": 920 },
+        { "x": 1505, "y": 0, "w": 75, "h": 920 }
+      ],
+      "river": { "x": 580, "w": 400 },
+      "paths": [
+        { "x": 320, "y": 460, "rx": 220, "ry": 175, "color": "#FFFDF5" },
+        { "x": 1240, "y": 460, "rx": 220, "ry": 175, "color": "#FFFDF5" }
+      ],
+      "grassPatches": [],
+      "decor": [
+        { "type": "cloud_pillar", "x": 195, "y": 230, "scale": 1.1 },
+        { "type": "cloud_pillar", "x": 1380, "y": 230, "scale": 1.1 },
+        { "type": "star_tree", "x": 195, "y": 725, "scale": 1.12 },
+        { "type": "star_tree", "x": 1380, "y": 725, "scale": 1.12 },
+        { "type": "celestial_lantern", "x": 525, "y": 360, "scale": 1.0 },
+        { "type": "celestial_lantern", "x": 1030, "y": 360, "scale": 1.0 },
+        { "type": "celestial_lantern", "x": 525, "y": 560, "scale": 1.0 },
+        { "type": "celestial_lantern", "x": 1030, "y": 560, "scale": 1.0 }
+      ],
+      "props": {
+        "windZone": { "x": 300, "y": 310, "w": 220, "h": 300 },
+        "cloudPads": [
+          { "id": "cp_1", "x": 655, "y": 460, "r": 58 },
+          { "id": "cp_2", "x": 780, "y": 460, "r": 58 },
+          { "id": "cp_3", "x": 905, "y": 460, "r": 58 }
+        ],
+        "portalExit": { "x": 1415, "y": 460, "r": 62 },
+        "sketchSpot": { "id": "sketch_sky_islands", "x": 440, "y": 255, "label": "Sketsa Awan" }
+      }
+    },
+
+    "temple_first_light": {
+      "id": "temple_first_light",
+      "name": "Temple of the First Light",
+      "subtitle": "Kuil Cahaya Pertama",
+      "chapter": "bab_7_2",
+      "arcTheme": "celestial",
+      "theme": "temple_light",
+      "bgm": "celestial_sky",
+      "width": 1560,
+      "height": 920,
+      "spawn": { "x": 245, "y": 460 },
+      "walls": [
+        { "x": 0, "y": 0, "w": 1560, "h": 75 },
+        { "x": 0, "y": 845, "w": 1560, "h": 75 },
+        { "x": 0, "y": 0, "w": 75, "h": 920 },
+        { "x": 1485, "y": 0, "w": 75, "h": 920 }
+      ],
+      "paths": [
+        { "x": 360, "y": 460, "rx": 220, "ry": 175, "color": "#FFFDF5" },
+        { "x": 780, "y": 440, "rx": 310, "ry": 240, "color": "#FFF8DF" },
+        { "x": 1240, "y": 460, "rx": 200, "ry": 170, "color": "#FFFDF5" }
+      ],
+      "grassPatches": [],
+      "decor": [
+        { "type": "sky_arch", "x": 780, "y": 195, "scale": 1.2 },
+        { "type": "cloud_pillar", "x": 200, "y": 230, "scale": 1.1 },
+        { "type": "cloud_pillar", "x": 1350, "y": 230, "scale": 1.1 },
+        { "type": "star_tree", "x": 210, "y": 730, "scale": 1.1 },
+        { "type": "star_tree", "x": 1350, "y": 730, "scale": 1.1 },
+        { "type": "celestial_lantern", "x": 540, "y": 360, "scale": 1.0 },
+        { "type": "celestial_lantern", "x": 1020, "y": 360, "scale": 1.0 }
+      ],
+      "props": {
+        "elderLumina": { "x": 780, "y": 330 },
+        "torches": [
+          { "id": "t_1", "x": 630, "y": 480 },
+          { "id": "t_2", "x": 930, "y": 480 }
+        ],
+        "portalExit": { "x": 1400, "y": 460, "r": 62 },
+        "sketchSpot": { "id": "sketch_temple_light", "x": 420, "y": 270, "label": "Sketsa Kuil" }
+      }
+    },
+
+    "garden_of_stars": {
+      "id": "garden_of_stars",
+      "name": "The Garden of Stars",
+      "subtitle": "Taman Bunga Bintang",
+      "chapter": "bab_7_3",
+      "arcTheme": "celestial",
+      "theme": "garden_stars",
+      "bgm": "celestial_sky",
+      "width": 1580,
+      "height": 920,
+      "spawn": { "x": 245, "y": 460 },
+      "walls": [
+        { "x": 0, "y": 0, "w": 1580, "h": 75 },
+        { "x": 0, "y": 845, "w": 1580, "h": 75 },
+        { "x": 0, "y": 0, "w": 75, "h": 920 },
+        { "x": 1505, "y": 0, "w": 75, "h": 920 }
+      ],
+      "river": { "x": 580, "w": 400 },
+      "paths": [
+        { "x": 320, "y": 460, "rx": 220, "ry": 175, "color": "#FFFDF5" },
+        { "x": 1240, "y": 460, "rx": 220, "ry": 175, "color": "#FFFDF5" }
+      ],
+      "grassPatches": [],
+      "decor": [
+        { "type": "star_tree", "x": 195, "y": 220, "scale": 1.15 },
+        { "type": "star_tree", "x": 195, "y": 730, "scale": 1.15 },
+        { "type": "star_tree", "x": 1380, "y": 220, "scale": 1.15 },
+        { "type": "star_tree", "x": 1380, "y": 730, "scale": 1.15 },
+        { "type": "celestial_lantern", "x": 525, "y": 360, "scale": 1.0 },
+        { "type": "celestial_lantern", "x": 1030, "y": 360, "scale": 1.0 },
+        { "type": "flowers", "x": 350, "y": 605, "scale": 1.2 },
+        { "type": "flowers", "x": 1240, "y": 605, "scale": 1.2 }
+      ],
+      "props": {
+        "starTrail": [
+          { "x": 450, "y": 460 }, { "x": 560, "y": 460 }, { "x": 655, "y": 460 },
+          { "x": 780, "y": 460 }, { "x": 905, "y": 460 }, { "x": 1060, "y": 460 }
+        ],
+        "starPads": [
+          { "id": "stp_1", "x": 655, "y": 460, "r": 58 },
+          { "id": "stp_2", "x": 780, "y": 460, "r": 58 },
+          { "id": "stp_3", "x": 905, "y": 460, "r": 58 }
+        ],
+        "portalExit": { "x": 1415, "y": 460, "r": 62 },
+        "sketchSpot": { "id": "sketch_garden_stars", "x": 440, "y": 255, "label": "Sketsa Bintang" }
+      }
+    },
+
+    "hall_of_creation": {
+      "id": "hall_of_creation",
+      "name": "The Hall of Creation",
+      "subtitle": "Aula Penciptaan & Sejarah",
+      "chapter": "bab_7_4",
+      "arcTheme": "celestial",
+      "theme": "hall_creation",
+      "bgm": "celestial_sky",
+      "width": 1620,
+      "height": 960,
+      "spawn": { "x": 245, "y": 470 },
+      "walls": [
+        { "x": 0, "y": 0, "w": 1620, "h": 75 },
+        { "x": 0, "y": 885, "w": 1620, "h": 75 },
+        { "x": 0, "y": 0, "w": 75, "h": 960 },
+        { "x": 1545, "y": 0, "w": 75, "h": 960 }
+      ],
+      "paths": [
+        { "x": 380, "y": 470, "rx": 240, "ry": 215, "color": "#FFFDF5" },
+        { "x": 860, "y": 470, "rx": 320, "ry": 255, "color": "#FFF8DF" },
+        { "x": 1320, "y": 470, "rx": 190, "ry": 175, "color": "#FFFDF5" }
+      ],
+      "grassPatches": [],
+      "decor": [
+        { "type": "sky_arch", "x": 860, "y": 175, "scale": 1.15 },
+        { "type": "cloud_pillar", "x": 210, "y": 230, "scale": 1.1 },
+        { "type": "cloud_pillar", "x": 210, "y": 730, "scale": 1.1 },
+        { "type": "cloud_pillar", "x": 1410, "y": 230, "scale": 1.1 },
+        { "type": "cloud_pillar", "x": 1410, "y": 730, "scale": 1.1 },
+        { "type": "celestial_lantern", "x": 620, "y": 380, "scale": 1.0 },
+        { "type": "celestial_lantern", "x": 1120, "y": 380, "scale": 1.0 }
+      ],
+      "props": {
+        "crystal1Order": { "x": 490, "y": 690 },
+        "crystal2Starling": { "x": 840, "y": 310 },
+        "crystal3Memory": { "x": 1120, "y": 690 },
+        "portalExit": { "x": 1470, "y": 470, "r": 62 },
+        "sketchSpot": { "id": "sketch_hall_creation", "x": 460, "y": 265, "label": "Sketsa Aula" }
+      }
+    },
+
+    "celestial_gate": {
+      "id": "celestial_gate",
+      "name": "The Celestial Gate",
+      "subtitle": "Gerbang Cahaya Pertama",
+      "chapter": "bab_7_5",
+      "arcTheme": "celestial",
+      "theme": "celestial_gate",
+      "bgm": "celestial_boss",
+      "width": 1400,
+      "height": 1520,
+      "spawn": { "x": 700, "y": 1370 },
+      "walls": [
+        { "x": 0, "y": 0, "w": 1400, "h": 75 },
+        { "x": 0, "y": 1445, "w": 1400, "h": 75 },
+        { "x": 0, "y": 0, "w": 75, "h": 1520 },
+        { "x": 1325, "y": 0, "w": 75, "h": 1520 }
+      ],
+      "paths": [
+        { "x": 700, "y": 1320, "rx": 190, "ry": 120, "color": "#FFFDF5" },
+        { "x": 700, "y": 980, "rx": 350, "ry": 205, "color": "#FFF8DF" },
+        { "x": 700, "y": 410, "rx": 430, "ry": 300, "color": "#FFFBEF" }
+      ],
+      "grassPatches": [],
+      "decor": [
+        { "type": "sky_arch", "x": 700, "y": 140, "scale": 1.3 },
+        { "type": "cloud_pillar", "x": 225, "y": 1030, "scale": 1.15 },
+        { "type": "cloud_pillar", "x": 1175, "y": 1030, "scale": 1.15 },
+        { "type": "cloud_pillar", "x": 215, "y": 310, "scale": 1.2 },
+        { "type": "cloud_pillar", "x": 1185, "y": 310, "scale": 1.2 },
+        { "type": "star_tree", "x": 190, "y": 640, "scale": 1.1 },
+        { "type": "star_tree", "x": 1210, "y": 640, "scale": 1.1 },
+        { "type": "celestial_lantern", "x": 585, "y": 655, "scale": 1.0 },
+        { "type": "celestial_lantern", "x": 815, "y": 655, "scale": 1.0 }
+      ],
+      "props": {
+        "sentinel": { "x": 700, "y": 980 },
+        "thornBarrier": { "x": 700, "y": 755, "w": 1250, "h": 62 },
+        "altarCenter": { "x": 700, "y": 410 },
+        "truthMirror": { "x": 700, "y": 220 },
+        "starPillars": [
+          { "id": 1, "x": 445, "y": 280, "label": "⭐" },
+          { "id": 2, "x": 955, "y": 280, "label": "🌟" },
+          { "id": 3, "x": 420, "y": 480, "label": "✨" },
+          { "id": 4, "x": 980, "y": 480, "label": "💫" },
+          { "id": 5, "x": 700, "y": 565, "label": "☀️" }
+        ],
+        "campfire": { "x": 700, "y": 655 },
+        "sketchSpot": { "id": "sketch_celestial_gate", "x": 1145, "y": 490, "label": "Sketsa Gerbang" }
+      }
+    }
+  }
+}

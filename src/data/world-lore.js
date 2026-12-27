@@ -237,6 +237,42 @@ export const CHAPTERS = {
     numeral: 'EPILOG VI',
     title: 'Pelarian Perisai Cahaya',
     subtitle: 'Menuju Celestial Sanctuary'
+  },
+  bab_7_1: {
+    id: 'bab_7_1',
+    numeral: 'ARC VII • BAB I',
+    title: 'Pulau Awan Langit',
+    subtitle: 'Sky Islands'
+  },
+  bab_7_2: {
+    id: 'bab_7_2',
+    numeral: 'ARC VII • BAB II',
+    title: 'Kuil Cahaya Pertama',
+    subtitle: 'Temple of the First Light'
+  },
+  bab_7_3: {
+    id: 'bab_7_3',
+    numeral: 'ARC VII • BAB III',
+    title: 'Taman Bunga Bintang',
+    subtitle: 'The Garden of Stars'
+  },
+  bab_7_4: {
+    id: 'bab_7_4',
+    numeral: 'ARC VII • BAB IV',
+    title: 'Aula Penciptaan',
+    subtitle: 'The Hall of Creation'
+  },
+  bab_7_5: {
+    id: 'bab_7_5',
+    numeral: 'ARC VII • BAB V',
+    title: 'Gerbang Cahaya Pertama',
+    subtitle: 'The Celestial Gate'
+  },
+  epilog_7: {
+    id: 'epilog_7',
+    numeral: 'EPILOG VII',
+    title: 'Kebenaran Sang Penjaga',
+    subtitle: 'Menuju Heart of the Forest'
   }
 };
 
@@ -570,6 +606,61 @@ export const SKETCHES = [
     icon: '🏰',
     loreText: 'Di balik tatapan sedih Shadow King tersimpan rahasia masa lalu—dan kunci menuju Celestial Sanctuary di atas awan.',
     hint: 'Temukan batu sketsa di sisi timur Shadow King\'s Castle.'
+  },
+  {
+    id: 'sketch_sky_islands',
+    arcId: 'arc-07',
+    zoneId: 'sky_islands',
+    title: 'Jembatan Awan Putih',
+    location: 'Sky Islands',
+    artist: 'Aisy',
+    icon: '☁️',
+    loreText: 'Di atas kabut dunia, awan-awan hidup berbaris membentuk jalan menuju kuil Cahaya Pertama.',
+    hint: 'Temukan batu sketsa di tepi barat Sky Islands.'
+  },
+  {
+    id: 'sketch_temple_light',
+    arcId: 'arc-07',
+    zoneId: 'temple_first_light',
+    title: 'Obor Cahaya Pertama',
+    location: 'Temple of the First Light',
+    artist: 'Salma',
+    icon: '🕯️',
+    loreText: 'Obor-obor emas ini hanya menyala oleh kehangatan hati yang murni seperti liontin Kana.',
+    hint: 'Sketsa dari batu pemandangan di Temple of the First Light.'
+  },
+  {
+    id: 'sketch_garden_stars',
+    arcId: 'arc-07',
+    zoneId: 'garden_of_stars',
+    title: 'Bunga Rasi Bintang',
+    location: 'The Garden of Stars',
+    artist: 'Mikayla',
+    icon: '⭐',
+    loreText: 'Kelopak bunga bintang memantulkan rasi langit yang memandu setiap langkah menuju kebenaran.',
+    hint: 'Temukan batu sketsa di barat Garden of Stars.'
+  },
+  {
+    id: 'sketch_hall_creation',
+    arcId: 'arc-07',
+    zoneId: 'hall_of_creation',
+    title: 'Kristal Sejarah Langit',
+    location: 'The Hall of Creation',
+    artist: 'Fatima',
+    icon: '🐦',
+    loreText: 'Burung-burung Starling menjaga nyanyian masa lalu agar dunia tidak melupakan kebaikan sang Penjaga Pertama.',
+    hint: 'Kunjungi batu pemandangan dekat barat Hall of Creation.'
+  },
+  {
+    id: 'sketch_celestial_gate',
+    arcId: 'arc-07',
+    zoneId: 'celestial_gate',
+    title: 'Gerbang Langit Emas',
+    location: 'The Celestial Gate',
+    artist: 'Kana',
+    icon: '☀️',
+    loreText: 'Di balik gerbang megah ini terungkap satu hal penting: bayangan terdalam pun masih bisa disembuhkan dengan kasih sayang.',
+    hint: 'Temukan batu sketsa di timur Celestial Gate.'
   }
 ];
 
@@ -654,7 +745,7 @@ export const WORLD_ARCS = [
     region: 'Celestial Sanctuary',
     keyArtifact: 'Kisah Penjaga Pertama',
     summary: 'Di pulau langit terungkap: Shadow King dahulu adalah penjaga pertama yang terluka dan bisa disembuhkan, bukan dihancurkan.',
-    status: 'upcoming',
+    status: 'playable',
     mapPos: { x: 0.74, y: 0.22 },
     color: '#FFE066'
   },

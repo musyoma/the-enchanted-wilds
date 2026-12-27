@@ -86,6 +86,17 @@ const TRACKS = {
     tempo: 0.42,
     pad: [['D3', 'F3', 'A3'], ['Bb3', 'D4', 'F4'], ['G3', 'Bb3', 'D4'], ['A3', 'C4', 'E4']],
     melody: ['A4', 'D5', 'F5', 'E5', 'D5', null, 'Bb4', 'D5', 'G5', 'F5', 'E5', 'D5', 'E5', 'C5', 'A4', null]
+  },
+  // === ARC 7: CELESTIAL SANCTUARY (bright ethereal sky harp & golden bells) ===
+  celestial_sky: {
+    tempo: 0.47,
+    pad: [['C3', 'G3', 'E4'], ['F3', 'C4', 'A4'], ['G3', 'D4', 'B4'], ['C3', 'G3', 'E4']],
+    melody: ['G5', 'C6', 'B5', 'G5', 'A5', 'F5', 'C5', 'E5', 'G5', 'B5', 'D5', 'G5', 'E5', null, null, null]
+  },
+  celestial_boss: {
+    tempo: 0.36,
+    pad: [['F3', 'A3', 'C4'], ['G3', 'B3', 'D4'], ['A3', 'C4', 'E4'], ['G3', 'B3', 'D4']],
+    melody: ['C6', 'B5', 'A5', 'G5', 'F5', 'A5', 'G5', 'E5', 'D5', 'G5', 'B5', 'A5', 'G5', 'E5', 'C5', null]
   }
 };
 

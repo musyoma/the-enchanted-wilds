@@ -1297,6 +1297,69 @@ export function drawNPC(ctx, type, x, y, animTime = 0, state = {}) {
     // Sorrowful amber glowing eyes (gentle, intriguing)
     ctx.fillStyle = '#FFD166';
     ctx.beginPath(); ctx.ellipse(-8, -86, 4.5, 3, -0.15, 0, Math.PI * 2); ctx.ellipse(8, -86, 4.5, 3, 0.15, 0, Math.PI * 2); ctx.fill();
+  } else if (type === 'elder_lumina') {
+    const hover = Math.sin(animTime * 2.2) * 3;
+    ctx.fillStyle = 'rgba(124,198,242,0.24)'; ctx.beginPath(); ctx.ellipse(0, 6, 26, 8, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.translate(0, hover);
+    // Radiant golden halo
+    drawStar(ctx, 0, -68, 5, 16, 7, '#FFE066', INK, 2);
+    // White-gold robe
+    ctx.fillStyle = '#FFFDF5';
+    ctx.beginPath(); ctx.moveTo(-18, -32); ctx.lineTo(18, -32); ctx.lineTo(26, 6); ctx.lineTo(-26, 6); ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#FFE066'; ctx.fillRect(-10, -24, 20, 6);
+    ctx.fillStyle = SKIN_PALETTE.base;
+    ctx.beginPath(); ctx.arc(0, -44, 13, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#FFFFFF';
+    ctx.beginPath(); ctx.arc(0, -48, 13, Math.PI, 0); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = INK;
+    ctx.beginPath(); ctx.arc(-4.5, -44, 2, 0, Math.PI * 2); ctx.arc(4.5, -44, 2, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = SKIN_PALETTE.blush; ctx.globalAlpha = 0.65;
+    ctx.beginPath(); ctx.arc(-7, -41, 2.3, 0, Math.PI * 2); ctx.arc(7, -41, 2.3, 0, Math.PI * 2); ctx.fill();
+    ctx.globalAlpha = 1;
+  } else if (type === 'starling') {
+    const bob = Math.sin(animTime * 5.2) * 5;
+    ctx.translate(0, -18 + bob);
+    drawFireflyDot(ctx, 0, 0, 3.8);
+    ctx.fillStyle = '#90E0EF';
+    ctx.beginPath(); ctx.ellipse(-10, -4, 10, 5, -0.45, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#FFE066';
+    ctx.beginPath(); ctx.ellipse(0, 0, 12, 9.5, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = INK;
+    ctx.beginPath(); ctx.arc(5, -2, 1.8, 0, Math.PI * 2); ctx.fill();
+  } else if (type === 'starlight_sentinel') {
+    const bowing = Boolean(state.sleeping);
+    const shake = state.angry ? Math.sin(animTime * 18) * 2.5 : 0;
+    ctx.translate(shake, 0);
+    ctx.fillStyle = 'rgba(124,198,242,0.3)'; ctx.beginPath(); ctx.ellipse(0, 10, 50, 16, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = bowing ? '#A8E0FF' : '#5BC0EB';
+    ctx.beginPath(); ctx.roundRect(-36, bowing ? -46 : -72, 72, bowing ? 52 : 78, 20); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#FFE066';
+    ctx.beginPath(); ctx.arc(0, bowing ? -56 : -78, 24, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    if (state.vinesVisible) {
+      ctx.strokeStyle = '#FFF3B0'; ctx.lineWidth = 5;
+      ctx.beginPath(); ctx.moveTo(-36, -22); ctx.quadraticCurveTo(0, -68, 36, -22); ctx.stroke();
+      ctx.strokeStyle = INK; ctx.lineWidth = 2.5;
+    }
+    if (bowing) {
+      ctx.beginPath(); ctx.arc(-8, -56, 4.5, 0.2, Math.PI - 0.2); ctx.stroke();
+      ctx.beginPath(); ctx.arc(8, -56, 4.5, 0.2, Math.PI - 0.2); ctx.stroke();
+    } else {
+      ctx.fillStyle = '#FFFFFF';
+      ctx.beginPath(); ctx.arc(-8, -78, 4.5, 0, Math.PI * 2); ctx.arc(8, -78, 4.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    }
+  } else if (type === 'first_light_truth') {
+    const freed = Boolean(state.freed);
+    const hover = -32 + Math.sin(animTime * 2.5) * 5;
+    const g = ctx.createRadialGradient(0, hover, 10, 0, hover, freed ? 115 : 70);
+    g.addColorStop(0, freed ? 'rgba(255, 248, 190, 0.96)' : 'rgba(168, 224, 255, 0.55)');
+    g.addColorStop(1, 'rgba(255, 224, 102, 0)');
+    ctx.fillStyle = g;
+    ctx.beginPath(); ctx.arc(0, hover, freed ? 115 : 70, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = freed ? '#FFE066' : '#DCEEFF';
+    ctx.beginPath(); ctx.ellipse(0, hover, 48, 60, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#FFFFFF';
+    ctx.beginPath(); ctx.ellipse(0, hover, 34, 46, 0, 0, Math.PI * 2); ctx.fill();
+    drawStar(ctx, 0, hover, 5, 22, 10, freed ? '#FFE066' : '#90E0EF', INK, 2);
   }
 
   ctx.restore();
@@ -1359,12 +1422,13 @@ export function drawPortrait(ctx, speakerId, expression = 'senang', size = 128) 
       glowworm: 'glowworm', crystal_sprite: 'crystal_sprite', echo_golem: 'echo_golem', mural_five: 'mural_five',
       baby_dragon: 'baby_dragon', unicorn: 'unicorn', phoenix_chick: 'phoenix_chick', tempest_griffin: 'tempest_griffin',
       five_relics: 'five_relics', elf_king: 'elf_king', fairy_queen: 'fairy_queen', garden_fairy: 'garden_fairy', elf_child: 'elf_child',
-      friendly_wisp: 'friendly_wisp', gate_raven: 'gate_raven', shadow_knight: 'shadow_knight', shadow_king: 'shadow_king'
+      friendly_wisp: 'friendly_wisp', gate_raven: 'gate_raven', shadow_knight: 'shadow_knight', shadow_king: 'shadow_king',
+      elder_lumina: 'elder_lumina', starling: 'starling', starlight_sentinel: 'starlight_sentinel', first_light_truth: 'first_light_truth'
     };
     const t = npcMap[speakerId];
     if (t) {
-      const z = size / (t === 'sylvain' ? 118 : t === 'boar' || t === 'tide_turtle' || t === 'tempest_griffin' || t === 'shadow_knight' || t === 'shadow_king' ? 114 : t === 'crystal_memory' || t === 'unicorn' ? 92 : 54);
-      const yPos = t === 'sylvain' ? size * 1.18 : t === 'boar' || t === 'tide_turtle' || t === 'tempest_griffin' || t === 'shadow_knight' ? size * 0.88 : t === 'shadow_king' ? size * 1.12 : t === 'crystal_memory' || t === 'unicorn' ? size * 0.82 : size * 0.96;
+      const z = size / (t === 'sylvain' ? 118 : t === 'boar' || t === 'tide_turtle' || t === 'tempest_griffin' || t === 'shadow_knight' || t === 'shadow_king' || t === 'starlight_sentinel' ? 114 : t === 'crystal_memory' || t === 'unicorn' || t === 'first_light_truth' ? 92 : 54);
+      const yPos = t === 'sylvain' ? size * 1.18 : t === 'boar' || t === 'tide_turtle' || t === 'tempest_griffin' || t === 'shadow_knight' || t === 'starlight_sentinel' ? size * 0.88 : t === 'shadow_king' ? size * 1.12 : t === 'crystal_memory' || t === 'unicorn' || t === 'first_light_truth' ? size * 0.82 : size * 0.96;
       ctx.translate(size / 2, yPos);
       ctx.scale(z, z);
       drawNPC(ctx, t, 0, 0, 0, { freed: t === 'sylvain' || t === 'crystal_memory', sleeping: false, holdingPendant: t === 'pip' });
@@ -1509,6 +1573,18 @@ export function getStickerDataURL(stickerId, unlocked = true, size = 140) {
     } else if (stickerId === 'shadow_king') {
       ctx.translate(size * 0.5, size * 0.94); ctx.scale(0.76, 0.76);
       drawNPC(ctx, 'shadow_king', 0, 0, 0, {});
+    } else if (stickerId === 'elder_lumina') {
+      ctx.translate(size * 0.5, size * 0.88); ctx.scale(1.05, 1.05);
+      drawNPC(ctx, 'elder_lumina', 0, 0, 0, {});
+    } else if (stickerId === 'starling') {
+      ctx.translate(size * 0.5, size * 0.66); ctx.scale(1.65, 1.65);
+      drawNPC(ctx, 'starling', 0, 0, 0, {});
+    } else if (stickerId === 'starlight_sentinel') {
+      ctx.translate(size * 0.5, size * 0.86); ctx.scale(0.82, 0.82);
+      drawNPC(ctx, 'starlight_sentinel', 0, 0, 0, { sleeping: true });
+    } else if (stickerId === 'first_light_truth') {
+      ctx.translate(size * 0.5, size * 0.72); ctx.scale(0.74, 0.74);
+      drawNPC(ctx, 'first_light_truth', 0, 0, 0, { freed: true });
     }
     ctx.restore();
     drawStar(ctx, size * 0.82, size * 0.2, 5, 11, 5, '#FFE066', INK, 2);

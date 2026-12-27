@@ -211,5 +211,9 @@ export const NPC_META = {
   friendly_wisp: { name: 'Friendly Wisp', color: '#FFD166' },
   gate_raven: { name: 'Gagak Penjaga', color: '#8E7DBE' },
   shadow_knight: { name: 'Shadow Knight', color: '#6D597A' },
-  shadow_king: { name: 'Shadow King', color: '#3B2E58' }
+  shadow_king: { name: 'Shadow King', color: '#3B2E58' },
+  elder_lumina: { name: 'Elder Lumina', color: '#FFE066' },
+  starling: { name: 'Starling', color: '#90E0EF' },
+  starlight_sentinel: { name: 'Starlight Sentinel', color: '#5BC0EB' },
+  first_light_truth: { name: 'Cermin Cahaya', color: '#FFF3B0' }
 };
