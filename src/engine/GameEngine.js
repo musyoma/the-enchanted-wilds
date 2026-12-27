@@ -1,0 +1,1524 @@
+// GameEngine: 60 FPS loop, smooth camera, full 9-stage Arc 1 state machine,
+// Ogu-inspired Scenic Sketching, Chapter Cards & Story Bible integration.
+
+import { CHARACTER_MAP } from '../data/characters.js';
+import { CHAPTERS, SKETCHES } from '../data/world-lore.js';
+import { PartySystem } from './PartySystem.js';
+import { Renderer } from './Renderer.js';
+import { DialogueSystem } from './DialogueSystem.js';
+
+export class GameEngine {
+  constructor({
+    canvas, dialogueRoot, arcData, arcs, audioManager, saveManager,
+    onHUDUpdate, onToast, onShowCliffhanger, onZoneBanner, onChapterCard
+  }) {
+    this.arcs = arcs || { [arcData.id]: arcData };
+    this.arcId = arcData ? arcData.id : 'arc-01';
+    this.arc = this.arcs[this.arcId] || arcData;
+    this.unlockedArcs = ['arc-01'];
+
+    this.audio = audioManager;
+    this.save = saveManager;
+    this.onHUDUpdate = onHUDUpdate || (() => {});
+    this.onToast = onToast || (() => {});
+    this.onShowCliffhanger = onShowCliffhanger || (() => {});
+    this.onZoneBanner = onZoneBanner || (() => {});
+    this.onChapterCard = onChapterCard || (() => {});
+
+    this.party = new PartySystem();
+    this.renderer = new Renderer(canvas);
+    this.dialogue = new DialogueSystem(dialogueRoot, audioManager);
+
+    this.mode = 'TITLE'; // TITLE | PROLOGUE | PLAYING | PAUSED | SCRAPBOOK | CLIFFHANGER
+    this.zoneId = this.arc.startZone;
+    this.stage = 1;
+    this.stickers = [];
+    this.sketches = [];
+    this.chaptersSeen = [];
+    this.flags = this._createDefaultFlags();
+    this.arc2Flags = this._createDefaultArc2Flags();
+
+    this.boarState = { step: 'shield', hits: 0, telegraph: 2.2, sleeping: false };
+    this.altarState = { phase: 'insight', sequenceVisible: false, litPillars: [], windHits: 0, windTelegraph: 2.2, firefliesDone: false, vinesDone: false };
+    this.turtleState = { step: 'shield', hits: 0, telegraph: 2.2, sleeping: false };
+    this.mirrorState = { phase: 'insight', sequenceVisible: false, litMirrors: [], windHits: 0, windTelegraph: 2.2, bubblesDone: false, vinesDone: false };
+    this.windActive = false;
+    this.windClock = 0;
+
+    this.joyVec = { x: 0, y: 0 };
+    this.keys = new Set();
+    this.tapTarget = null;
+
+    this.cam = { x: 700, y: 500, shake: 0, shakeX: 0, shakeY: 0 };
+    this.fadeAlpha = 0;
+    this.transition = null;
+    this.portalCooldown = 0;
+
+    this.idleTimer = 0;
+    this.pipHelper = { active: false, x: 0, y: 0, icon: '✨' };
+    this.currentHintChar = 'kana';
+    this.interactTarget = null;
+
+    this.rafId = null;
+    this.lastTime = 0;
+    this.elapsedTime = 0;
+    this.hudThrottle = 0;
+
+    this._loadTitleBackdrop();
+    this.renderer.resize();
+  }
+
+  _createDefaultFlags() {
+    return {
+      introShown: false,
+      pipMet: false,
+      doorOpen: false,
+      woodsIntroShown: false,
+      hasGear: false,
+      mazeRevealed: false,
+      mazeLoopWarned: false,
+      fairyIntroShown: false,
+      lotuses: ['mist', 'mist', 'mist'],
+      lotusDone: false,
+      villageBorderShown: false,
+      rootGateHinted: false,
+      rootGateAwake: false,
+      okiMet: false,
+      sq1: false,
+      sq2: false,
+      sq3: false,
+      squirrelsRescued: 0,
+      bridgeSeed: false,
+      bridgeBuilt: false,
+      boarIntroShown: false,
+      boarCalmed: false,
+      altarIntroShown: false,
+      forestHealed: false,
+      sylvainGreeted: false,
+      arcCompleted: false
+    };
+  }
+
+  _createDefaultArc2Flags() {
+    return {
+      openingShown: false,
+      marinaMet: false,
+      beaconLit: false,
+      islandsIntroShown: false,
+      islandsRevealed: false,
+      islandsLoopWarned: false,
+      gardenIntroShown: false,
+      corals: ['mist', 'mist', 'mist'],
+      coralDone: false,
+      fish1: false,
+      fish2: false,
+      fish3: false,
+      fishRescued: 0,
+      pearlKey: false,
+      palaceIntroShown: false,
+      clamHinted: false,
+      clamAwake: false,
+      turtleIntroShown: false,
+      turtleCalmed: false,
+      mirrorIntroShown: false,
+      crystalFreed: false,
+      arcCompleted: false
+    };
+  }
+
+  getAllStickers() {
+    return Object.values(this.arcs).flatMap((a) => a.stickers || []);
+  }
+
+  _loadTitleBackdrop() {
+    this.zoneId = this.arc.startZone;
+    const z = this.getCurrentZone();
+    this.party.resetFormation(z.spawn.x, z.spawn.y, 'up', { width: z.width, height: z.height });
+    this.cam.x = z.props.pip.x;
+    this.cam.y = z.props.pip.y + 120;
+  }
+
+  getCurrentZone() { return this.arc.zones[this.zoneId]; }
+
+  getCurrentQuest() {
+    return this.arc.quests.find((q) => q.stage === this.stage) || this.arc.quests[this.arc.quests.length - 1];
+  }
+
+  start() {
+    if (this.rafId) return;
+    this.lastTime = performance.now();
+    const tick = (now) => {
+      const dt = Math.min(0.05, Math.max(0.001, (now - this.lastTime) / 1000));
+      this.lastTime = now;
+      this.update(dt);
+      this.render();
+      this.rafId = requestAnimationFrame(tick);
+    };
+    this.rafId = requestAnimationFrame(tick);
+  }
+
+  resize() { this.renderer.resize(); }
+
+  startNewGame() {
+    this.audio.unlock();
+    this.arcId = 'arc-01';
+    this.arc = this.arcs['arc-01'];
+    this.unlockedArcs = ['arc-01'];
+    this.stage = 1;
+    this.stickers = [];
+    this.sketches = [];
+    this.chaptersSeen = [];
+    this.flags = this._createDefaultFlags();
+    this.arc2Flags = this._createDefaultArc2Flags();
+    this.boarState = { step: 'shield', hits: 0, telegraph: 2.2, sleeping: false };
+    this.altarState = { phase: 'insight', sequenceVisible: false, litPillars: [], windHits: 0, windTelegraph: 2.2, firefliesDone: false, vinesDone: false };
+    this.turtleState = { step: 'shield', hits: 0, telegraph: 2.2, sleeping: false };
+    this.mirrorState = { phase: 'insight', sequenceVisible: false, litMirrors: [], windHits: 0, windTelegraph: 2.2, bubblesDone: false, vinesDone: false };
+    this.party.leaderId = 'aisy';
+    this.party.order = ['aisy', 'salma', 'mikayla', 'fatima', 'kana'];
+    this.mode = 'PLAYING';
+    this.enterZone(this.arc.startZone, this.arc.startPosition.x, this.arc.startPosition.y, 'up', false);
+    this.persistSave();
+    this.emitHUD();
+
+    if (!this.flags.introShown) {
+      this.flags.introShown = true;
+      this.playDialogue('intro_opening');
+    }
+  }
+
+  startArc(targetArcId) {
+    const nextArc = this.arcs[targetArcId];
+    if (!nextArc) return;
+    this.audio.unlock();
+    this.arcId = targetArcId;
+    this.arc = nextArc;
+    if (!this.unlockedArcs.includes(targetArcId)) this.unlockedArcs.push(targetArcId);
+    this.stage = 1;
+    this.mode = 'PLAYING';
+
+    if (targetArcId === 'arc-02') {
+      // Carry over the 5 magical items & all collected stickers/sketches from Arc 1!
+      this.flags.hasGear = true;
+      this.arc2Flags = this._createDefaultArc2Flags();
+      this.turtleState = { step: 'shield', hits: 0, telegraph: 2.2, sleeping: false };
+      this.mirrorState = { phase: 'insight', sequenceVisible: false, litMirrors: [], windHits: 0, windTelegraph: 2.2, bubblesDone: false, vinesDone: false };
+      this.enterZone(nextArc.startZone, nextArc.startPosition.x, nextArc.startPosition.y, 'right', false);
+      if (!this.arc2Flags.openingShown) {
+        this.arc2Flags.openingShown = true;
+        this.playDialogue('arc2_opening');
+      }
+    } else {
+      this.enterZone(nextArc.startZone, nextArc.startPosition.x, nextArc.startPosition.y, 'up', false);
+    }
+    this.persistSave();
+    this.emitHUD();
+  }
+
+  continueGame() {
+    this.audio.unlock();
+    const saved = this.save.load();
+    if (!saved) {
+      this.startNewGame();
+      return;
+    }
+    const savedArcId = saved.arcId && this.arcs[saved.arcId] ? saved.arcId : 'arc-01';
+    this.arcId = savedArcId;
+    this.arc = this.arcs[savedArcId];
+    this.unlockedArcs = Array.isArray(saved.unlockedArcs) ? saved.unlockedArcs : [savedArcId];
+    if (!this.unlockedArcs.includes(savedArcId)) this.unlockedArcs.push(savedArcId);
+
+    this.stage = saved.stage || 1;
+    this.stickers = Array.isArray(saved.stickers) ? saved.stickers : [];
+    this.sketches = Array.isArray(saved.sketches) ? saved.sketches : [];
+    this.chaptersSeen = Array.isArray(saved.chaptersSeen) ? saved.chaptersSeen : [];
+    this.flags = { ...this._createDefaultFlags(), ...(saved.flags || {}) };
+    this.arc2Flags = { ...this._createDefaultArc2Flags(), ...(saved.arc2Flags || {}) };
+    this.boarState = saved.boarState || { step: 'shield', hits: 0, telegraph: 2.2, sleeping: Boolean(this.flags.boarCalmed) };
+    this.altarState = saved.altarState || {
+      phase: this.flags.forestHealed ? 'done' : 'insight',
+      sequenceVisible: false, litPillars: [], windHits: 0, windTelegraph: 2.2,
+      firefliesDone: this.flags.forestHealed, vinesDone: this.flags.forestHealed
+    };
+    this.turtleState = saved.turtleState || { step: 'shield', hits: 0, telegraph: 2.2, sleeping: Boolean(this.arc2Flags.turtleCalmed) };
+    this.mirrorState = saved.mirrorState || {
+      phase: this.arc2Flags.crystalFreed ? 'done' : 'insight',
+      sequenceVisible: false, litMirrors: [], windHits: 0, windTelegraph: 2.2,
+      bubblesDone: this.arc2Flags.crystalFreed, vinesDone: this.arc2Flags.crystalFreed
+    };
+
+    const zid = saved.zoneId && this.arc.zones[saved.zoneId] ? saved.zoneId : this.arc.startZone;
+    const z = this.arc.zones[zid];
+    this.mode = 'PLAYING';
+    this.enterZone(zid, saved.pos?.x ?? z.spawn.x, saved.pos?.y ?? z.spawn.y, 'right', false);
+    this.emitHUD();
+  }
+
+  setMode(newMode) {
+    this.mode = newMode;
+    this.tapTarget = null;
+    this.joyVec = { x: 0, y: 0 };
+    if (newMode === 'TITLE') {
+      this.dialogue.close();
+      this.audio.playBGM('title');
+      this._loadTitleBackdrop();
+    }
+    this.emitHUD();
+  }
+
+  persistSave() {
+    if (this.mode === 'TITLE' || this.mode === 'PROLOGUE') return;
+    this.save.save({
+      arcId: this.arcId,
+      unlockedArcs: this.unlockedArcs,
+      zoneId: this.zoneId,
+      stage: this.stage,
+      stickers: this.stickers,
+      sketches: this.sketches,
+      chaptersSeen: this.chaptersSeen,
+      flags: this.flags,
+      arc2Flags: this.arc2Flags,
+      boarState: this.boarState,
+      altarState: this.altarState,
+      turtleState: this.turtleState,
+      mirrorState: this.mirrorState,
+      pos: { x: Math.round(this.party.leader.x), y: Math.round(this.party.leader.y) }
+    });
+  }
+
+  _maybeShowChapter(chapterId) {
+    if (!chapterId || this.chaptersSeen.includes(chapterId)) return;
+    const ch = CHAPTERS[chapterId];
+    if (!ch) return;
+    this.chaptersSeen.push(chapterId);
+    this.audio.playSFX('chapter');
+    this.onChapterCard(ch);
+  }
+
+  enterZone(zoneId, x, y, dir = 'right', withFade = true) {
+    const z = this.arc.zones[zoneId];
+    if (!z) return;
+
+    const doSwitch = () => {
+      this.zoneId = zoneId;
+      this.portalCooldown = 0.9;
+      this.tapTarget = null;
+      this.idleTimer = 0;
+      this.pipHelper.active = false;
+      this.party.resetFormation(x ?? z.spawn.x, y ?? z.spawn.y, dir, { width: z.width, height: z.height });
+      this.cam.x = this.party.leader.x;
+      this.cam.y = this.party.leader.y;
+
+      const bgm = this.flags.forestHealed && zoneId === 'broken_bridge_altar' ? 'resolution' : z.bgm;
+      this.audio.playBGM(bgm);
+      if (z.chapter && !this.chaptersSeen.includes(z.chapter)) {
+        this._maybeShowChapter(z.chapter);
+      } else {
+        this.onZoneBanner(`${z.name} — ${z.subtitle}`);
+      }
+      this._onZoneEnteredStory(zoneId);
+      this.persistSave();
+      this.emitHUD();
+    };
+
+    if (withFade) {
+      this.transition = { phase: 'out', alpha: 0, callback: doSwitch };
+    } else {
+      doSwitch();
+    }
+  }
+
+  _onZoneEnteredStory(zoneId) {
+    if (zoneId === 'whispering_woods' && !this.flags.woodsIntroShown) {
+      this.flags.woodsIntroShown = true;
+      this.stage = Math.max(this.stage, 2);
+      this.playDialogue('woods_enter');
+    } else if (zoneId === 'fairy_meadow' && !this.flags.fairyIntroShown) {
+      this.flags.fairyIntroShown = true;
+      this.stage = Math.max(this.stage, 3);
+      this.unlockSticker('luma');
+      this.playDialogue('fairy_enter');
+    } else if (zoneId === 'old_tree_village' && !this.flags.villageBorderShown) {
+      this.flags.villageBorderShown = true;
+      this.stage = Math.max(this.stage, 4);
+      this.playDialogue('village_border');
+    } else if (zoneId === 'broken_bridge_altar') {
+      this.stage = Math.max(this.stage, 6);
+    } else if (zoneId === 'floating_islands' && !this.arc2Flags.islandsIntroShown) {
+      this.arc2Flags.islandsIntroShown = true;
+      this.stage = Math.max(this.stage, 2);
+      this.playDialogue('islands_enter');
+    } else if (zoneId === 'mermaids_garden' && !this.arc2Flags.gardenIntroShown) {
+      this.arc2Flags.gardenIntroShown = true;
+      this.stage = Math.max(this.stage, 3);
+      this.playDialogue('garden_enter');
+    } else if (zoneId === 'sunken_palace' && !this.arc2Flags.palaceIntroShown) {
+      this.arc2Flags.palaceIntroShown = true;
+      this.stage = Math.max(this.stage, 4);
+      this.playDialogue('palace_enter');
+    } else if (zoneId === 'mirror_lake') {
+      this.stage = Math.max(this.stage, 7);
+    }
+  }
+
+  playDialogue(key, onComplete = null) {
+    const lines = this.arc.dialogues[key];
+    if (!lines) { if (onComplete) onComplete(); return; }
+    this.tapTarget = null;
+    this.idleTimer = 0;
+    this.pipHelper.active = false;
+    this.dialogue.start(lines, () => {
+      if (onComplete) onComplete();
+      this.emitHUD();
+    });
+    this.emitHUD();
+  }
+
+  unlockSticker(id) {
+    if (this.stickers.includes(id)) return false;
+    this.stickers.push(id);
+    const meta = this.getAllStickers().find((s) => s.id === id);
+    this.audio.playSFX('sticker');
+    this.onToast(`📖 Stiker Baru: ${meta ? meta.name : id}!`, true);
+    this.persistSave();
+    this.emitHUD();
+    return true;
+  }
+
+  unlockSketch(id, x, y) {
+    if (this.sketches.includes(id)) return false;
+    this.sketches.push(id);
+    const meta = SKETCHES.find((s) => s.id === id);
+    this.audio.playSFX('sketch');
+    this.renderer.spawnSparkles(x, y - 20, '#FFE066', 24);
+    this.onToast(`🎨 Sketsa Baru: ${meta ? meta.title : id}!`, true);
+    this.playDialogue(id);
+    this.persistSave();
+    this.emitHUD();
+    return true;
+  }
+
+  switchLeader(charId) {
+    this.audio.unlock();
+    if (this.dialogue.isActive() || this.mode !== 'PLAYING') return;
+    const changed = this.party.switchLeader(charId, (x, y, color) => {
+      this.renderer.spawnSparkles(x, y - 16, color, 16);
+      this.audio.playSFX('switch');
+    });
+    if (changed) {
+      this.idleTimer = 0;
+      this.pipHelper.active = false;
+      this.emitHUD();
+    }
+  }
+
+  setJoystick(x, y) {
+    this.joyVec.x = x;
+    this.joyVec.y = y;
+    if (Math.hypot(x, y) > 0.1) {
+      this.tapTarget = null;
+      this.idleTimer = 0;
+      this.pipHelper.active = false;
+    }
+  }
+
+  setTapMove(screenX, screenY) {
+    this.audio.unlock();
+    if (this.mode !== 'PLAYING' || this.dialogue.isActive()) return;
+    const w = this.renderer.screenToWorld(screenX, screenY, this.cam);
+    this.tapTarget = { x: w.x, y: w.y };
+    this.renderer.spawnTapRing(w.x, w.y);
+    this.idleTimer = 0;
+    this.pipHelper.active = false;
+  }
+
+  setKey(code, isDown) {
+    if (isDown) {
+      this.keys.add(code);
+      if (this.dialogue.isActive()) {
+        if (code === 'Space' || code === 'Enter' || code === 'KeyE') this.dialogue.advance();
+        return;
+      }
+      if (this.mode === 'PLAYING') {
+        if (code === 'Digit1') this.switchLeader('aisy');
+        if (code === 'Digit2') this.switchLeader('salma');
+        if (code === 'Digit3') this.switchLeader('mikayla');
+        if (code === 'Digit4') this.switchLeader('fatima');
+        if (code === 'Digit5') this.switchLeader('kana');
+        if (code === 'Space' || code === 'KeyF') this.usePower();
+        if (code === 'KeyE' || code === 'Enter') this.useAction();
+      }
+    } else {
+      this.keys.delete(code);
+    }
+  }
+
+  usePower() {
+    this.audio.unlock();
+    if (this.mode !== 'PLAYING' || this.dialogue.isActive()) return;
+    const result = this.party.triggerPower();
+    if (!result) return;
+
+    this.idleTimer = 0;
+    this.pipHelper.active = false;
+    const { charId, x, y } = result;
+    const meta = CHARACTER_MAP[charId];
+
+    this.audio.playSFX(`power_${charId}`);
+    this.renderer.spawnSparkles(x, y - 20, meta.aura, 18);
+
+    if (charId === 'aisy') this.renderer.spawnWave(x, y - 16, 220, '#FFE066', 6);
+    if (charId === 'salma') this.renderer.spawnWave(x, y - 16, 110, '#5BC0EB', 6);
+    if (charId === 'mikayla') this.renderer.spawnWave(x, y - 16, 170, '#FFADAD', 7);
+    if (charId === 'fatima') this.renderer.spawnWave(x, y - 16, 185, '#95D5B2', 6);
+    if (charId === 'kana') {
+      this.renderer.spawnWave(x, y - 16, 240, '#FFF3B0', 10);
+      // GDD: Ancient Light also gently heals & recovers the team
+      if (this.party.isBouncing()) {
+        this.party.bounceTimer = 0;
+        this.party.leader.state = 'idle';
+      }
+      this.party.healFlashTimer = 1.1;
+    }
+
+    this._applyPowerToWorld(charId, x, y);
+    this.emitHUD();
+  }
+
+  useAction() {
+    this.audio.unlock();
+    if (this.mode !== 'PLAYING') return;
+    if (this.dialogue.isActive()) { this.dialogue.advance(); return; }
+    this.idleTimer = 0;
+    this.pipHelper.active = false;
+
+    const target = this.interactTarget;
+    if (!target) { this.audio.playSFX('button'); return; }
+    target.onInteract();
+  }
+
+  _applyPowerToWorld(charId, x, y) {
+    if (this.arcId === 'arc-02') {
+      this._applyArc2Power(charId, x, y);
+      return;
+    }
+    const z = this.getCurrentZone();
+
+    if (this.zoneId === 'forgotten_entrance' && charId === 'kana' && !this.flags.doorOpen) {
+      const door = z.props.door;
+      if (Math.hypot(x - door.x, y - (door.y + 70)) < 260) {
+        this.flags.doorOpen = true;
+        this.unlockSticker('pip');
+        this.audio.playSFX('door');
+        this.cam.shake = 7;
+        this.renderer.spawnSparkles(door.x, door.y, '#FFE066', 28);
+        this.playDialogue('door_open', () => {
+          this.stage = 2;
+          this.enterZone('whispering_woods', 245, 480, 'right');
+        });
+      }
+    }
+
+    if (this.zoneId === 'whispering_woods' && charId === 'aisy') {
+      if (!this.flags.mazeRevealed) {
+        this.flags.mazeRevealed = true;
+        this.audio.playSFX('puzzle_solve');
+        this.playDialogue('maze_revealed');
+      }
+    }
+
+    if (this.zoneId === 'fairy_meadow') {
+      z.props.lotuses.forEach((lot, idx) => {
+        if (Math.hypot(x - lot.x, y - lot.y) < 175) {
+          const st = this.flags.lotuses[idx];
+          if (charId === 'kana' && st === 'mist') {
+            this.flags.lotuses[idx] = 'wilted';
+            this.audio.playSFX('puzzle_solve');
+            this.renderer.spawnSparkles(lot.x, lot.y, '#FFF3B0', 20);
+            if (idx === 0) this.playDialogue('lotus_hint_bloom');
+            this.persistSave();
+          } else if (charId === 'mikayla' && st === 'wilted') {
+            this.flags.lotuses[idx] = 'bloom';
+            this.audio.playSFX('puzzle_solve');
+            this.renderer.spawnSparkles(lot.x, lot.y, '#FFADAD', 24);
+            if (this.flags.lotuses.every((v) => v === 'bloom')) {
+              this.flags.lotusDone = true;
+              this.playDialogue('lotus_done');
+            }
+            this.persistSave();
+          }
+        }
+      });
+    }
+
+    if (this.zoneId === 'old_tree_village') {
+      const rg = z.props.rootGate;
+      if (!this.flags.rootGateAwake && charId === 'fatima' && Math.hypot(x - rg.x, y - rg.y) < 185) {
+        this.flags.rootGateAwake = true;
+        this.stage = Math.max(this.stage, 5);
+        this.audio.playSFX('puzzle_solve');
+        this.renderer.spawnSparkles(rg.x, rg.y, '#95D5B2', 26);
+        this.playDialogue('root_gate_awake');
+        this.persistSave();
+      }
+      if (charId === 'aisy' && !this.flags.sq1 && Math.hypot(x - z.props.squirrel1Bush.x, y - z.props.squirrel1Bush.y) < 160) {
+        this.flags.sq1 = true;
+        this._recordSquirrelRescued('squirrel_1', z.props.squirrel1Bush);
+      }
+      if (charId === 'fatima' && !this.flags.sq2 && Math.hypot(x - z.props.squirrel2Hollow.x, y - z.props.squirrel2Hollow.y) < 160) {
+        this.flags.sq2 = true;
+        this._recordSquirrelRescued('squirrel_2', z.props.squirrel2Hollow);
+      }
+      if (charId === 'mikayla' && !this.flags.sq3 && Math.hypot(x - z.props.squirrel3Scared.x, y - z.props.squirrel3Scared.y) < 160) {
+        this.flags.sq3 = true;
+        this._recordSquirrelRescued('squirrel_3', z.props.squirrel3Scared);
+      }
+    }
+
+    if (this.zoneId === 'broken_bridge_altar') {
+      const bs = z.props.bridgeSpot;
+      if (!this.flags.bridgeBuilt && charId === 'mikayla' && Math.hypot(x - bs.x, y - (bs.y + 85)) < 190) {
+        this.flags.bridgeBuilt = true;
+        this.audio.playSFX('puzzle_solve');
+        this.renderer.spawnSparkles(bs.x, bs.y, '#74C69D', 28);
+        this.playDialogue('bridge_grow');
+        this.persistSave();
+      }
+      const bp = z.props.boar;
+      if (!this.boarState.sleeping && this.flags.bridgeBuilt && Math.hypot(x - bp.x, y - bp.y) < 250) {
+        if (this.boarState.step === 'light' && charId === 'kana') {
+          this.boarState.step = 'bloom';
+          this.audio.playSFX('puzzle_solve');
+          this.renderer.spawnSparkles(bp.x, bp.y - 20, '#FFF3B0', 22);
+          if (this.boarState.hits === 0) this.playDialogue('boar_light_ok');
+        } else if (this.boarState.step === 'bloom' && charId === 'mikayla') {
+          this.boarState.hits += 1;
+          this.renderer.spawnSparkles(bp.x, bp.y - 20, '#FFADAD', 26);
+          if (this.boarState.hits >= 3) {
+            this.boarState.sleeping = true;
+            this.flags.boarCalmed = true;
+            this.stage = Math.max(this.stage, 7);
+            this.audio.playSFX('puzzle_solve');
+            this.unlockSticker('boar');
+            this.playDialogue('boar_calmed');
+            this.persistSave();
+          } else {
+            this.boarState.step = 'shield';
+            this.boarState.telegraph = 2.0;
+            this.onToast(`Bramble Boar mulai tenang (${this.boarState.hits}/3)!`);
+          }
+        }
+      }
+
+      const ac = z.props.altarCenter;
+      if (this.boarState.sleeping && !this.flags.forestHealed && Math.hypot(x - ac.x, y - ac.y) < 380) {
+        if (this.altarState.phase === 'insight' && charId === 'aisy') {
+          this.altarState.sequenceVisible = true;
+          this.audio.playSFX('puzzle_solve');
+          this.onToast('Aktifkan pilar sesuai urutan: 1 → 2 → 3 → 4!');
+        } else if (this.altarState.phase === 'fireflies' && charId === 'fatima') {
+          this.altarState.firefliesDone = true;
+          this.altarState.phase = 'vines';
+          this.audio.playSFX('puzzle_solve');
+          this.renderer.spawnSparkles(ac.x, ac.y - 20, '#FFE66D', 36);
+          this.playDialogue('altar_fireflies_done');
+        } else if (this.altarState.phase === 'vines' && charId === 'mikayla') {
+          this.altarState.vinesDone = true;
+          this.altarState.phase = 'light';
+          this.audio.playSFX('puzzle_solve');
+          this.renderer.spawnSparkles(ac.x, ac.y - 20, '#FFADAD', 36);
+          this.playDialogue('altar_vines_done');
+        } else if (this.altarState.phase === 'light' && charId === 'kana' && Math.hypot(x - ac.x, y - (ac.y + 88)) < 140) {
+          this._completeAltarFinale();
+        }
+      }
+    }
+  }
+
+  _applyArc2Power(charId, x, y) {
+    const z = this.getCurrentZone();
+
+    // 1. Moonlight Shore: Kana lights Moon Beacon -> crystal bridge opens
+    if (this.zoneId === 'moonlight_shore' && charId === 'kana' && !this.arc2Flags.beaconLit) {
+      const b = z.props.beacon;
+      if (Math.hypot(x - b.x, y - b.y) < 220) {
+        this.arc2Flags.beaconLit = true;
+        this.audio.playSFX('puzzle_solve');
+        this.renderer.spawnSparkles(b.x, b.y - 60, '#CCF8FF', 30);
+        this.playDialogue('beacon_lit');
+        this.persistSave();
+      }
+    }
+
+    // 2. Floating Islands: Aisy reveals star-bridge
+    if (this.zoneId === 'floating_islands' && charId === 'aisy') {
+      if (!this.arc2Flags.islandsRevealed) {
+        this.arc2Flags.islandsRevealed = true;
+        this.audio.playSFX('puzzle_solve');
+        this.playDialogue('islands_revealed');
+        this.persistSave();
+      }
+    }
+
+    // 3. Mermaid's Garden: 3 coral lotus pads + 3 Lumi-Fish
+    if (this.zoneId === 'mermaids_garden') {
+      z.props.lotuses.forEach((lot, idx) => {
+        if (Math.hypot(x - lot.x, y - lot.y) < 175) {
+          const st = this.arc2Flags.corals[idx];
+          if (charId === 'kana' && st === 'mist') {
+            this.arc2Flags.corals[idx] = 'wilted';
+            this.audio.playSFX('puzzle_solve');
+            this.renderer.spawnSparkles(lot.x, lot.y, '#FFF3B0', 20);
+            if (idx === 0) this.playDialogue('coral_hint_bloom');
+            this.persistSave();
+          } else if (charId === 'mikayla' && st === 'wilted') {
+            this.arc2Flags.corals[idx] = 'bloom';
+            this.audio.playSFX('puzzle_solve');
+            this.renderer.spawnSparkles(lot.x, lot.y, '#FFD6E0', 24);
+            if (this.arc2Flags.corals.every((v) => v === 'bloom')) {
+              this.arc2Flags.coralDone = true;
+              this.playDialogue('coral_done');
+            }
+            this.persistSave();
+          }
+        }
+      });
+
+      if (charId === 'aisy' && !this.arc2Flags.fish1 && Math.hypot(x - z.props.fish1Kelp.x, y - z.props.fish1Kelp.y) < 165) {
+        this.arc2Flags.fish1 = true;
+        this._recordFishRescued('fish_1', z.props.fish1Kelp);
+      }
+      if (charId === 'fatima' && !this.arc2Flags.fish2 && Math.hypot(x - z.props.fish2Shell.x, y - z.props.fish2Shell.y) < 165) {
+        this.arc2Flags.fish2 = true;
+        this._recordFishRescued('fish_2', z.props.fish2Shell);
+      }
+      if (charId === 'mikayla' && !this.arc2Flags.fish3 && Math.hypot(x - z.props.fish3Bubble.x, y - z.props.fish3Bubble.y) < 165) {
+        this.arc2Flags.fish3 = true;
+        this._recordFishRescued('fish_3', z.props.fish3Bubble);
+      }
+    }
+
+    // 4. Sunken Palace: Clam Gate + Tide Turtle 3-cycle calm battle
+    if (this.zoneId === 'sunken_palace') {
+      const cg = z.props.clamGate;
+      if (!this.arc2Flags.clamAwake && charId === 'fatima' && Math.hypot(x - cg.x, y - cg.y) < 190) {
+        this.arc2Flags.clamAwake = true;
+        this.stage = Math.max(this.stage, 6);
+        this.audio.playSFX('puzzle_solve');
+        this.renderer.spawnSparkles(cg.x, cg.y, '#90E0EF', 26);
+        this.playDialogue('clam_awake');
+        this.persistSave();
+      }
+      const tp = z.props.turtle;
+      if (this.arc2Flags.clamAwake && !this.turtleState.sleeping && Math.hypot(x - tp.x, y - tp.y) < 250) {
+        if (this.turtleState.step === 'light' && charId === 'kana') {
+          this.turtleState.step = 'bloom';
+          this.audio.playSFX('puzzle_solve');
+          this.renderer.spawnSparkles(tp.x, tp.y - 20, '#FFF3B0', 22);
+          if (this.turtleState.hits === 0) this.playDialogue('turtle_light_ok');
+        } else if (this.turtleState.step === 'bloom' && charId === 'mikayla') {
+          this.turtleState.hits += 1;
+          this.renderer.spawnSparkles(tp.x, tp.y - 20, '#FFD6E0', 26);
+          if (this.turtleState.hits >= 3) {
+            this.turtleState.sleeping = true;
+            this.arc2Flags.turtleCalmed = true;
+            this.stage = Math.max(this.stage, 7);
+            this.audio.playSFX('puzzle_solve');
+            this.unlockSticker('tide_turtle');
+            this.playDialogue('turtle_calmed');
+            this.persistSave();
+          } else {
+            this.turtleState.step = 'shield';
+            this.turtleState.telegraph = 2.0;
+            this.onToast(`Penyu Arus mulai tenang (${this.turtleState.hits}/3)!`);
+          }
+        }
+      }
+    }
+
+    // 5. Mirror Lake: 5-sister finale for Crystal of Memories
+    if (this.zoneId === 'mirror_lake' && !this.arc2Flags.crystalFreed) {
+      const ac = z.props.altarCenter;
+      if (Math.hypot(x - ac.x, y - ac.y) < 390) {
+        if (this.mirrorState.phase === 'insight' && charId === 'aisy') {
+          this.mirrorState.sequenceVisible = true;
+          this.audio.playSFX('puzzle_solve');
+          this.onToast('Aktifkan cermin sesuai urutan: 1 → 2 → 3 → 4!');
+        } else if (this.mirrorState.phase === 'bubbles' && charId === 'fatima') {
+          this.mirrorState.bubblesDone = true;
+          this.mirrorState.phase = 'vines';
+          this.audio.playSFX('puzzle_solve');
+          this.renderer.spawnSparkles(ac.x, ac.y - 20, '#72EFDD', 36);
+          this.playDialogue('mirror_bubbles_done');
+        } else if (this.mirrorState.phase === 'vines' && charId === 'mikayla') {
+          this.mirrorState.vinesDone = true;
+          this.mirrorState.phase = 'light';
+          this.audio.playSFX('puzzle_solve');
+          this.renderer.spawnSparkles(ac.x, ac.y - 20, '#FFD6E0', 36);
+          this.playDialogue('mirror_vines_done');
+        } else if (this.mirrorState.phase === 'light' && charId === 'kana' && Math.hypot(x - ac.x, y - (ac.y + 92)) < 150) {
+          this._completeMirrorFinale();
+        }
+      }
+    }
+  }
+
+  _recordFishRescued(dialogueKey, pos) {
+    this.arc2Flags.fishRescued = [this.arc2Flags.fish1, this.arc2Flags.fish2, this.arc2Flags.fish3].filter(Boolean).length;
+    this.audio.playSFX('puzzle_solve');
+    this.renderer.spawnSparkles(pos.x, pos.y - 16, '#72EFDD', 24);
+    this.playDialogue(dialogueKey, () => {
+      if (this.arc2Flags.fishRescued >= 3 && !this.arc2Flags.pearlKey) {
+        this.arc2Flags.pearlKey = true;
+        this.stage = Math.max(this.stage, 5);
+        this.unlockSticker('lumi_fish');
+        this.playDialogue('fish_complete');
+      }
+    });
+    this.persistSave();
+  }
+
+  _completeMirrorFinale() {
+    this.mirrorState.phase = 'done';
+    this.arc2Flags.crystalFreed = true;
+    this.stage = 8;
+    this.audio.playSFX('shatter');
+    this.audio.playBGM('crystal_lake');
+    this.cam.shake = 10;
+    const ac = this.getCurrentZone().props.altarCenter;
+    this.renderer.spawnWave(ac.x, ac.y - 30, 380, '#CCF8FF', 14);
+    this.renderer.spawnSparkles(ac.x, ac.y - 30, '#FFE066', 44);
+    this.unlockSticker('crystal_memory');
+    this._maybeShowChapter('epilog_2');
+    this.playDialogue('mirror_freed', () => {
+      this.playDialogue('mirror_resolution', () => this.persistSave());
+    });
+  }
+
+  _recordSquirrelRescued(dialogueKey, pos) {
+    this.flags.squirrelsRescued = [this.flags.sq1, this.flags.sq2, this.flags.sq3].filter(Boolean).length;
+    this.audio.playSFX('puzzle_solve');
+    this.renderer.spawnSparkles(pos.x, pos.y - 16, '#FFE066', 24);
+    this.playDialogue(dialogueKey, () => {
+      if (this.flags.squirrelsRescued >= 3 && !this.flags.bridgeSeed) {
+        this.flags.bridgeSeed = true;
+        this.unlockSticker('squirrels');
+        this.playDialogue('squirrels_complete');
+      }
+    });
+    this.persistSave();
+  }
+
+  _completeAltarFinale() {
+    this.altarState.phase = 'done';
+    this.flags.forestHealed = true;
+    this.stage = 8;
+    this.audio.playSFX('shatter');
+    this.audio.playBGM('resolution');
+    this.cam.shake = 10;
+    const ac = this.getCurrentZone().props.altarCenter;
+    this.renderer.spawnWave(ac.x, ac.y - 30, 380, '#FFF3B0', 14);
+    this.renderer.spawnSparkles(ac.x, ac.y - 30, '#FFE066', 44);
+    this.unlockSticker('sylvain');
+    this._maybeShowChapter('epilog');
+    this.playDialogue('altar_freed', () => {
+      this.playDialogue('resolution_sylvain', () => {
+        this.flags.sylvainGreeted = true;
+        this.persistSave();
+      });
+    });
+  }
+
+  _computeInteractTarget() {
+    const z = this.getCurrentZone();
+    const l = this.party.leader;
+    const d = (x, y) => Math.hypot(l.x - x, l.y - y);
+
+    // Scenic Sketch viewpoint stone (Ogu-style watercolor drawing!)
+    if (z.props?.sketchSpot && !this.sketches.includes(z.props.sketchSpot.id)) {
+      const sp = z.props.sketchSpot;
+      if (d(sp.x, sp.y) < 95) {
+        return {
+          x: sp.x, y: sp.y, label: `🎨 ${sp.label}`,
+          onInteract: () => this.unlockSketch(sp.id, sp.x, sp.y)
+        };
+      }
+    }
+
+    if (this.arcId === 'arc-02') {
+      return this._computeArc2InteractTarget(z, d);
+    }
+
+    if (this.zoneId === 'forgotten_entrance') {
+      if (!this.flags.pipMet && d(z.props.pip.x, z.props.pip.y) < 120) {
+        return {
+          x: z.props.pip.x, y: z.props.pip.y, label: 'Bicara Pip',
+          onInteract: () => {
+            this.flags.pipMet = true;
+            this.unlockSticker('pip');
+            this.playDialogue('pip_met');
+          }
+        };
+      }
+    }
+
+    if (this.zoneId === 'whispering_woods') {
+      if (!this.flags.hasGear && d(z.props.shrine.x, z.props.shrine.y) < 115) {
+        return {
+          x: z.props.shrine.x, y: z.props.shrine.y, label: 'Ambil Benda Ajaib',
+          onInteract: () => {
+            this.flags.hasGear = true;
+            this.audio.playSFX('puzzle_solve');
+            this.renderer.spawnSparkles(z.props.shrine.x, z.props.shrine.y - 16, '#FFE066', 32);
+            this.playDialogue('gear_found');
+            this.persistSave();
+          }
+        };
+      }
+    }
+
+    if (this.zoneId === 'fairy_meadow') {
+      if (d(z.props.luma.x, z.props.luma.y) < 105) {
+        return {
+          x: z.props.luma.x, y: z.props.luma.y, label: 'Bicara Luma',
+          onInteract: () => this.playDialogue('fairy_enter')
+        };
+      }
+    }
+
+    if (this.zoneId === 'old_tree_village') {
+      if (!this.flags.rootGateAwake && d(z.props.rootGate.x, z.props.rootGate.y) < 130) {
+        return {
+          x: z.props.rootGate.x, y: z.props.rootGate.y, label: 'Akar Penjaga',
+          onInteract: () => {
+            this.flags.rootGateHinted = true;
+            this.playDialogue('root_gate_hint');
+          }
+        };
+      }
+      if (d(z.props.oki.x, z.props.oki.y) < 120) {
+        return {
+          x: z.props.oki.x, y: z.props.oki.y, label: 'Kakek Oki',
+          onInteract: () => {
+            this.flags.okiMet = true;
+            this.playDialogue(this.flags.squirrelsRescued >= 3 ? 'squirrels_complete' : 'oki_meet');
+          }
+        };
+      }
+    }
+
+    if (this.zoneId === 'broken_bridge_altar') {
+      if (this.boarState.sleeping && this.altarState.phase === 'insight' && this.altarState.sequenceVisible) {
+        for (const p of z.props.pillars) {
+          if (!this.altarState.litPillars.includes(p.id) && d(p.x, p.y) < 95) {
+            return {
+              x: p.x, y: p.y, label: `Pilar ${p.id}`,
+              onInteract: () => {
+                const expected = this.altarState.litPillars.length + 1;
+                if (p.id === expected) {
+                  this.altarState.litPillars.push(p.id);
+                  this.audio.playSFX('puzzle_solve');
+                  this.renderer.spawnSparkles(p.x, p.y - 40, '#FFE066', 20);
+                  if (this.altarState.litPillars.length === 4) {
+                    this.altarState.phase = 'winds';
+                    this.altarState.windTelegraph = 2.2;
+                    this.playDialogue('altar_pillars_done');
+                  }
+                } else {
+                  this.audio.playSFX('bounce');
+                  this.onToast(`Coba Pilar nomor ${expected} dulu, ya!`);
+                }
+              }
+            };
+          }
+        }
+      }
+
+      if (this.flags.forestHealed && d(z.props.campfire.x, z.props.campfire.y) < 115) {
+        return {
+          x: z.props.campfire.x, y: z.props.campfire.y, label: 'Istirahat Kemah',
+          onInteract: () => {
+            this.stage = 9;
+            this.flags.arcCompleted = true;
+            this.persistSave();
+            this.playDialogue('campfire_cliffhanger', () => {
+              this.mode = 'CLIFFHANGER';
+              this.onShowCliffhanger();
+              this.emitHUD();
+            });
+          }
+        };
+      }
+    }
+
+    return null;
+  }
+
+  _computeArc2InteractTarget(z, d) {
+    if (this.zoneId === 'moonlight_shore') {
+      if (d(z.props.marina.x, z.props.marina.y) < 120) {
+        return {
+          x: z.props.marina.x, y: z.props.marina.y, label: 'Bicara Marina',
+          onInteract: () => {
+            this.arc2Flags.marinaMet = true;
+            this.unlockSticker('marina');
+            this.playDialogue('marina_meet');
+          }
+        };
+      }
+    }
+    if (this.zoneId === 'mermaids_garden' && d(z.props.coralina.x, z.props.coralina.y) < 125) {
+      return {
+        x: z.props.coralina.x, y: z.props.coralina.y, label: 'Ratu Coralina',
+        onInteract: () => this.playDialogue(this.arc2Flags.fishRescued >= 3 ? 'fish_complete' : 'garden_enter')
+      };
+    }
+    if (this.zoneId === 'sunken_palace' && !this.arc2Flags.clamAwake && d(z.props.clamGate.x, z.props.clamGate.y) < 130) {
+      return {
+        x: z.props.clamGate.x, y: z.props.clamGate.y, label: 'Kerang Penjaga',
+        onInteract: () => {
+          this.arc2Flags.clamHinted = true;
+          this.playDialogue('clam_hint');
+        }
+      };
+    }
+    if (this.zoneId === 'mirror_lake') {
+      if (!this.arc2Flags.crystalFreed && this.mirrorState.phase === 'insight' && this.mirrorState.sequenceVisible) {
+        for (const p of z.props.mirrors) {
+          if (!this.mirrorState.litMirrors.includes(p.id) && d(p.x, p.y) < 95) {
+            return {
+              x: p.x, y: p.y, label: `Cermin ${p.id}`,
+              onInteract: () => {
+                const expected = this.mirrorState.litMirrors.length + 1;
+                if (p.id === expected) {
+                  this.mirrorState.litMirrors.push(p.id);
+                  this.audio.playSFX('puzzle_solve');
+                  this.renderer.spawnSparkles(p.x, p.y - 40, '#CCF8FF', 20);
+                  if (this.mirrorState.litMirrors.length === 4) {
+                    this.mirrorState.phase = 'waves';
+                    this.mirrorState.windTelegraph = 2.2;
+                    this.playDialogue('mirrors_done');
+                  }
+                } else {
+                  this.audio.playSFX('bounce');
+                  this.onToast(`Coba Cermin nomor ${expected} dulu, ya!`);
+                }
+              }
+            };
+          }
+        }
+      }
+      if (this.arc2Flags.crystalFreed && d(z.props.campfire.x, z.props.campfire.y) < 115) {
+        return {
+          x: z.props.campfire.x, y: z.props.campfire.y, label: 'Kemah Bulan',
+          onInteract: () => {
+            this.stage = 9;
+            this.arc2Flags.arcCompleted = true;
+            this.persistSave();
+            this.playDialogue('mirror_cliffhanger', () => {
+              this.mode = 'CLIFFHANGER';
+              this.onShowCliffhanger();
+              this.emitHUD();
+            });
+          }
+        };
+      }
+    }
+    return null;
+  }
+
+  _computeSmartHint() {
+    if (this.arcId === 'arc-02') {
+      if (this.zoneId === 'moonlight_shore') return { char: 'kana', icon: '✨' };
+      if (this.zoneId === 'floating_islands') return { char: 'aisy', icon: '🧭' };
+      if (this.zoneId === 'mermaids_garden') {
+        const nextIdx = this.arc2Flags.corals.findIndex((s) => s !== 'bloom');
+        if (nextIdx >= 0) return this.arc2Flags.corals[nextIdx] === 'mist' ? { char: 'kana', icon: '✨' } : { char: 'mikayla', icon: '🌸' };
+        if (!this.arc2Flags.fish1) return { char: 'aisy', icon: '🧭' };
+        if (!this.arc2Flags.fish2) return { char: 'fatima', icon: '🔔' };
+        if (!this.arc2Flags.fish3) return { char: 'mikayla', icon: '🌸' };
+        return { char: 'aisy', icon: '➡️' };
+      }
+      if (this.zoneId === 'sunken_palace') {
+        if (!this.arc2Flags.clamAwake) return this.party.leader.x > 500 ? { char: 'fatima', icon: '🔔' } : { char: 'salma', icon: '🛡️' };
+        if (!this.turtleState.sleeping) {
+          if (this.turtleState.step === 'shield') return { char: 'salma', icon: '🛡️' };
+          if (this.turtleState.step === 'light') return { char: 'kana', icon: '✨' };
+          return { char: 'mikayla', icon: '🌸' };
+        }
+        return { char: 'aisy', icon: '➡️' };
+      }
+      if (this.zoneId === 'mirror_lake') {
+        if (!this.arc2Flags.crystalFreed) {
+          if (this.mirrorState.phase === 'insight') return { char: 'aisy', icon: '🧭' };
+          if (this.mirrorState.phase === 'waves') return { char: 'salma', icon: '🛡️' };
+          if (this.mirrorState.phase === 'bubbles') return { char: 'fatima', icon: '🔔' };
+          if (this.mirrorState.phase === 'vines') return { char: 'mikayla', icon: '🌸' };
+          return { char: 'kana', icon: '✨' };
+        }
+        return { char: 'kana', icon: '🔥' };
+      }
+    }
+    if (this.zoneId === 'forgotten_entrance') return { char: 'kana', icon: '✨' };
+    if (this.zoneId === 'whispering_woods') return { char: 'aisy', icon: '🧭' };
+    if (this.zoneId === 'fairy_meadow') {
+      const nextIdx = this.flags.lotuses.findIndex((s) => s !== 'bloom');
+      if (nextIdx >= 0) return this.flags.lotuses[nextIdx] === 'mist' ? { char: 'kana', icon: '✨' } : { char: 'mikayla', icon: '🌸' };
+      return { char: 'mikayla', icon: '➡️' };
+    }
+    if (this.zoneId === 'old_tree_village') {
+      if (!this.flags.rootGateAwake) return this.party.leader.x > 490 ? { char: 'fatima', icon: '🔔' } : { char: 'salma', icon: '🛡️' };
+      if (!this.flags.sq1) return { char: 'aisy', icon: '🧭' };
+      if (!this.flags.sq2) return { char: 'fatima', icon: '🔔' };
+      if (!this.flags.sq3) return { char: 'mikayla', icon: '🌸' };
+      return { char: 'aisy', icon: '➡️' };
+    }
+    if (this.zoneId === 'broken_bridge_altar') {
+      if (!this.flags.bridgeBuilt) return { char: 'mikayla', icon: '🌸' };
+      if (!this.boarState.sleeping) {
+        if (this.boarState.step === 'shield') return { char: 'salma', icon: '🛡️' };
+        if (this.boarState.step === 'light') return { char: 'kana', icon: '✨' };
+        return { char: 'mikayla', icon: '🌸' };
+      }
+      if (!this.flags.forestHealed) {
+        if (this.altarState.phase === 'insight') return { char: 'aisy', icon: '🧭' };
+        if (this.altarState.phase === 'winds') return { char: 'salma', icon: '🛡️' };
+        if (this.altarState.phase === 'fireflies') return { char: 'fatima', icon: '🔔' };
+        if (this.altarState.phase === 'vines') return { char: 'mikayla', icon: '🌸' };
+        return { char: 'kana', icon: '✨' };
+      }
+      return { char: 'kana', icon: '🔥' };
+    }
+    return { char: 'aisy', icon: '✨' };
+  }
+
+  _resolveCollision(tx, ty, radius) {
+    const z = this.getCurrentZone();
+    let x = Math.max(radius + 14, Math.min(z.width - radius - 14, tx));
+    let y = Math.max(radius + 14, Math.min(z.height - radius - 14, ty));
+    const boxes = [...(z.walls || [])];
+
+    if (this.zoneId === 'old_tree_village' && !this.flags.rootGateAwake) {
+      const rg = z.props.rootGate;
+      boxes.push({ x: rg.x - rg.w / 2, y: rg.y - rg.h / 2, w: rg.w, h: rg.h });
+    }
+    if (this.zoneId === 'sunken_palace' && !this.arc2Flags.clamAwake) {
+      const cg = z.props.clamGate;
+      boxes.push({ x: cg.x - cg.w / 2, y: cg.y - cg.h / 2, w: cg.w, h: cg.h });
+    }
+    if (this.zoneId === 'moonlight_shore' && z.river) {
+      const { x: rx, w: rw } = z.river;
+      const br = z.props.bridgeRect;
+      if (x + radius > rx && x - radius < rx + rw) {
+        const onBridge = this.arc2Flags.beaconLit && y >= br.y && y <= br.y + br.h;
+        if (!onBridge) {
+          if (Math.abs(x - rx) < Math.abs(x - (rx + rw))) x = Math.min(x, rx - radius);
+          else x = Math.max(x, rx + rw + radius);
+        }
+      }
+    }
+    if (this.zoneId === 'mermaids_garden' && z.river) {
+      const { x: rx, w: rw } = z.river;
+      if (x + radius > rx && x - radius < rx + rw) {
+        const onPad = z.props.lotuses.some((lot, idx) =>
+          this.arc2Flags.corals[idx] === 'bloom' && Math.hypot(x - lot.x, y - lot.y) <= lot.r + 8
+        );
+        if (!onPad) {
+          if (Math.abs(x - rx) < Math.abs(x - (rx + rw))) x = Math.min(x, rx - radius);
+          else x = Math.max(x, rx + rw + radius);
+        }
+      }
+    }
+    if (this.zoneId === 'broken_bridge_altar') {
+      if (!this.flags.bridgeBuilt) {
+        boxes.push({ x: 0, y: z.chasm.y, w: z.width, h: z.chasm.h });
+      } else {
+        const bx = z.props.bridgeSpot.x;
+        boxes.push({ x: 0, y: z.chasm.y, w: bx - 72, h: z.chasm.h });
+        boxes.push({ x: bx + 72, y: z.chasm.y, w: z.width - (bx + 72), h: z.chasm.h });
+      }
+      if (!this.boarState.sleeping) {
+        const tb = z.props.thornBarrier;
+        boxes.push({ x: tb.x - tb.w / 2, y: tb.y - tb.h / 2, w: tb.w, h: tb.h });
+      }
+    }
+
+    if (this.zoneId === 'fairy_meadow') {
+      const { x: rx, w: rw } = z.river;
+      if (x + radius > rx && x - radius < rx + rw) {
+        const onPad = z.props.lotuses.some((lot, idx) =>
+          this.flags.lotuses[idx] === 'bloom' && Math.hypot(x - lot.x, y - lot.y) <= lot.r + 8
+        );
+        if (!onPad) {
+          if (Math.abs(x - rx) < Math.abs(x - (rx + rw))) x = Math.min(x, rx - radius);
+          else x = Math.max(x, rx + rw + radius);
+        }
+      }
+    }
+
+    for (const b of boxes) {
+      const nearestX = Math.max(b.x, Math.min(x, b.x + b.w));
+      const nearestY = Math.max(b.y, Math.min(y, b.y + b.h));
+      const dx = x - nearestX;
+      const dy = y - nearestY;
+      const dist = Math.hypot(dx, dy);
+      if (dist < radius && dist > 0.0001) {
+        x += (dx / dist) * (radius - dist);
+        y += (dy / dist) * (radius - dist);
+      } else if (dist === 0) {
+        y = b.y - radius;
+      }
+    }
+    return { x, y };
+  }
+
+  _getMoveVector() {
+    let mx = this.joyVec.x;
+    let my = this.joyVec.y;
+    if (this.keys.has('KeyA') || this.keys.has('ArrowLeft')) mx -= 1;
+    if (this.keys.has('KeyD') || this.keys.has('ArrowRight')) mx += 1;
+    if (this.keys.has('KeyW') || this.keys.has('ArrowUp')) my -= 1;
+    if (this.keys.has('KeyS') || this.keys.has('ArrowDown')) my += 1;
+
+    if (Math.hypot(mx, my) > 0.08) { this.tapTarget = null; return { x: mx, y: my }; }
+    if (this.tapTarget) {
+      const dx = this.tapTarget.x - this.party.leader.x;
+      const dy = this.tapTarget.y - this.party.leader.y;
+      const dist = Math.hypot(dx, dy);
+      if (dist < 14) { this.tapTarget = null; return { x: 0, y: 0 }; }
+      return { x: dx / dist, y: dy / dist };
+    }
+    return { x: 0, y: 0 };
+  }
+
+  update(dt) {
+    this.elapsedTime += dt;
+    this.renderer.updateFX(dt, this.elapsedTime);
+    this.dialogue.update(dt);
+
+    if (this.transition) {
+      if (this.transition.phase === 'out') {
+        this.transition.alpha += dt * 3.2;
+        if (this.transition.alpha >= 1) {
+          this.transition.alpha = 1;
+          this.transition.callback?.();
+          this.transition.phase = 'in';
+        }
+      } else {
+        this.transition.alpha -= dt * 2.8;
+        if (this.transition.alpha <= 0) {
+          this.transition.alpha = 0;
+          this.transition = null;
+        }
+      }
+      this.fadeAlpha = this.transition ? this.transition.alpha : 0;
+    }
+
+    if (this.mode === 'TITLE' || this.mode === 'PROLOGUE') {
+      this.party.members.forEach((m) => { m.animTime += dt * 2.2; });
+      const z = this.getCurrentZone();
+      this.cam.x = z.props.pip.x + Math.sin(this.elapsedTime * 0.25) * 45;
+      this.cam.y = z.props.pip.y + 130 + Math.cos(this.elapsedTime * 0.2) * 18;
+      return;
+    }
+
+    if (this.mode !== 'PLAYING') return;
+
+    if (this.portalCooldown > 0) this.portalCooldown = Math.max(0, this.portalCooldown - dt);
+
+    const canMove = !this.dialogue.isActive();
+    const mv = canMove ? this._getMoveVector() : { x: 0, y: 0 };
+    const { moved, healed, spawnDust } = this.party.update(dt, mv.x, mv.y, (x, y, r) => this._resolveCollision(x, y, r));
+
+    if (moved) {
+      this.audio.playSFX('footstep');
+      if (spawnDust) this.renderer.spawnDust(this.party.leader.x, this.party.leader.y);
+      this.idleTimer = 0;
+      this.pipHelper.active = false;
+    } else if (canMove) {
+      this.idleTimer += dt;
+      if (this.idleTimer >= 15 && !this.pipHelper.active) {
+        this.pipHelper.active = true;
+        this.pipHelper.x = this.party.leader.x + 56;
+        this.pipHelper.y = this.party.leader.y - 10;
+        this.audio.playSFX('button');
+      }
+    }
+
+    if (healed) {
+      this.audio.playSFX('heal');
+      this.renderer.spawnSparkles(this.party.leader.x, this.party.leader.y - 20, '#FFADAD', 14);
+    }
+
+    if (canMove) this._updateZoneTriggers(dt);
+
+    const z = this.getCurrentZone();
+    const halfW = (this.renderer.width / 2) / this.renderer.scale;
+    const halfH = (this.renderer.height / 2) / this.renderer.scale;
+    const targetX = Math.max(halfW, Math.min(Math.max(halfW, z.width - halfW), this.party.leader.x));
+    const targetY = Math.max(halfH, Math.min(Math.max(halfH, z.height - halfH), this.party.leader.y - 18));
+    this.cam.x += (targetX - this.cam.x) * Math.min(1, dt * 6.5);
+    this.cam.y += (targetY - this.cam.y) * Math.min(1, dt * 6.5);
+
+    if (this.cam.shake > 0) {
+      this.cam.shake = Math.max(0, this.cam.shake - dt * 24);
+      this.cam.shakeX = (Math.random() - 0.5) * this.cam.shake * 2;
+      this.cam.shakeY = (Math.random() - 0.5) * this.cam.shake * 2;
+    } else {
+      this.cam.shakeX = 0; this.cam.shakeY = 0;
+    }
+
+    this.interactTarget = canMove ? this._computeInteractTarget() : null;
+    const hint = this._computeSmartHint();
+    this.currentHintChar = hint.char;
+    this.pipHelper.icon = hint.icon;
+    if (this.pipHelper.active) {
+      this.pipHelper.x += (this.party.leader.x + 54 - this.pipHelper.x) * Math.min(1, dt * 4);
+      this.pipHelper.y += (this.party.leader.y - 8 - this.pipHelper.y) * Math.min(1, dt * 4);
+    }
+
+    this.hudThrottle += dt;
+    if (this.hudThrottle >= 0.12) { this.hudThrottle = 0; this.emitHUD(); }
+  }
+
+  _updateZoneTriggers(dt) {
+    if (this.arcId === 'arc-02') {
+      this._updateArc2Triggers(dt);
+      return;
+    }
+    const z = this.getCurrentZone();
+    const l = this.party.leader;
+
+    if (this.zoneId === 'whispering_woods' && this.portalCooldown <= 0) {
+      if (Math.hypot(l.x - z.props.loopTop.x, l.y - z.props.loopTop.y) < z.props.loopTop.r ||
+          Math.hypot(l.x - z.props.loopBottom.x, l.y - z.props.loopBottom.y) < z.props.loopBottom.r) {
+        this.portalCooldown = 1.0;
+        this.audio.playSFX('wind');
+        this.party.resetFormation(580, 480, 'right', { width: z.width, height: z.height });
+        if (!this.flags.mazeLoopWarned) {
+          this.flags.mazeLoopWarned = true;
+          this.playDialogue('maze_loop');
+        }
+      }
+      if (Math.hypot(l.x - z.props.portalExit.x, l.y - z.props.portalExit.y) < z.props.portalExit.r) {
+        this.enterZone('fairy_meadow', 245, 450, 'right');
+      }
+    }
+
+    if (this.zoneId === 'fairy_meadow' && this.portalCooldown <= 0 &&
+        Math.hypot(l.x - z.props.portalExit.x, l.y - z.props.portalExit.y) < z.props.portalExit.r) {
+      this.enterZone('old_tree_village', 245, 510, 'right');
+    }
+
+    if (this.zoneId === 'old_tree_village') {
+      this.windClock += dt;
+      this.windActive = !this.flags.rootGateAwake && (this.windClock % 3.6) < 2.2;
+      const wz = z.props.windZone;
+      if (this.windActive && l.x > wz.x && l.x < wz.x + wz.w && l.y > wz.y && l.y < wz.y + wz.h) {
+        if (!this.party.isShielded() && !this.party.isBouncing() && this.party.triggerBounce(-1, 0)) {
+          this.audio.playSFX('bounce');
+          this.cam.shake = 5;
+        }
+      }
+      if (this.flags.squirrelsRescued >= 3 && this.portalCooldown <= 0 &&
+          Math.hypot(l.x - z.props.eastGate.x, l.y - z.props.eastGate.y) < z.props.eastGate.r) {
+        this.enterZone('broken_bridge_altar', 700, 1460, 'up');
+      }
+    }
+
+    if (this.zoneId === 'broken_bridge_altar') {
+      const bp = z.props.boar;
+      if (this.flags.bridgeBuilt && !this.flags.boarIntroShown && l.y < 1140) {
+        this.flags.boarIntroShown = true;
+        this.playDialogue('boar_intro');
+      }
+      if (this.flags.boarIntroShown && !this.boarState.sleeping && this.boarState.step === 'shield') {
+        this.boarState.telegraph -= dt;
+        if (this.boarState.telegraph <= 0) {
+          this.boarState.telegraph = 2.4;
+          if (Math.hypot(l.x - bp.x, l.y - bp.y) < 260) {
+            if (this.party.isShielded()) {
+              this.boarState.step = 'light';
+              this.audio.playSFX('puzzle_solve');
+              this.renderer.spawnSparkles(l.x, l.y - 20, '#5BC0EB', 20);
+              if (this.boarState.hits === 0) this.playDialogue('boar_shield_ok');
+            } else if (!this.party.isBouncing() && this.party.triggerBounce(l.x - bp.x, l.y - bp.y)) {
+              this.audio.playSFX('bounce');
+              this.cam.shake = 6;
+            }
+          }
+        }
+      }
+
+      const ac = z.props.altarCenter;
+      if (this.boarState.sleeping && !this.flags.altarIntroShown && l.y < 640) {
+        this.flags.altarIntroShown = true;
+        this.playDialogue('altar_intro');
+      }
+      if (this.altarState.phase === 'winds') {
+        this.altarState.windTelegraph -= dt;
+        if (this.altarState.windTelegraph <= 0) {
+          this.altarState.windTelegraph = 2.5;
+          if (this.party.isShielded()) {
+            this.altarState.windHits += 1;
+            this.audio.playSFX('puzzle_solve');
+            this.renderer.spawnSparkles(l.x, l.y - 20, '#5BC0EB', 22);
+            if (this.altarState.windHits >= 2) {
+              this.altarState.phase = 'fireflies';
+              this.playDialogue('altar_winds_done');
+            } else {
+              this.onToast('Gelombang 1 tertangkis! Tahan 1 kali lagi!');
+            }
+          } else if (!this.party.isBouncing() && this.party.triggerBounce(l.x - ac.x, l.y - ac.y)) {
+            this.audio.playSFX('bounce');
+            this.cam.shake = 6;
+          }
+        }
+      }
+    }
+  }
+
+  _updateArc2Triggers(dt) {
+    const z = this.getCurrentZone();
+    const l = this.party.leader;
+
+    if (this.zoneId === 'moonlight_shore' && this.portalCooldown <= 0 && this.arc2Flags.beaconLit &&
+        Math.hypot(l.x - z.props.portalExit.x, l.y - z.props.portalExit.y) < z.props.portalExit.r) {
+      this.enterZone('floating_islands', 245, 480, 'right');
+    }
+    if (this.zoneId === 'floating_islands' && this.portalCooldown <= 0) {
+      if (Math.hypot(l.x - z.props.loopTop.x, l.y - z.props.loopTop.y) < z.props.loopTop.r ||
+          Math.hypot(l.x - z.props.loopBottom.x, l.y - z.props.loopBottom.y) < z.props.loopBottom.r) {
+        this.portalCooldown = 1.0;
+        this.audio.playSFX('wind');
+        this.party.resetFormation(580, 480, 'right', { width: z.width, height: z.height });
+        if (!this.arc2Flags.islandsLoopWarned) {
+          this.arc2Flags.islandsLoopWarned = true;
+          this.playDialogue('islands_loop');
+        }
+      }
+      if (Math.hypot(l.x - z.props.portalExit.x, l.y - z.props.portalExit.y) < z.props.portalExit.r) {
+        this.enterZone('mermaids_garden', 245, 480, 'right');
+      }
+    }
+    if (this.zoneId === 'mermaids_garden' && this.arc2Flags.fishRescued >= 3 && this.portalCooldown <= 0 &&
+        Math.hypot(l.x - z.props.portalExit.x, l.y - z.props.portalExit.y) < z.props.portalExit.r) {
+      this.enterZone('sunken_palace', 245, 510, 'right');
+    }
+    if (this.zoneId === 'sunken_palace') {
+      this.windClock += dt;
+      this.windActive = !this.arc2Flags.clamAwake && (this.windClock % 3.6) < 2.2;
+      const wz = z.props.windZone;
+      if (this.windActive && l.x > wz.x && l.x < wz.x + wz.w && l.y > wz.y && l.y < wz.y + wz.h) {
+        if (!this.party.isShielded() && !this.party.isBouncing() && this.party.triggerBounce(-1, 0)) {
+          this.audio.playSFX('bounce'); this.cam.shake = 5;
+        }
+      }
+      if (this.arc2Flags.clamAwake && !this.arc2Flags.turtleIntroShown && l.x > 800) {
+        this.arc2Flags.turtleIntroShown = true;
+        this.playDialogue('turtle_intro');
+      }
+      const tp = z.props.turtle;
+      if (this.arc2Flags.turtleIntroShown && !this.turtleState.sleeping && this.turtleState.step === 'shield') {
+        this.turtleState.telegraph -= dt;
+        if (this.turtleState.telegraph <= 0) {
+          this.turtleState.telegraph = 2.4;
+          if (Math.hypot(l.x - tp.x, l.y - tp.y) < 260) {
+            if (this.party.isShielded()) {
+              this.turtleState.step = 'light';
+              this.audio.playSFX('puzzle_solve');
+              this.renderer.spawnSparkles(l.x, l.y - 20, '#5BC0EB', 20);
+              if (this.turtleState.hits === 0) this.playDialogue('turtle_shield_ok');
+            } else if (!this.party.isBouncing() && this.party.triggerBounce(l.x - tp.x, l.y - tp.y)) {
+              this.audio.playSFX('bounce'); this.cam.shake = 6;
+            }
+          }
+        }
+      }
+      if (this.arc2Flags.turtleCalmed && this.portalCooldown <= 0 &&
+          Math.hypot(l.x - z.props.portalExit.x, l.y - z.props.portalExit.y) < z.props.portalExit.r) {
+        this.enterZone('mirror_lake', 700, 890, 'up');
+      }
+    }
+    if (this.zoneId === 'mirror_lake') {
+      const ac = z.props.altarCenter;
+      if (!this.arc2Flags.mirrorIntroShown && l.y < 760) {
+        this.arc2Flags.mirrorIntroShown = true;
+        this.playDialogue('mirror_intro');
+      }
+      if (this.mirrorState.phase === 'waves') {
+        this.mirrorState.windTelegraph -= dt;
+        if (this.mirrorState.windTelegraph <= 0) {
+          this.mirrorState.windTelegraph = 2.5;
+          if (this.party.isShielded()) {
+            this.mirrorState.windHits += 1;
+            this.audio.playSFX('puzzle_solve');
+            this.renderer.spawnSparkles(l.x, l.y - 20, '#5BC0EB', 22);
+            if (this.mirrorState.windHits >= 2) {
+              this.mirrorState.phase = 'bubbles';
+              this.playDialogue('mirror_waves_done');
+            } else {
+              this.onToast('Gelombang 1 tertangkis! Tahan 1 kali lagi!');
+            }
+          } else if (!this.party.isBouncing() && this.party.triggerBounce(l.x - ac.x, l.y - ac.y)) {
+            this.audio.playSFX('bounce'); this.cam.shake = 6;
+          }
+        }
+      }
+    }
+  }
+
+  emitHUD() {
+    let bossInfo = null;
+    if (this.zoneId === 'broken_bridge_altar' && this.mode === 'PLAYING') {
+      if (this.flags.boarIntroShown && !this.boarState.sleeping) {
+        bossInfo = { label: 'Bramble Boar', total: 3, done: this.boarState.hits };
+      } else if (this.boarState.sleeping && !this.flags.forestHealed) {
+        const phaseMap = { insight: 0, winds: 1, fireflies: 2, vines: 3, light: 3, done: 4 };
+        bossInfo = { label: 'Altar Sylvain', total: 4, done: phaseMap[this.altarState.phase] || 0 };
+      }
+    } else if (this.zoneId === 'sunken_palace' && this.mode === 'PLAYING' && this.arc2Flags.turtleIntroShown && !this.turtleState.sleeping) {
+      bossInfo = { label: 'Penyu Arus', total: 3, done: this.turtleState.hits };
+    } else if (this.zoneId === 'mirror_lake' && this.mode === 'PLAYING' && !this.arc2Flags.crystalFreed) {
+      const mMap = { insight: 0, waves: 1, bubbles: 2, vines: 3, light: 3, done: 4 };
+      bossInfo = { label: 'Crystal of Memories', total: 4, done: mMap[this.mirrorState.phase] || 0 };
+    }
+
+    this.onHUDUpdate({
+      arcId: this.arcId,
+      mode: this.mode,
+      dialogueActive: this.dialogue.isActive(),
+      leaderId: this.party.leaderId,
+      leaderMeta: this.party.getLeaderMeta(),
+      cooldown: this.party.cooldowns[this.party.leaderId] || 0,
+      hintChar: this.currentHintChar,
+      quest: this.getCurrentQuest(),
+      stickerCount: this.stickers.length,
+      sketchCount: this.sketches.length,
+      journalTotalCount: this.stickers.length + this.sketches.length,
+      interactLabel: this.interactTarget ? this.interactTarget.label : null,
+      bossInfo
+    });
+  }
+
+  render() {
+    this.renderer.render({
+      zone: this.getCurrentZone(),
+      cam: this.cam,
+      party: this.party,
+      flags: this.flags,
+      arc2Flags: this.arc2Flags,
+      sketches: this.sketches,
+      time: this.elapsedTime,
+      fadeAlpha: this.fadeAlpha,
+      pipHelper: this.pipHelper,
+      hintChar: this.pipHelper.icon,
+      interactTarget: this.dialogue.isActive() ? null : this.interactTarget,
+      windActive: this.windActive,
+      altarState: this.altarState,
+      boarState: this.boarState,
+      turtleState: this.turtleState,
+      mirrorState: this.mirrorState
+    });
+  }
+}

@@ -1,0 +1,604 @@
+{
+  "id": "arc-01",
+  "title": "The Secret of Whispering Woods",
+  "subtitle": "Rahasia Hutan Berbisik",
+  "startZone": "forgotten_entrance",
+  "startPosition": { "x": 700, "y": 715 },
+  "nextArc": {
+    "id": "arc-02",
+    "title": "Crystal Lake",
+    "message": "Bersambung ke Arc 2: The Mystery of Crystal Lake — Segera Hadir!"
+  },
+  "quests": [
+    {
+      "stage": 1,
+      "title": "Pintu Pohon Raksasa",
+      "objective": "Temui kelinci Pip pembawa liontin, lalu sentuhkan cahaya Kana ke Pintu Pohon Raksasa!",
+      "hintChar": "kana",
+      "targetZone": "forgotten_entrance",
+      "hintIcon": "✨"
+    },
+    {
+      "stage": 2,
+      "title": "Bisikan di Balik Ranting",
+      "objective": "Temukan 5 pusaka awal & nyalakan kompas Aisy untuk menyingkap jejak di 3 lorong.",
+      "hintChar": "aisy",
+      "targetZone": "whispering_woods",
+      "hintIcon": "🧭"
+    },
+    {
+      "stage": 3,
+      "title": "Jembatan Bunga Peri",
+      "objective": "Usir kabut ungu dengan Kana lalu mekarkan 3 teratai bersama Mikayla.",
+      "hintChar": "kana",
+      "targetZone": "fairy_meadow",
+      "hintIcon": "🌸"
+    },
+    {
+      "stage": 4,
+      "title": "Gerbang Desa Pohon Tua",
+      "objective": "Lindungi tim dengan Perisai Salma & bangunkan Akar Penjaga dengan lonceng Fatima.",
+      "hintChar": "salma",
+      "targetZone": "old_tree_village",
+      "hintIcon": "🛡️"
+    },
+    {
+      "stage": 5,
+      "title": "Tiga Anak Tupai",
+      "objective": "Temui Kakek Oki & selamatkan 3 anak tupai untuk memperoleh Benih Jembatan.",
+      "hintChar": "aisy",
+      "targetZone": "old_tree_village",
+      "hintIcon": "🐿️"
+    },
+    {
+      "stage": 6,
+      "title": "Jembatan Patah & Bramble Boar",
+      "objective": "Tumbuhkan jembatan bunga lalu tenangkan Bramble Boar yang panik (3 kali).",
+      "hintChar": "salma",
+      "targetZone": "broken_bridge_altar",
+      "hintIcon": "🐗"
+    },
+    {
+      "stage": 7,
+      "title": "Altar Empat Pilar",
+      "objective": "Bekerja sama berlima membebaskan Sylvain dari sangkar bayangan!",
+      "hintChar": "aisy",
+      "targetZone": "broken_bridge_altar",
+      "hintIcon": "🦌"
+    },
+    {
+      "stage": 8,
+      "title": "Ramalan Sang Penjaga",
+      "objective": "Dengarkan pesan Sylvain & istirahat bersama di api unggun kemah.",
+      "hintChar": "kana",
+      "targetZone": "broken_bridge_altar",
+      "hintIcon": "🔥"
+    },
+    {
+      "stage": 9,
+      "title": "Cahaya Menuju Crystal Lake",
+      "objective": "Arc 1 selesai! Lihat Peta 8 Wilayah di Buku Jurnal untuk petualangan berikutnya.",
+      "hintChar": "aisy",
+      "targetZone": "broken_bridge_altar",
+      "hintIcon": "🌟"
+    }
+  ],
+  "stickers": [
+    {
+      "id": "pip",
+      "name": "Pip si Kelinci Putih",
+      "subtitle": "Pembawa Liontin Cahaya",
+      "description": "Kelinci kecil berbulu lembut yang membawa Pendant of Light ke dunia manusia untuk memanggil lima anak pilihan.",
+      "hint": "Temui Pip di Pintu Masuk Hutan."
+    },
+    {
+      "id": "luma",
+      "name": "Peri Luma",
+      "subtitle": "Penjaga Padang Peri",
+      "description": "Peri cahaya di atas aliran sungai menuju Crystal Lake. Ia menceritakan kabar menyedihkan tentang The Eternal Shadow.",
+      "hint": "Temui Peri Luma di Fairy Meadow."
+    },
+    {
+      "id": "squirrels",
+      "name": "3 Anak Tupai",
+      "subtitle": "Penghuni Desa Pohon Tua",
+      "description": "Tiga tupai cilik yang terpisah saat kabut ungu menyelinap ke desa pepohonan. Kini mereka kembali ceria bersama Kakek Oki!",
+      "hint": "Selamatkan ketiga anak tupai di Old Tree Village."
+    },
+    {
+      "id": "boar",
+      "name": "Bramble Boar",
+      "subtitle": "Babi Hutan Ranting",
+      "description": "Penjaga lembah jembatan yang panik karena sulur bayangan. Setelah ditenangkan Mikayla, ia tertidur pulas di antara bunga.",
+      "hint": "Tenangkan Bramble Boar di dekat jembatan."
+    },
+    {
+      "id": "sylvain",
+      "name": "Sylvain",
+      "subtitle": "Guardian of the Woods",
+      "description": "Rusa raksasa bercahaya penjaga Hutan Berbisik. Ia mengenali cahaya hangat dari Kana dan menyebut bahwa kedatangan berlima telah lama dinantikan.",
+      "hint": "Bebaskan Sylvain di Altar 4 Pilar."
+    }
+  ],
+  "dialogues": {
+    "intro_opening": [
+      { "speaker": "narrator", "expression": "senang", "text": "Sinar matahari pagi menyelinap di sela dedaunan. Seekor kelinci putih kecil melompat sambil memeluk liontin keemasan." },
+      { "speaker": "fatima", "expression": "senang", "text": "Kelinci! Kelinci putih! Lampunya kelap-kelip!" },
+      { "speaker": "salma", "expression": "tegas", "text": "Hati-hati, Fatima! Jangan lari jauh-jauh, nanti jatuh. Ayo pegangan tangan!" },
+      { "speaker": "aisy", "expression": "penasaran", "text": "Tunggu... lihat pohon besar di depan itu. Ada pintu kayu di batangnya, padahal kemarin tidak ada di sini." },
+      { "speaker": "mikayla", "expression": "senang", "text": "Wah, kelincinya melambai! Seperti ngajak main!" },
+      { "speaker": "kana", "expression": "senang", "text": "Baa! Cahaya!" }
+    ],
+    "pip_met": [
+      { "speaker": "pip", "expression": "senang", "text": "Kalian akhirnya tiba! Pohon raksasa ini adalah gerbang menuju The Enchanted Wilds—dunia yang ratusan tahun tersembunyi dari manusia." },
+      { "speaker": "fatima", "expression": "penasaran", "text": "Pintu besar... bobo ya, Pip?" },
+      { "speaker": "pip", "expression": "penasaran", "text": "Iya, pintunya menunggu sentuhan hangat dari Liontin Cahaya. Aneh... liontin ini justru bersinar paling terang saat dekat Kana!" },
+      { "speaker": "aisy", "expression": "tegas", "text": "Ayo coba ketuk potret Kana di kiri atas, lalu gunakan tombol Cahaya di dekat Pintu Pohon Raksasa." }
+    ],
+    "door_open": [
+      { "speaker": "narrator", "expression": "kaget", "text": "Begitu jemari mungil Kana menyentuh liontin, cahaya keemasan mengalir di sepanjang urat kayu raksasa..." },
+      { "speaker": "kana", "expression": "kaget", "text": "Baa! Cahaya! Pintu buka!" },
+      { "speaker": "salma", "expression": "kaget", "text": "Eh?! Pintunya tertutup lagi di belakang kita! Semuanya tetap di dekatku, ya. Kita cari jalan pulang sama-sama." },
+      { "speaker": "pip", "expression": "penasaran", "text": "Jangan takut! Hutan sedang kehilangan cahaya kehidupannya. Jika kalian membantu membangunkan Guardian of the Woods, jalan pulang pasti terbuka." },
+      { "speaker": "mikayla", "expression": "senang", "text": "Kita jaga satu sama lain ya! Aku yakin hutan ini cuma sedang sedih." }
+    ],
+    "woods_enter": [
+      { "speaker": "narrator", "expression": "penasaran", "text": "Angin berbisik lembut membawa aroma pinus dan embun. Inilah Whispering Woods—hutan yang dahulu paling terang di seluruh negeri." },
+      { "speaker": "aisy", "expression": "penasaran", "text": "Di sebelah kanan kita ada Meja Cahaya berisi lima benda berkilau! Sepertinya hutan ini menyiapkan perlengkapan untuk membantu kita." },
+      { "speaker": "salma", "expression": "senang", "text": "Ayo kita periksa bersama dan tekan Aksi!" }
+    ],
+    "gear_found": [
+      { "speaker": "aisy", "expression": "senang", "text": "Enchanted Compass! Aku bisa merasakan jejak tersembunyi dan membaca simbol kuno dengan kompas ini." },
+      { "speaker": "salma", "expression": "tegas", "text": "Guardian Staff ini membuatku merasa kuat. Perisaiku siap menjaga kalian semua!" },
+      { "speaker": "mikayla", "expression": "senang", "text": "Blooming Charm-nya hangat sekali... seperti pelukan bunga matahari!" },
+      { "speaker": "fatima", "expression": "senang", "text": "Ting-ting! Lonceng bintang Fatima nyanyi!" },
+      { "speaker": "kana", "expression": "senang", "text": "Liontin cahaya ikut berdendang!" },
+      { "speaker": "aisy", "expression": "penasaran", "text": "Sekarang di depan ada 3 lorong yang tampak sama. Nyalakan Kompasku untuk mencari jejak cahaya Pip!" }
+    ],
+    "maze_loop": [
+      { "speaker": "mikayla", "expression": "kaget", "text": "Hihi, dedaunannya berputar lembut lalu mengantar kita balik ke persimpangan!" },
+      { "speaker": "aisy", "expression": "penasaran", "text": "Kabut hutan ini menipu mata. Aktifkan Pathfinder's Insight milikku supaya jejak emas Pip menyala!" }
+    ],
+    "maze_revealed": [
+      { "speaker": "aisy", "expression": "senang", "text": "Berhasil! Jejak emas Pip menuju ke lorong TENGAH! Hutan ini seakan menuntun langkah kita." }
+    ],
+    "fairy_enter": [
+      { "speaker": "narrator", "expression": "senang", "text": "Gemericik sungai jernih dan air terjun berkilau menyambut kelima anak di Fairy Meadow." },
+      { "speaker": "luma", "expression": "senang", "text": "Akhirnya ada cahaya baru di Padang Peri! Aku Peri Luma." },
+      { "speaker": "luma", "expression": "penasaran", "text": "Sejak The Eternal Shadow menyebar dari hutan terdalam, sungai mulai melambat dan jembatan teratai menuju Desa Pohon Tua pun layu tertutup kabut ungu." },
+      { "speaker": "kana", "expression": "tegas", "text": "Cahaya! Usir kabut!" },
+      { "speaker": "mikayla", "expression": "senang", "text": "Lalu aku akan menghangatkan bunganya supaya mekar lagi!" },
+      { "speaker": "luma", "expression": "senang", "text": "Di tiap kuncup teratai: pakai Cahaya Kana dulu untuk mengusir kabut, lalu Bunga Mikayla untuk memekarkannya, ya!" }
+    ],
+    "lotus_hint_bloom": [
+      { "speaker": "mikayla", "expression": "senang", "text": "Yey, kabutnya hilang! Ayo bangun, bunga cantik!" }
+    ],
+    "lotus_done": [
+      { "speaker": "luma", "expression": "senang", "text": "Indahnya... sudah lama sekali jembatan ini tidak mekar seperti ini! Di seberang sana, angin duri sedang menjaga gerbang Desa Pohon Tua. Hati-hati, ya!" }
+    ],
+    "village_border": [
+      { "speaker": "salma", "expression": "tegas", "text": "Angin durinya kencang sekali! Tenang, semuanya di belakangku—aktifkan Perisai Keberanianku untuk melintas dengan aman!" }
+    ],
+    "root_gate_hint": [
+      { "speaker": "root_gate", "expression": "penasaran", "text": "Hoaaam... sejak cahaya hutan melemah, mataku berat sekali... suara lonceng kecil siapa ya yang bisa membangunkanku?" },
+      { "speaker": "fatima", "expression": "senang", "text": "Ting-ting! Fatima bangunin akar bobo!" }
+    ],
+    "root_gate_awake": [
+      { "speaker": "root_gate", "expression": "senang", "text": "Oh! Nada lonceng itu terdengar seperti lagu lama yang dulu selalu bergema di hutan ini. Silakan masuk ke Desa Pohon Tua!" }
+    ],
+    "oki_meet": [
+      { "speaker": "oki", "expression": "senang", "text": "Hoo-hoo! Selamat datang, lima penjelajah cilik! Aku Kakek Oki, tetua Desa Pohon Tua." },
+      { "speaker": "aisy", "expression": "penasaran", "text": "Kakek Oki, kami tersesat masuk dari pintu pohon raksasa dan ingin membantu memulihkan cahaya hutan supaya bisa pulang." },
+      { "speaker": "oki", "expression": "penasaran", "text": "Untuk menemui Guardian of the Woods, kalian harus melewati Jembatan Patah di timur. Aku punya Benih Jembatan, namun tiga anak tupai kami menghilang saat kabut datang..." },
+      { "speaker": "oki", "expression": "senang", "text": "Tolong temukan mereka: satu di balik semak ilusi (Aisy), satu di lubang pohon (Fatima), dan satu lagi gemetar ketakutan (Mikayla)." }
+    ],
+    "squirrel_1": [
+      { "speaker": "aisy", "expression": "senang", "text": "Ketemu! Semak ilusinya terbuka—kamu aman sekarang, tupai kecil." },
+      { "speaker": "tupai", "expression": "senang", "text": "Cicit! Kakak Aisy pintar sekali!" }
+    ],
+    "squirrel_2": [
+      { "speaker": "fatima", "expression": "senang", "text": "Ting-ting! Tupai, ayo keluar!" },
+      { "speaker": "tupai", "expression": "senang", "text": "Cicit-cicit! Suara lonceng Fatima membuatku berani keluar!" }
+    ],
+    "squirrel_3": [
+      { "speaker": "mikayla", "expression": "senang", "text": "Sst, jangan takut lagi ya. Bayangannya sudah pergi. Ini bunga hangat untukmu." },
+      { "speaker": "tupai", "expression": "senang", "text": "Cicit! Hatiku jadi tenang lagi... terima kasih, Mikayla!" }
+    ],
+    "squirrels_complete": [
+      { "speaker": "oki", "expression": "senang", "text": "Hoo-hoo! Kebaikan kalian menghangatkan seluruh desa! Ini Benih Jembatan—tanam dan mekarkan di jurang Jembatan Patah." },
+      { "speaker": "oki", "expression": "tegas", "text": "Di seberang jembatan, Bramble Boar sedang panik karena sulur bayangan. Ia tidak jahat, hanya takut! Gerbang timur sudah terbuka untuk kalian." }
+    ],
+    "bridge_grow": [
+      { "speaker": "mikayla", "expression": "senang", "text": "Wah! Benih dari Kakek Oki tumbuh menjadi jembatan bunga yang kokoh!" }
+    ],
+    "boar_intro": [
+      { "speaker": "boar", "expression": "kaget", "text": "GROAAAR! Sulur ungu ini menusuk punggungku! Jangan dekat-dekat!" },
+      { "speaker": "mikayla", "expression": "penasaran", "text": "Lihat matanya... dia tidak mau menyakiti kita. Dia cuma kesakitan dan panik!" },
+      { "speaker": "salma", "expression": "tegas", "text": "Kalau begitu kita tolong dia dengan lembut, 3 kali berturut-turut: 1) Tahan hentakannya dengan Perisai Salma, 2) Luruhkan sulur dengan Cahaya Kana, 3) Tenangkan dengan Bunga Mikayla!" }
+    ],
+    "boar_shield_ok": [
+      { "speaker": "salma", "expression": "senang", "text": "Aman! Hentakannya tertahan! Sekarang giliran Cahaya Kana untuk meluruhkan sulur gelapnya!" }
+    ],
+    "boar_light_ok": [
+      { "speaker": "kana", "expression": "senang", "text": "Sulur pergi! Mikayla, peluk bunga!" }
+    ],
+    "boar_calmed": [
+      { "speaker": "boar", "expression": "senang", "text": "Zzz... wangi bunga yang hangat... terima kasih sudah menolongku, anak-anak baik..." },
+      { "speaker": "mikayla", "expression": "senang", "text": "Akhirnya dia bisa tidur pulas!" },
+      { "speaker": "aisy", "expression": "senang", "text": "Lihat ke utara—dinding duri terbuka! Altar Empat Pilar ada tepat di depan kita!" }
+    ],
+    "altar_intro": [
+      { "speaker": "narrator", "expression": "penasaran", "text": "Di tengah altar berlumut, sesosok rusa raksasa bertanduk cahaya terkurung di balik kristal bayangan yang berputar perlahan." },
+      { "speaker": "sylvain", "expression": "penasaran", "text": "Akhirnya... suara langkah kecil yang telah berabad-abad ditunggu hutan ini..." },
+      { "speaker": "aisy", "expression": "tegas", "text": "Kami akan membebaskanmu, Sylvain! Langkah 1: Nyalakan Kompasku untuk membaca urutan 4 Pilar Segel!" }
+    ],
+    "altar_pillars_done": [
+      { "speaker": "aisy", "expression": "senang", "text": "Keempat pilar menyala! Awas, kristal bayangannya mengirim gelombang angin gelap!" },
+      { "speaker": "salma", "expression": "tegas", "text": "Semua di belakangku! Perisai Keberanian—siap tangkis 2 gelombang!" }
+    ],
+    "altar_winds_done": [
+      { "speaker": "salma", "expression": "senang", "text": "Berhasil! Anginnya mereda! Sekarang giliran Fatima memanggil seluruh kunang-kunang hutan!" }
+    ],
+    "altar_fireflies_done": [
+      { "speaker": "fatima", "expression": "senang", "text": "Kunang-kunang! Bantu rusa cahaya! Mikayla, sambung bunganya!" }
+    ],
+    "altar_vines_done": [
+      { "speaker": "mikayla", "expression": "senang", "text": "Sulur bunga dan kunang-kunang sudah menyatu! Kana kecil, melangkahlah ke lingkaran emas dan pancarkan Ancient Light!" }
+    ],
+    "altar_freed": [
+      { "speaker": "narrator", "expression": "senang", "text": "Cahaya emas dari liontin Kana meledak hangat ke langit. Sangkar kristal bayangan pecah menjadi debu bintang yang perlahan sirna!" },
+      { "speaker": "kana", "expression": "senang", "text": "CAHAYAAA! Rusa bebas!" },
+      { "speaker": "sylvain", "expression": "senang", "text": "Setelah sekian lama... Hutan Berbisik kembali bernapas dalam sinar pagi!" }
+    ],
+    "resolution_sylvain": [
+      { "speaker": "sylvain", "expression": "senang", "text": "Lima anak telah datang tepat pada saat yang telah lama dinantikan oleh alam ini." },
+      { "speaker": "sylvain", "expression": "senang", "text": "Aisy yang cermat, Salma yang berani, Mikayla yang berhati lembut, dan Fatima sahabat alam—kekuatan sejati kalian adalah saling menjaga." },
+      { "speaker": "sylvain", "expression": "senang", "text": "Dan kamu, Kana kecil... ada gema dari The First Light di dalam liontinmu. Bahkan bayangan tertua pun suatu hari nanti akan mengingat cahaya itu." },
+      { "speaker": "kana", "expression": "senang", "text": "Hihihi! Cahaya hangat!" },
+      { "speaker": "aisy", "expression": "senang", "text": "Ayo kita istirahat sejenak di tenda dan api unggun kemah sebelum mencari tahu asal The Eternal Shadow!" }
+    ],
+    "campfire_cliffhanger": [
+      { "speaker": "narrator", "expression": "senang", "text": "Malam itu, api unggun menari tenang. Bintang-bintang berkumpul membentuk jalur cahaya menuju danau berkilau di utara." },
+      { "speaker": "sylvain", "expression": "senang", "text": "Terima kasih, wahai 5 penjaga kecil. Anak kecil ini membawa percikan Cahaya Pertama. Untuk menemukan jalan pulang, carilah Crystal of Memories di Crystal Lake." },
+      { "speaker": "salma", "expression": "tegas", "text": "Aisy, cek kompasmu. Tujuan kita berikutnya: Crystal Lake!" },
+      { "speaker": "aisy", "expression": "senang", "text": "Bersambung ke Arc 2: Crystal Lake — Segera Hadir!" }
+    ],
+    "sketch_entrance": [
+      { "speaker": "aisy", "expression": "senang", "text": "Selesai kusketsa! Lihat ukiran lima bintang ini... seolah menunggu kami datang." }
+    ],
+    "sketch_woods": [
+      { "speaker": "salma", "expression": "senang", "text": "Sketsa persimpangan sudah tersimpan! Dulu hutan ini pasti ramah sekali bagi para musafir." }
+    ],
+    "sketch_meadow": [
+      { "speaker": "mikayla", "expression": "senang", "text": "Air terjunnya cantik seperti lukisan! Luma bilang alirannya datang dari Danau Crystal Lake." }
+    ],
+    "sketch_village": [
+      { "speaker": "fatima", "expression": "senang", "text": "Ting-ting! Gambar lentera kunang-kunang!" }
+    ],
+    "sketch_altar": [
+      { "speaker": "kana", "expression": "senang", "text": "Rusa! Bintang! Cahaya!" },
+      { "speaker": "aisy", "expression": "penasaran", "text": "Sketsa Altar ini menyimpan misteri tentang Penjaga Pertama. Mari kita buka Buku Jurnal untuk melihat Peta 8 Wilayah!" }
+    ]
+  },
+  "zones": {
+    "forgotten_entrance": {
+      "id": "forgotten_entrance",
+      "name": "The Forgotten Entrance",
+      "subtitle": "Pintu Masuk Hutan",
+      "chapter": "bab_1",
+      "theme": "sunlit",
+      "bgm": "exploration",
+      "width": 1400,
+      "height": 900,
+      "spawn": { "x": 700, "y": 715 },
+      "walls": [
+        { "x": 0, "y": 0, "w": 1400, "h": 90 },
+        { "x": 0, "y": 830, "w": 1400, "h": 70 },
+        { "x": 0, "y": 0, "w": 90, "h": 900 },
+        { "x": 1310, "y": 0, "w": 90, "h": 900 },
+        { "x": 90, "y": 90, "w": 460, "h": 110 },
+        { "x": 850, "y": 90, "w": 460, "h": 110 }
+      ],
+      "paths": [
+        { "x": 700, "y": 510, "rx": 120, "ry": 310, "color": "#E6CFA4" },
+        { "x": 700, "y": 295, "rx": 240, "ry": 115, "color": "#EAD5AD" },
+        { "x": 510, "y": 520, "rx": 135, "ry": 60, "color": "#E5CFA3" }
+      ],
+      "grassPatches": [
+        { "x": 520, "y": 640, "count": 6 },
+        { "x": 880, "y": 635, "count": 6 },
+        { "x": 555, "y": 420, "count": 5 },
+        { "x": 865, "y": 430, "count": 5 },
+        { "x": 380, "y": 560, "count": 6 },
+        { "x": 1030, "y": 540, "count": 6 },
+        { "x": 450, "y": 350, "count": 5 },
+        { "x": 960, "y": 350, "count": 5 }
+      ],
+      "decor": [
+        { "type": "tree", "x": 210, "y": 270, "scale": 1.2 },
+        { "type": "tree", "x": 370, "y": 230, "scale": 1.05 },
+        { "type": "tree", "x": 1040, "y": 235, "scale": 1.1 },
+        { "type": "tree", "x": 1195, "y": 285, "scale": 1.2 },
+        { "type": "tree", "x": 180, "y": 530, "scale": 1.12 },
+        { "type": "tree", "x": 1215, "y": 550, "scale": 1.12 },
+        { "type": "tree", "x": 250, "y": 735, "scale": 1.05 },
+        { "type": "tree", "x": 1140, "y": 735, "scale": 1.05 },
+        { "type": "signpost", "x": 595, "y": 625, "scale": 1.0 },
+        { "type": "fairy_statue", "x": 965, "y": 395, "scale": 1.0 },
+        { "type": "bush", "x": 435, "y": 455, "scale": 1.05 },
+        { "type": "bush", "x": 975, "y": 495, "scale": 1.05 },
+        { "type": "rock", "x": 415, "y": 655, "scale": 1.0 },
+        { "type": "rock", "x": 1005, "y": 675, "scale": 0.95 },
+        { "type": "flowers", "x": 540, "y": 565, "scale": 1.15 },
+        { "type": "flowers", "x": 865, "y": 525, "scale": 1.15 },
+        { "type": "flowers", "x": 610, "y": 410, "scale": 1.0 },
+        { "type": "flowers", "x": 815, "y": 385, "scale": 1.05 },
+        { "type": "mushroom", "x": 470, "y": 370, "scale": 1.0 },
+        { "type": "mushroom", "x": 920, "y": 680, "scale": 0.95 },
+        { "type": "lantern", "x": 560, "y": 295, "scale": 0.95 },
+        { "type": "lantern", "x": 840, "y": 295, "scale": 0.95 }
+      ],
+      "props": {
+        "pip": { "x": 700, "y": 370 },
+        "door": { "x": 700, "y": 175, "w": 220, "h": 130 },
+        "sketchSpot": { "id": "sketch_entrance", "x": 420, "y": 525, "label": "Sketsa Pintu" }
+      }
+    },
+
+    "whispering_woods": {
+      "id": "whispering_woods",
+      "name": "Whispering Woods",
+      "subtitle": "Hutan Berbisik",
+      "chapter": "bab_2",
+      "theme": "woods",
+      "bgm": "exploration",
+      "width": 1600,
+      "height": 960,
+      "spawn": { "x": 245, "y": 480 },
+      "walls": [
+        { "x": 0, "y": 0, "w": 1600, "h": 75 },
+        { "x": 0, "y": 885, "w": 1600, "h": 75 },
+        { "x": 0, "y": 0, "w": 75, "h": 960 },
+        { "x": 1525, "y": 0, "w": 75, "h": 960 },
+        { "x": 680, "y": 295, "w": 460, "h": 85 },
+        { "x": 680, "y": 580, "w": 460, "h": 85 }
+      ],
+      "paths": [
+        { "x": 380, "y": 480, "rx": 250, "ry": 145, "color": "#DEC9A0" },
+        { "x": 920, "y": 190, "rx": 340, "ry": 65, "color": "#D6C19A" },
+        { "x": 920, "y": 480, "rx": 360, "ry": 68, "color": "#E2CD9F" },
+        { "x": 920, "y": 775, "rx": 340, "ry": 65, "color": "#D6C19A" },
+        { "x": 1370, "y": 480, "rx": 145, "ry": 130, "color": "#E6D2A7" }
+      ],
+      "grassPatches": [
+        { "x": 280, "y": 350, "count": 5 },
+        { "x": 490, "y": 620, "count": 6 },
+        { "x": 640, "y": 200, "count": 5 },
+        { "x": 640, "y": 760, "count": 5 },
+        { "x": 1245, "y": 420, "count": 5 },
+        { "x": 1245, "y": 560, "count": 5 }
+      ],
+      "decor": [
+        { "type": "tree", "x": 175, "y": 200, "scale": 1.15 },
+        { "type": "tree", "x": 390, "y": 180, "scale": 1.05 },
+        { "type": "tree", "x": 200, "y": 770, "scale": 1.15 },
+        { "type": "tree", "x": 420, "y": 790, "scale": 1.05 },
+        { "type": "tree", "x": 760, "y": 330, "scale": 1.02 },
+        { "type": "tree", "x": 920, "y": 335, "scale": 1.08 },
+        { "type": "tree", "x": 1070, "y": 330, "scale": 1.02 },
+        { "type": "tree", "x": 760, "y": 620, "scale": 1.02 },
+        { "type": "tree", "x": 920, "y": 625, "scale": 1.08 },
+        { "type": "tree", "x": 1070, "y": 620, "scale": 1.02 },
+        { "type": "tree", "x": 1390, "y": 180, "scale": 1.12 },
+        { "type": "tree", "x": 1390, "y": 790, "scale": 1.12 },
+        { "type": "signpost", "x": 610, "y": 420, "scale": 1.0 },
+        { "type": "lantern", "x": 545, "y": 365, "scale": 0.95 },
+        { "type": "lantern", "x": 1280, "y": 395, "scale": 0.95 },
+        { "type": "flowers", "x": 320, "y": 350, "scale": 1.05 },
+        { "type": "flowers", "x": 520, "y": 600, "scale": 1.05 },
+        { "type": "bush", "x": 620, "y": 220, "scale": 0.95 },
+        { "type": "bush", "x": 620, "y": 740, "scale": 0.95 },
+        { "type": "mushroom", "x": 500, "y": 400, "scale": 1.05 },
+        { "type": "mushroom", "x": 1220, "y": 420, "scale": 1.05 }
+      ],
+      "props": {
+        "shrine": { "x": 400, "y": 480 },
+        "loopTop": { "x": 1180, "y": 190, "r": 58 },
+        "loopBottom": { "x": 1180, "y": 775, "r": 58 },
+        "portalExit": { "x": 1445, "y": 480, "r": 62 },
+        "sketchSpot": { "id": "sketch_woods", "x": 410, "y": 300, "label": "Sketsa Lorong" },
+        "goldenTrail": [
+          { "x": 560, "y": 480 },
+          { "x": 640, "y": 470 },
+          { "x": 720, "y": 485 },
+          { "x": 800, "y": 470 },
+          { "x": 880, "y": 485 },
+          { "x": 960, "y": 470 },
+          { "x": 1040, "y": 485 },
+          { "x": 1120, "y": 472 },
+          { "x": 1200, "y": 480 },
+          { "x": 1290, "y": 480 },
+          { "x": 1375, "y": 480 }
+        ]
+      }
+    },
+
+    "fairy_meadow": {
+      "id": "fairy_meadow",
+      "name": "Fairy Meadow",
+      "subtitle": "Padang Peri",
+      "chapter": "bab_3",
+      "theme": "meadow",
+      "bgm": "exploration",
+      "width": 1520,
+      "height": 900,
+      "spawn": { "x": 245, "y": 450 },
+      "walls": [
+        { "x": 0, "y": 0, "w": 1520, "h": 75 },
+        { "x": 0, "y": 825, "w": 1520, "h": 75 },
+        { "x": 0, "y": 0, "w": 75, "h": 900 },
+        { "x": 1445, "y": 0, "w": 75, "h": 900 }
+      ],
+      "river": { "x": 560, "w": 400 },
+      "paths": [
+        { "x": 320, "y": 450, "rx": 220, "ry": 130, "color": "#EFE0BC" },
+        { "x": 1200, "y": 450, "rx": 220, "ry": 130, "color": "#EFE0BC" }
+      ],
+      "grassPatches": [
+        { "x": 265, "y": 335, "count": 6 },
+        { "x": 455, "y": 585, "count": 6 },
+        { "x": 1070, "y": 325, "count": 6 },
+        { "x": 1190, "y": 595, "count": 6 }
+      ],
+      "decor": [
+        { "type": "waterfall", "x": 760, "y": 118, "scale": 1.15 },
+        { "type": "fairy_statue", "x": 500, "y": 290, "scale": 0.95 },
+        { "type": "tree", "x": 185, "y": 210, "scale": 1.08 },
+        { "type": "tree", "x": 415, "y": 190, "scale": 1.0 },
+        { "type": "tree", "x": 195, "y": 710, "scale": 1.08 },
+        { "type": "tree", "x": 410, "y": 720, "scale": 1.0 },
+        { "type": "tree", "x": 1110, "y": 200, "scale": 1.05 },
+        { "type": "tree", "x": 1340, "y": 210, "scale": 1.08 },
+        { "type": "tree", "x": 1120, "y": 710, "scale": 1.05 },
+        { "type": "tree", "x": 1330, "y": 710, "scale": 1.08 },
+        { "type": "flowers", "x": 310, "y": 310, "scale": 1.25 },
+        { "type": "flowers", "x": 450, "y": 590, "scale": 1.2 },
+        { "type": "flowers", "x": 1160, "y": 310, "scale": 1.25 },
+        { "type": "flowers", "x": 1240, "y": 600, "scale": 1.25 },
+        { "type": "mushroom", "x": 270, "y": 590, "scale": 1.05 },
+        { "type": "mushroom", "x": 1070, "y": 560, "scale": 1.0 },
+        { "type": "lantern", "x": 525, "y": 520, "scale": 0.95 },
+        { "type": "lantern", "x": 995, "y": 520, "scale": 0.95 }
+      ],
+      "props": {
+        "luma": { "x": 430, "y": 360 },
+        "lotuses": [
+          { "id": "lotus_1", "x": 635, "y": 450, "r": 58 },
+          { "id": "lotus_2", "x": 760, "y": 450, "r": 58 },
+          { "id": "lotus_3", "x": 885, "y": 450, "r": 58 }
+        ],
+        "portalExit": { "x": 1365, "y": 450, "r": 62 },
+        "sketchSpot": { "id": "sketch_meadow", "x": 460, "y": 245, "label": "Sketsa Air Terjun" }
+      }
+    },
+
+    "old_tree_village": {
+      "id": "old_tree_village",
+      "name": "The Old Tree Village",
+      "subtitle": "Desa Pohon Tua",
+      "chapter": "bab_4",
+      "theme": "village",
+      "bgm": "village",
+      "width": 1680,
+      "height": 1020,
+      "spawn": { "x": 245, "y": 510 },
+      "walls": [
+        { "x": 0, "y": 0, "w": 1680, "h": 75 },
+        { "x": 0, "y": 945, "w": 1680, "h": 75 },
+        { "x": 0, "y": 0, "w": 75, "h": 1020 },
+        { "x": 1605, "y": 0, "w": 75, "h": 1020 },
+        { "x": 600, "y": 75, "w": 80, "h": 340 },
+        { "x": 600, "y": 605, "w": 80, "h": 340 }
+      ],
+      "paths": [
+        { "x": 380, "y": 510, "rx": 280, "ry": 95, "color": "#DEC599" },
+        { "x": 1080, "y": 510, "rx": 340, "ry": 260, "color": "#E5CEA4" },
+        { "x": 1460, "y": 510, "rx": 140, "ry": 95, "color": "#E5CEA4" }
+      ],
+      "grassPatches": [
+        { "x": 790, "y": 640, "count": 5 },
+        { "x": 1150, "y": 660, "count": 5 },
+        { "x": 1040, "y": 325, "count": 5 },
+        { "x": 1420, "y": 385, "count": 5 }
+      ],
+      "decor": [
+        { "type": "tree", "x": 170, "y": 240, "scale": 1.12 },
+        { "type": "tree", "x": 170, "y": 780, "scale": 1.12 },
+        { "type": "treehouse", "x": 860, "y": 210, "scale": 1.08 },
+        { "type": "treehouse", "x": 1240, "y": 210, "scale": 1.08 },
+        { "type": "treehouse", "x": 1250, "y": 800, "scale": 1.08 },
+        { "type": "lantern", "x": 740, "y": 420, "scale": 1.0 },
+        { "type": "lantern", "x": 740, "y": 600, "scale": 1.0 },
+        { "type": "lantern", "x": 1120, "y": 410, "scale": 1.0 },
+        { "type": "lantern", "x": 1120, "y": 610, "scale": 1.0 },
+        { "type": "signpost", "x": 775, "y": 495, "scale": 0.95 },
+        { "type": "flowers", "x": 960, "y": 640, "scale": 1.15 },
+        { "type": "flowers", "x": 1040, "y": 350, "scale": 1.15 },
+        { "type": "bush", "x": 1440, "y": 280, "scale": 1.05 },
+        { "type": "bush", "x": 1440, "y": 740, "scale": 1.05 }
+      ],
+      "props": {
+        "windZone": { "x": 290, "y": 360, "w": 240, "h": 300 },
+        "rootGate": { "x": 640, "y": 510, "w": 84, "h": 195 },
+        "oki": { "x": 960, "y": 470 },
+        "squirrel1Bush": { "x": 840, "y": 760 },
+        "squirrel2Hollow": { "x": 1220, "y": 340 },
+        "squirrel3Scared": { "x": 1350, "y": 720 },
+        "eastGate": { "x": 1545, "y": 510, "r": 64 },
+        "sketchSpot": { "id": "sketch_village", "x": 1050, "y": 265, "label": "Sketsa Desa" }
+      }
+    },
+
+    "broken_bridge_altar": {
+      "id": "broken_bridge_altar",
+      "name": "The Broken Bridge & Altar",
+      "subtitle": "Jembatan Patah & Altar Sylvain",
+      "chapter": "bab_5",
+      "theme": "altar",
+      "bgm": "boss",
+      "width": 1400,
+      "height": 1620,
+      "spawn": { "x": 700, "y": 1460 },
+      "walls": [
+        { "x": 0, "y": 0, "w": 1400, "h": 75 },
+        { "x": 0, "y": 1545, "w": 1400, "h": 75 },
+        { "x": 0, "y": 0, "w": 75, "h": 1620 },
+        { "x": 1325, "y": 0, "w": 75, "h": 1620 }
+      ],
+      "chasm": { "y": 1200, "h": 150 },
+      "paths": [
+        { "x": 700, "y": 1450, "rx": 160, "ry": 100, "color": "#DEC599" },
+        { "x": 700, "y": 930, "rx": 340, "ry": 190, "color": "#D7C3A1" },
+        { "x": 700, "y": 380, "rx": 380, "ry": 260, "color": "#E2D5BE" }
+      ],
+      "grassPatches": [
+        { "x": 450, "y": 1450, "count": 5 },
+        { "x": 960, "y": 1450, "count": 5 },
+        { "x": 380, "y": 540, "count": 6 },
+        { "x": 1030, "y": 540, "count": 6 }
+      ],
+      "decor": [
+        { "type": "tree", "x": 180, "y": 1430, "scale": 1.15 },
+        { "type": "tree", "x": 1220, "y": 1430, "scale": 1.15 },
+        { "type": "tree", "x": 190, "y": 1020, "scale": 1.1 },
+        { "type": "tree", "x": 1210, "y": 1020, "scale": 1.1 },
+        { "type": "tree", "x": 180, "y": 300, "scale": 1.18 },
+        { "type": "tree", "x": 1220, "y": 300, "scale": 1.18 },
+        { "type": "fairy_statue", "x": 305, "y": 240, "scale": 0.95 },
+        { "type": "fairy_statue", "x": 1095, "y": 240, "scale": 0.95 },
+        { "type": "rock", "x": 360, "y": 900, "scale": 1.05 },
+        { "type": "rock", "x": 1050, "y": 900, "scale": 1.05 },
+        { "type": "flowers", "x": 520, "y": 1440, "scale": 1.15 },
+        { "type": "flowers", "x": 880, "y": 1440, "scale": 1.15 },
+        { "type": "flowers", "x": 450, "y": 540, "scale": 1.2 },
+        { "type": "flowers", "x": 950, "y": 540, "scale": 1.2 },
+        { "type": "lantern", "x": 595, "y": 595, "scale": 1.0 },
+        { "type": "lantern", "x": 805, "y": 595, "scale": 1.0 }
+      ],
+      "props": {
+        "bridgeSpot": { "x": 700, "y": 1275, "w": 190, "h": 170 },
+        "boar": { "x": 700, "y": 920 },
+        "thornBarrier": { "x": 700, "y": 690, "w": 1250, "h": 62 },
+        "altarCenter": { "x": 700, "y": 360 },
+        "pillars": [
+          { "id": 1, "x": 470, "y": 230, "label": "I" },
+          { "id": 2, "x": 930, "y": 230, "label": "II" },
+          { "id": 3, "x": 470, "y": 495, "label": "III" },
+          { "id": 4, "x": 930, "y": 495, "label": "IV" }
+        ],
+        "campfire": { "x": 700, "y": 595 },
+        "sketchSpot": { "id": "sketch_altar", "x": 1120, "y": 420, "label": "Sketsa Altar" }
+      }
+    }
+  }
+}

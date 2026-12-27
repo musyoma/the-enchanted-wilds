@@ -1,0 +1,28 @@
+{
+  "id": "./",
+  "name": "The Enchanted Wilds",
+  "short_name": "Enchanted Wilds",
+  "description": "Petualangan dongeng 2D ramah anak bersama 5 kakak-adik di Whispering Woods & Crystal Lake.",
+  "lang": "id",
+  "start_url": "./",
+  "scope": "./",
+  "display": "fullscreen",
+  "orientation": "landscape",
+  "background_color": "#2D4739",
+  "theme_color": "#3E2C27",
+  "categories": ["games", "kids", "education"],
+  "icons": [
+    {
+      "src": "./icons/icon-192.svg",
+      "sizes": "192x192",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icons/icon-512.svg",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

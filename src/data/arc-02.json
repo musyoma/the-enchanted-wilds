@@ -1,0 +1,532 @@
+{
+  "id": "arc-02",
+  "arcNum": 2,
+  "title": "The Mystery of Crystal Lake",
+  "subtitle": "Danau Kenangan",
+  "startZone": "moonlight_shore",
+  "startPosition": { "x": 245, "y": 460 },
+  "nextArc": {
+    "id": "arc-03",
+    "title": "The River of Lost Time",
+    "message": "Bersambung ke Arc 3: The River of Lost Time — Segera Hadir!"
+  },
+  "quests": [
+    {
+      "stage": 1,
+      "title": "Pantai Cahaya Bulan",
+      "objective": "Temui Putri Duyung Marina & nyalakan Mercusuar Bulan dengan cahaya Kana!",
+      "hintChar": "kana",
+      "targetZone": "moonlight_shore",
+      "hintIcon": "🌙"
+    },
+    {
+      "stage": 2,
+      "title": "Pulau Melayang",
+      "objective": "Gunakan Kompas Aisy untuk memunculkan jembatan bintang di antara 3 jalur pulau!",
+      "hintChar": "aisy",
+      "targetZone": "floating_islands",
+      "hintIcon": "🧭"
+    },
+    {
+      "stage": 3,
+      "title": "Taman Putri Duyung",
+      "objective": "Usir kabut dengan Kana lalu mekarkan 3 teratai karang bersama Mikayla.",
+      "hintChar": "kana",
+      "targetZone": "mermaids_garden",
+      "hintIcon": "🪸"
+    },
+    {
+      "stage": 4,
+      "title": "Gerbang Istana Tenggelam",
+      "objective": "Tahan arus gelap dengan Perisai Salma & bangunkan Kerang Penjaga dengan Fatima.",
+      "hintChar": "salma",
+      "targetZone": "sunken_palace",
+      "hintIcon": "🛡️"
+    },
+    {
+      "stage": 5,
+      "title": "Tiga Ikan Cahaya",
+      "objective": "Temui Ratu Coralina & tolong 3 Ikan Cahaya untuk mendapat Kunci Mutiara.",
+      "hintChar": "aisy",
+      "targetZone": "mermaids_garden",
+      "hintIcon": "🐠"
+    },
+    {
+      "stage": 6,
+      "title": "Penjaga Arus Kuno",
+      "objective": "Tenangkan Penyu Arus yang panik (3 kali: Salma → Kana → Mikayla)!",
+      "hintChar": "salma",
+      "targetZone": "sunken_palace",
+      "hintIcon": "🐢"
+    },
+    {
+      "stage": 7,
+      "title": "Danau Cermin Kenangan",
+      "objective": "Bekerja sama berlima membebaskan Crystal of Memories di Danau Cermin!",
+      "hintChar": "aisy",
+      "targetZone": "mirror_lake",
+      "hintIcon": "💎"
+    },
+    {
+      "stage": 8,
+      "title": "Visi Kenangan & Kemah Bulan",
+      "objective": "Saksikan kilas balik masa lalu hutan & istirahat di Api Unggun Bulan.",
+      "hintChar": "kana",
+      "targetZone": "mirror_lake",
+      "hintIcon": "✨"
+    },
+    {
+      "stage": 9,
+      "title": "Riak Sungai Waktu",
+      "objective": "Arc 2 selesai! Petualangan menuju River of Lost Time menanti.",
+      "hintChar": "aisy",
+      "targetZone": "mirror_lake",
+      "hintIcon": "⏳"
+    }
+  ],
+  "stickers": [
+    {
+      "id": "marina",
+      "name": "Putri Duyung Marina",
+      "subtitle": "Pemandu Pantai Bulan",
+      "description": "Putri duyung ceria yang menjaga tepi Crystal Lake. Ia memandu kelima kakak-adik menyeberangi Pulau Melayang menuju istana bawah air.",
+      "hint": "Temui Marina di Moonlight Shore."
+    },
+    {
+      "id": "lumi_fish",
+      "name": "3 Ikan Cahaya",
+      "subtitle": "Lumi-Fish Penjaga Taman",
+      "description": "Tiga ikan kecil bercahaya biru perak yang menerangi Mermaid's Garden. Kini mereka kembali berenang gembira di sekitar Ratu Coralina!",
+      "hint": "Selamatkan ketiga Ikan Cahaya di Mermaid's Garden."
+    },
+    {
+      "id": "tide_turtle",
+      "name": "Penyu Arus Kuno",
+      "subtitle": "Pelindung Istana Tenggelam",
+      "description": "Penyu kristal raksasa yang sempat panik karena pusaran kabut. Setelah ditenangkan Mikayla, ia tertidur nyenyak memeluk bunga karang.",
+      "hint": "Tenangkan Penyu Arus di The Sunken Palace."
+    },
+    {
+      "id": "crystal_memory",
+      "name": "Crystal of Memories",
+      "subtitle": "Kristal Kenangan Purba",
+      "description": "Permata biru-perak yang menyimpan kenangan asli hutan dan petunjuk tentang masa lalu sang Shadow King.",
+      "hint": "Bebaskan Crystal of Memories di The Mirror Lake."
+    }
+  ],
+  "dialogues": {
+    "arc2_opening": [
+      { "speaker": "narrator", "expression": "senang", "text": "Cahaya bulan perak memantul lembut di atas danau biru toska yang tenang. Gelembung-gelembung kristal naik perlahan seperti bintang yang menari di udara." },
+      { "speaker": "aisy", "expression": "penasaran", "text": "Kompas ini berputar menuju danau ini... jadi inilah Crystal Lake, tempat Crystal of Memories berada." },
+      { "speaker": "fatima", "expression": "senang", "text": "Airnya kinclong! Ada gelembung!" },
+      { "speaker": "mikayla", "expression": "senang", "text": "Lihat, ada putri duyung melambai di dekat dermaga batu bulan!" },
+      { "speaker": "kana", "expression": "senang", "text": "Baa! Bulan! Kilau!" },
+      { "speaker": "salma", "expression": "tegas", "text": "Ayo kita sapa dia baik-baik dan tetap bersama di tepi danau." }
+    ],
+    "marina_meet": [
+      { "speaker": "marina", "expression": "senang", "text": "Salam hangat, lima penjaga kecil! Aku Marina. Sylvain sudah mengirim bisikan angin tentang kedatangan kalian." },
+      { "speaker": "marina", "expression": "penasaran", "text": "Sejak kabut bayangan menyentuh danau ini, jembatan kristal ke Pulau Melayang padam dan Mercusuar Bulan tertidur." },
+      { "speaker": "marina", "expression": "senang", "text": "Kana kecil, pancarkan cahaya dari liontinmu di dekat Mercusuar Bulan agar jembatan perak kembali bersinar!" }
+    ],
+    "beacon_lit": [
+      { "speaker": "narrator", "expression": "senang", "text": "Cahaya emas Kana berpadu dengan sinar bulan perak. Jembatan kristal pun terbentang indah di atas permukaan air yang beriak!" },
+      { "speaker": "kana", "expression": "senang", "text": "Hihihi! Jembatan kilau!" },
+      { "speaker": "salma", "expression": "senang", "text": "Hebat sekali! Ayo kita seberangi menuju Pulau Melayang!" }
+    ],
+    "islands_enter": [
+      { "speaker": "narrator", "expression": "penasaran", "text": "Batu-batu karang putih mengapung lembut di atas air biru toska. Tiga jalur kristal tampak terputus di tengah kabut tipis." },
+      { "speaker": "aisy", "expression": "tegas", "text": "Tenang, aku ingat cara ini! Nyalakan Kompas Ajaibku (Pathfinder's Insight) untuk memunculkan jembatan bintang tak kasat mata!" }
+    ],
+    "islands_revealed": [
+      { "speaker": "aisy", "expression": "senang", "text": "Lihat! Jembatan cahaya bintang muncul di jalur TENGAH menuju Taman Putri Duyung!" }
+    ],
+    "islands_loop": [
+      { "speaker": "mikayla", "expression": "kaget", "text": "Hihi, riak ombaknya membawa kita kembali ke pulau awal!" },
+      { "speaker": "aisy", "expression": "penasaran", "text": "Gunakan Kompasku supaya jembatan bintang di jalur tengah terlihat jelas, ya." }
+    ],
+    "garden_enter": [
+      { "speaker": "narrator", "expression": "senang", "text": "Di bawah lengkungan karang bercahaya, bunga laut berkilau dan taman putri duyung terhampar damai." },
+      { "speaker": "coralina", "expression": "senang", "text": "Selamat datang di Mermaid's Garden, anak-anak pemberani. Aku Ratu Coralina." },
+      { "speaker": "coralina", "expression": "penasaran", "text": "Ada dua hal yang butuh bantuan kalian: jembatan teratai karang ke Istana Tenggelam diselimuti kabut ungu (Kana → Mikayla), dan 3 Ikan Cahaya kecilku hilang bersembunyi!" },
+      { "speaker": "coralina", "expression": "senang", "text": "Cari mereka di balik rumput laut ilusi (Aisy), di dalam kerang nyanyi (Fatima), dan di balik batu gelembung yang takut (Mikayla). Nanti kuberikan Kunci Mutiara!" }
+    ],
+    "coral_hint_bloom": [
+      { "speaker": "mikayla", "expression": "senang", "text": "Kabutnya pergi! Sekarang giliran Heart of Bloom milikku memekarkan teratai karangnya!" }
+    ],
+    "coral_done": [
+      { "speaker": "coralina", "expression": "senang", "text": "Indah sekali! Ketiga teratai karang sudah mekar bercahaya!" }
+    ],
+    "fish_1": [
+      { "speaker": "aisy", "expression": "senang", "text": "Rumput laut ilusinya terbuka! Hai, Ikan Cahaya kecil!" },
+      { "speaker": "lumi_fish", "expression": "senang", "text": "Blub-blub! Terima kasih, Kakak Aisy!" }
+    ],
+    "fish_2": [
+      { "speaker": "fatima", "expression": "senang", "text": "Ting-ting! Ikan kecil, ayo keluar!" },
+      { "speaker": "lumi_fish", "expression": "senang", "text": "Blub! Lonceng Fatima terdengar seperti lagu laut!" }
+    ],
+    "fish_3": [
+      { "speaker": "mikayla", "expression": "senang", "text": "Jangan takut lagi ya. Ini bunga laut hangat supaya hatimu tenang." },
+      { "speaker": "lumi_fish", "expression": "senang", "text": "Blub-blub! Aku merasa aman sekarang!" }
+    ],
+    "fish_complete": [
+      { "speaker": "coralina", "expression": "senang", "text": "Ketiga Ikan Cahaya sudah pulang! Taman kembali berkilau. Terimalah Kunci Mutiara untuk membuka jalan menuju The Sunken Palace!" }
+    ],
+    "palace_enter": [
+      { "speaker": "narrator", "expression": "penasaran", "text": "Dinding kristal biru tua menjulang tenang di The Sunken Palace. Arus air gelap berputar di depan gerbang kerang raksasa." },
+      { "speaker": "salma", "expression": "tegas", "text": "Arusnya kencang sekali! Aktifkan Perisai Keberanianku agar kita bisa melintas dengan aman!" }
+    ],
+    "clam_hint": [
+      { "speaker": "clam_gate", "expression": "penasaran", "text": "Blub... hoaaam... cangkang mutiaraku berat sekali sejak bulan redup... suara lonceng bintang siapa yang bisa membangunkanku?" },
+      { "speaker": "fatima", "expression": "senang", "text": "Ting-ting! Fatima bangunin kerang bobo!" }
+    ],
+    "clam_awake": [
+      { "speaker": "clam_gate", "expression": "senang", "text": "Wah, nyanyian lonceng yang manis! Gerbang Istana Tenggelam terbuka untuk kalian!" }
+    ],
+    "turtle_intro": [
+      { "speaker": "tide_turtle", "expression": "kaget", "text": "BLUUUB! Pusaran gelap ini membuat tempurungku berputar dan pusing!" },
+      { "speaker": "mikayla", "expression": "penasaran", "text": "Dia bukan marah, dia cuma takut dan pusing karena sulur gelap." },
+      { "speaker": "salma", "expression": "tegas", "text": "Kita tenangkan bersama 3 kali: 1) Tahan arus dengan Perisai Salma, 2) Luruhkan kabut dengan Cahaya Kana, 3) Tenangkan dengan Bunga Mikayla!" }
+    ],
+    "turtle_shield_ok": [
+      { "speaker": "salma", "expression": "senang", "text": "Gelombangnya tertahan! Sekarang giliran Cahaya Kana!" }
+    ],
+    "turtle_light_ok": [
+      { "speaker": "kana", "expression": "senang", "text": "Kabut pergi! Mikayla, peluk!" }
+    ],
+    "turtle_calmed": [
+      { "speaker": "tide_turtle", "expression": "senang", "text": "Zzz... airnya kembali tenang... terima kasih, sahabat kecil..." },
+      { "speaker": "aisy", "expression": "senang", "text": "Gerbang kristal utara terbuka! The Mirror Lake ada tepat di depan kita!" }
+    ],
+    "mirror_intro": [
+      { "speaker": "narrator", "expression": "penasaran", "text": "Permukaan The Mirror Lake sejernih kaca perak. Di tengahnya, Crystal of Memories terkurung dalam pusaran bayangan ungu." },
+      { "speaker": "crystal_memory", "expression": "penasaran", "text": "Wahai lima penjaga kecil... bebaskan aku agar ingatan sejati hutan dapat kembali terlihat..." },
+      { "speaker": "aisy", "expression": "tegas", "text": "Langkah 1: Nyalakan Kompasku untuk membaca urutan 4 Cermin Kenangan!" }
+    ],
+    "mirrors_done": [
+      { "speaker": "aisy", "expression": "senang", "text": "Keempat cermin memantulkan cahaya bulan! Awas, dua gelombang bayangan datang!" },
+      { "speaker": "salma", "expression": "tegas", "text": "Semua di belakangku! Perisai Keberanian siap!" }
+    ],
+    "mirror_waves_done": [
+      { "speaker": "salma", "expression": "senang", "text": "Berhasil tertangkis! Sekarang Fatima, panggil ikan cahaya dan gelembung bintang!" }
+    ],
+    "mirror_bubbles_done": [
+      { "speaker": "fatima", "expression": "senang", "text": "Gelembung datang banyak! Mikayla, sambung bunganya!" }
+    ],
+    "mirror_vines_done": [
+      { "speaker": "mikayla", "expression": "senang", "text": "Teratai perak sudah menyatu dengan cermin! Kana, melangkahlah ke tengah dan pancarkan Ancient Light!" }
+    ],
+    "mirror_freed": [
+      { "speaker": "narrator", "expression": "senang", "text": "Cahaya emas Kana dan perak bulan memeluk permukaan danau. Pusaran bayangan sirna, dan Crystal of Memories bersinar terang!" },
+      { "speaker": "kana", "expression": "senang", "text": "Kristal! Cantik! Baa!" },
+      { "speaker": "crystal_memory", "expression": "senang", "text": "Lihatlah pantulanku... bayangan ini tidak lahir dari kebencian, melainkan dari seorang penjaga pertama yang dahulu kehilangan sesuatu yang sangat berharga." }
+    ],
+    "mirror_resolution": [
+      { "speaker": "aisy", "expression": "kaget", "text": "Jadi... sumber kegelapan itu berkaitan dengan sejarah hutan sendiri?" },
+      { "speaker": "mikayla", "expression": "penasaran", "text": "Kalau dia cuma sedih dan kehilangan... mungkin suatu hari kita bisa menghiburnya!" },
+      { "speaker": "marina", "expression": "senang", "text": "Kalian sungguh berhati lembut. Beristirahatlah sejenak di Api Unggun Cahaya Bulan sebelum melanjutkan perjalanan!" }
+    ],
+    "mirror_cliffhanger": [
+      { "speaker": "narrator", "expression": "penasaran", "text": "Tiba-tiba, butiran air di tepi danau melayang terbalik—naik perlahan menuju langit seolah waktu sedang berputar mundur..." },
+      { "speaker": "crystal_memory", "expression": "penasaran", "text": "Petunjuk berikutnya menunggu di hulu—The River of Lost Time, sungai yang mengalir melintasi masa lalu dan masa depan..." },
+      { "speaker": "salma", "expression": "tegas", "text": "Ayo kita terus maju berlima!" },
+      { "speaker": "aisy", "expression": "senang", "text": "Bersambung ke Arc 3: The River of Lost Time — Segera Hadir!" }
+    ],
+    "sketch_shore": [
+      { "speaker": "aisy", "expression": "senang", "text": "Pantulan bulan perak di pantai ini membuatku ingin menggambarnya di buku!" }
+    ],
+    "sketch_islands": [
+      { "speaker": "salma", "expression": "senang", "text": "Pulau-pulau melayang di atas danau—indah sekali dari sudut ini!" }
+    ],
+    "sketch_garden": [
+      { "speaker": "mikayla", "expression": "senang", "text": "Taman Putri Duyung penuh bunga karang warna pastel!" }
+    ],
+    "sketch_palace": [
+      { "speaker": "fatima", "expression": "senang", "text": "Gambar istana kristal dan penyu lucu!" }
+    ],
+    "sketch_mirror": [
+      { "speaker": "kana", "expression": "senang", "text": "Cermin! Bintang! Waktu!" },
+      { "speaker": "aisy", "expression": "penasaran", "text": "Sketsa Danau Cermin menyimpan bayangan sungai yang mengalir terbalik—seperti petunjuk menuju Arc 3." }
+    ]
+  },
+  "zones": {
+    "moonlight_shore": {
+      "id": "moonlight_shore",
+      "name": "Moonlight Shore",
+      "subtitle": "Pantai Cahaya Bulan",
+      "chapter": "bab_2_1",
+      "arcTheme": "crystal",
+      "theme": "shore",
+      "bgm": "crystal_lake",
+      "width": 1480,
+      "height": 900,
+      "spawn": { "x": 245, "y": 460 },
+      "walls": [
+        { "x": 0, "y": 0, "w": 1480, "h": 75 },
+        { "x": 0, "y": 825, "w": 1480, "h": 75 },
+        { "x": 0, "y": 0, "w": 75, "h": 900 },
+        { "x": 1405, "y": 0, "w": 75, "h": 900 }
+      ],
+      "river": { "x": 660, "w": 240 },
+      "paths": [
+        { "x": 360, "y": 460, "rx": 240, "ry": 145, "color": "#DCEEF2" },
+        { "x": 1160, "y": 460, "rx": 210, "ry": 140, "color": "#DCEEF2" }
+      ],
+      "grassPatches": [
+        { "x": 280, "y": 325, "count": 5 },
+        { "x": 450, "y": 605, "count": 5 },
+        { "x": 1030, "y": 335, "count": 5 },
+        { "x": 1180, "y": 595, "count": 5 }
+      ],
+      "decor": [
+        { "type": "moon_arch", "x": 185, "y": 285, "scale": 1.05 },
+        { "type": "crystal_cluster", "x": 395, "y": 240, "scale": 1.15 },
+        { "type": "crystal_cluster", "x": 1130, "y": 230, "scale": 1.15 },
+        { "type": "crystal_cluster", "x": 1245, "y": 690, "scale": 1.05 },
+        { "type": "pearl_shell", "x": 310, "y": 650, "scale": 1.05 },
+        { "type": "coral_tree", "x": 175, "y": 680, "scale": 1.05 },
+        { "type": "coral_tree", "x": 1310, "y": 285, "scale": 1.0 },
+        { "type": "moon_lantern", "x": 585, "y": 370, "scale": 1.0 },
+        { "type": "moon_lantern", "x": 585, "y": 555, "scale": 1.0 },
+        { "type": "moon_lantern", "x": 965, "y": 370, "scale": 1.0 },
+        { "type": "moon_lantern", "x": 965, "y": 555, "scale": 1.0 },
+        { "type": "rock", "x": 510, "y": 225, "scale": 0.95 },
+        { "type": "flowers", "x": 455, "y": 530, "scale": 1.1 },
+        { "type": "flowers", "x": 1080, "y": 515, "scale": 1.1 }
+      ],
+      "props": {
+        "marina": { "x": 560, "y": 460 },
+        "beacon": { "x": 525, "y": 355 },
+        "bridgeRect": { "x": 640, "y": 395, "w": 280, "h": 130 },
+        "portalExit": { "x": 1320, "y": 460, "r": 60 },
+        "sketchSpot": { "id": "sketch_shore", "x": 365, "y": 290, "label": "Sketsa Pantai" }
+      }
+    },
+
+    "floating_islands": {
+      "id": "floating_islands",
+      "name": "The Floating Islands",
+      "subtitle": "Pulau Melayang",
+      "chapter": "bab_2_2",
+      "arcTheme": "crystal",
+      "theme": "islands",
+      "bgm": "crystal_lake",
+      "width": 1600,
+      "height": 960,
+      "spawn": { "x": 245, "y": 480 },
+      "walls": [
+        { "x": 0, "y": 0, "w": 1600, "h": 75 },
+        { "x": 0, "y": 885, "w": 1600, "h": 75 },
+        { "x": 0, "y": 0, "w": 75, "h": 960 },
+        { "x": 1525, "y": 0, "w": 75, "h": 960 },
+        { "x": 680, "y": 295, "w": 460, "h": 85 },
+        { "x": 680, "y": 580, "w": 460, "h": 85 }
+      ],
+      "paths": [
+        { "x": 340, "y": 480, "rx": 230, "ry": 145, "color": "#D5EEF5" },
+        { "x": 920, "y": 190, "rx": 340, "ry": 65, "color": "#CDE6EE" },
+        { "x": 920, "y": 480, "rx": 360, "ry": 68, "color": "#E0F5FA" },
+        { "x": 920, "y": 775, "rx": 340, "ry": 65, "color": "#CDE6EE" },
+        { "x": 1370, "y": 480, "rx": 145, "ry": 135, "color": "#DDF3F8" }
+      ],
+      "grassPatches": [
+        { "x": 290, "y": 365, "count": 5 },
+        { "x": 450, "y": 605, "count": 5 },
+        { "x": 1245, "y": 415, "count": 5 }
+      ],
+      "decor": [
+        { "type": "crystal_cluster", "x": 195, "y": 215, "scale": 1.15 },
+        { "type": "crystal_cluster", "x": 760, "y": 330, "scale": 1.0 },
+        { "type": "crystal_cluster", "x": 920, "y": 335, "scale": 1.1 },
+        { "type": "crystal_cluster", "x": 1075, "y": 330, "scale": 1.0 },
+        { "type": "crystal_cluster", "x": 760, "y": 620, "scale": 1.0 },
+        { "type": "crystal_cluster", "x": 920, "y": 625, "scale": 1.1 },
+        { "type": "crystal_cluster", "x": 1075, "y": 620, "scale": 1.0 },
+        { "type": "moon_lantern", "x": 545, "y": 385, "scale": 1.0 },
+        { "type": "moon_lantern", "x": 1280, "y": 395, "scale": 1.0 },
+        { "type": "coral_tree", "x": 210, "y": 755, "scale": 1.1 },
+        { "type": "coral_tree", "x": 1390, "y": 200, "scale": 1.05 },
+        { "type": "coral_tree", "x": 1390, "y": 765, "scale": 1.05 },
+        { "type": "pearl_shell", "x": 465, "y": 360, "scale": 1.0 }
+      ],
+      "props": {
+        "loopTop": { "x": 1180, "y": 190, "r": 58 },
+        "loopBottom": { "x": 1180, "y": 775, "r": 58 },
+        "portalExit": { "x": 1445, "y": 480, "r": 62 },
+        "sketchSpot": { "id": "sketch_islands", "x": 415, "y": 300, "label": "Sketsa Pulau" },
+        "goldenTrail": [
+          { "x": 560, "y": 480 },
+          { "x": 640, "y": 470 },
+          { "x": 720, "y": 485 },
+          { "x": 800, "y": 470 },
+          { "x": 880, "y": 485 },
+          { "x": 960, "y": 470 },
+          { "x": 1040, "y": 485 },
+          { "x": 1120, "y": 472 },
+          { "x": 1200, "y": 480 },
+          { "x": 1290, "y": 480 },
+          { "x": 1375, "y": 480 }
+        ]
+      }
+    },
+
+    "mermaids_garden": {
+      "id": "mermaids_garden",
+      "name": "Mermaid's Garden",
+      "subtitle": "Taman Putri Duyung",
+      "chapter": "bab_2_3",
+      "arcTheme": "crystal",
+      "theme": "garden",
+      "bgm": "crystal_lake",
+      "width": 1620,
+      "height": 960,
+      "spawn": { "x": 245, "y": 480 },
+      "walls": [
+        { "x": 0, "y": 0, "w": 1620, "h": 75 },
+        { "x": 0, "y": 885, "w": 1620, "h": 75 },
+        { "x": 0, "y": 0, "w": 75, "h": 960 },
+        { "x": 1545, "y": 0, "w": 75, "h": 960 }
+      ],
+      "river": { "x": 610, "w": 380 },
+      "paths": [
+        { "x": 340, "y": 480, "rx": 240, "ry": 240, "color": "#D4EDF3" },
+        { "x": 1280, "y": 480, "rx": 240, "ry": 240, "color": "#D4EDF3" }
+      ],
+      "grassPatches": [
+        { "x": 240, "y": 310, "count": 6 },
+        { "x": 455, "y": 670, "count": 6 },
+        { "x": 1150, "y": 310, "count": 6 },
+        { "x": 1350, "y": 690, "count": 6 }
+      ],
+      "decor": [
+        { "type": "waterfall", "x": 800, "y": 115, "scale": 1.15 },
+        { "type": "coral_tree", "x": 180, "y": 210, "scale": 1.1 },
+        { "type": "coral_tree", "x": 190, "y": 750, "scale": 1.1 },
+        { "type": "coral_tree", "x": 1410, "y": 205, "scale": 1.1 },
+        { "type": "coral_tree", "x": 1410, "y": 760, "scale": 1.1 },
+        { "type": "crystal_cluster", "x": 510, "y": 225, "scale": 1.1 },
+        { "type": "crystal_cluster", "x": 1110, "y": 225, "scale": 1.1 },
+        { "type": "pearl_shell", "x": 1140, "y": 680, "scale": 1.05 },
+        { "type": "moon_lantern", "x": 555, "y": 410, "scale": 1.0 },
+        { "type": "moon_lantern", "x": 555, "y": 555, "scale": 1.0 },
+        { "type": "moon_lantern", "x": 1045, "y": 410, "scale": 1.0 },
+        { "type": "moon_lantern", "x": 1045, "y": 555, "scale": 1.0 },
+        { "type": "flowers", "x": 360, "y": 605, "scale": 1.2 },
+        { "type": "flowers", "x": 1240, "y": 355, "scale": 1.2 }
+      ],
+      "props": {
+        "coralina": { "x": 450, "y": 405 },
+        "lotuses": [
+          { "id": "coral_1", "x": 680, "y": 480, "r": 58 },
+          { "id": "coral_2", "x": 800, "y": 480, "r": 58 },
+          { "id": "coral_3", "x": 920, "y": 480, "r": 58 }
+        ],
+        "fish1Kelp": { "x": 310, "y": 725 },
+        "fish2Shell": { "x": 1190, "y": 285 },
+        "fish3Bubble": { "x": 1290, "y": 725 },
+        "portalExit": { "x": 1465, "y": 480, "r": 62 },
+        "sketchSpot": { "id": "sketch_garden", "x": 485, "y": 285, "label": "Sketsa Taman" }
+      }
+    },
+
+    "sunken_palace": {
+      "id": "sunken_palace",
+      "name": "The Sunken Palace",
+      "subtitle": "Istana Tenggelam",
+      "chapter": "bab_2_4",
+      "arcTheme": "crystal",
+      "theme": "palace",
+      "bgm": "crystal_boss",
+      "width": 1640,
+      "height": 1020,
+      "spawn": { "x": 245, "y": 510 },
+      "walls": [
+        { "x": 0, "y": 0, "w": 1640, "h": 75 },
+        { "x": 0, "y": 945, "w": 1640, "h": 75 },
+        { "x": 0, "y": 0, "w": 75, "h": 1020 },
+        { "x": 1565, "y": 0, "w": 75, "h": 1020 },
+        { "x": 610, "y": 75, "w": 80, "h": 340 },
+        { "x": 610, "y": 605, "w": 80, "h": 340 }
+      ],
+      "paths": [
+        { "x": 380, "y": 510, "rx": 260, "ry": 95, "color": "#C7E2EA" },
+        { "x": 1080, "y": 510, "rx": 340, "ry": 260, "color": "#C9E3EB" },
+        { "x": 1450, "y": 510, "rx": 140, "ry": 95, "color": "#C9E3EB" }
+      ],
+      "grassPatches": [
+        { "x": 810, "y": 325, "count": 5 },
+        { "x": 810, "y": 700, "count": 5 },
+        { "x": 1340, "y": 315, "count": 5 }
+      ],
+      "decor": [
+        { "type": "moon_arch", "x": 820, "y": 215, "scale": 1.15 },
+        { "type": "moon_arch", "x": 1280, "y": 215, "scale": 1.15 },
+        { "type": "crystal_cluster", "x": 180, "y": 235, "scale": 1.15 },
+        { "type": "crystal_cluster", "x": 180, "y": 785, "scale": 1.15 },
+        { "type": "crystal_cluster", "x": 1350, "y": 790, "scale": 1.15 },
+        { "type": "moon_lantern", "x": 745, "y": 420, "scale": 1.0 },
+        { "type": "moon_lantern", "x": 745, "y": 600, "scale": 1.0 },
+        { "type": "moon_lantern", "x": 1340, "y": 420, "scale": 1.0 },
+        { "type": "moon_lantern", "x": 1340, "y": 600, "scale": 1.0 },
+        { "type": "pearl_shell", "x": 920, "y": 780, "scale": 1.05 }
+      ],
+      "props": {
+        "windZone": { "x": 300, "y": 360, "w": 240, "h": 300 },
+        "clamGate": { "x": 650, "y": 510, "w": 86, "h": 195 },
+        "turtle": { "x": 1080, "y": 510 },
+        "portalExit": { "x": 1500, "y": 510, "r": 62 },
+        "sketchSpot": { "id": "sketch_palace", "x": 920, "y": 270, "label": "Sketsa Istana" }
+      }
+    },
+
+    "mirror_lake": {
+      "id": "mirror_lake",
+      "name": "The Mirror Lake",
+      "subtitle": "Danau Cermin Kenangan",
+      "chapter": "bab_2_5",
+      "arcTheme": "crystal",
+      "theme": "mirror",
+      "bgm": "crystal_boss",
+      "width": 1400,
+      "height": 1040,
+      "spawn": { "x": 700, "y": 890 },
+      "walls": [
+        { "x": 0, "y": 0, "w": 1400, "h": 75 },
+        { "x": 0, "y": 965, "w": 1400, "h": 75 },
+        { "x": 0, "y": 0, "w": 75, "h": 1040 },
+        { "x": 1325, "y": 0, "w": 75, "h": 1040 }
+      ],
+      "paths": [
+        { "x": 700, "y": 845, "rx": 210, "ry": 115, "color": "#D9F0F6" },
+        { "x": 700, "y": 410, "rx": 410, "ry": 295, "color": "#E3F6FA" }
+      ],
+      "grassPatches": [
+        { "x": 420, "y": 830, "count": 5 },
+        { "x": 980, "y": 830, "count": 5 }
+      ],
+      "decor": [
+        { "type": "moon_arch", "x": 700, "y": 135, "scale": 1.2 },
+        { "type": "crystal_cluster", "x": 200, "y": 265, "scale": 1.2 },
+        { "type": "crystal_cluster", "x": 1200, "y": 265, "scale": 1.2 },
+        { "type": "crystal_cluster", "x": 210, "y": 765, "scale": 1.15 },
+        { "type": "crystal_cluster", "x": 1190, "y": 765, "scale": 1.15 },
+        { "type": "coral_tree", "x": 300, "y": 175, "scale": 1.05 },
+        { "type": "coral_tree", "x": 1100, "y": 175, "scale": 1.05 },
+        { "type": "moon_lantern", "x": 585, "y": 655, "scale": 1.0 },
+        { "type": "moon_lantern", "x": 815, "y": 655, "scale": 1.0 },
+        { "type": "pearl_shell", "x": 320, "y": 615, "scale": 1.0 },
+        { "type": "pearl_shell", "x": 1080, "y": 615, "scale": 1.0 }
+      ],
+      "props": {
+        "altarCenter": { "x": 700, "y": 400 },
+        "mirrors": [
+          { "id": 1, "x": 460, "y": 265, "label": "I" },
+          { "id": 2, "x": 940, "y": 265, "label": "II" },
+          { "id": 3, "x": 460, "y": 535, "label": "III" },
+          { "id": 4, "x": 940, "y": 535, "label": "IV" }
+        ],
+        "campfire": { "x": 700, "y": 665 },
+        "sketchSpot": { "id": "sketch_mirror", "x": 1110, "y": 450, "label": "Sketsa Cermin" }
+      }
+    }
+  }
+}

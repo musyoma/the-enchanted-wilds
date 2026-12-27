@@ -1,0 +1,91 @@
+# GAME DESIGN DOCUMENT (GDD) — THE ENCHANTED WILDS
+
+Dokumen ini adalah **Single Source of Truth** untuk pengembangan game **The Enchanted Wilds** di Antigravity. Setiap penambahan fitur, aset, atau Arc baru WAJIB mematuhi aturan visual, karakter, mekanik, dan arsitektur di dalam dokumen ini.
+
+---
+
+## 1. Ringkasan Proyek & Spesifikasi Teknis
+
+* **Judul:** The Enchanted Wilds
+* **Genre:** 2D Top-Down Adventure & Puzzle (Ramah Anak usia 1–8 tahun & Keluarga)
+* **Platform:** PWA (*Progressive Web App*) untuk HP, Tablet (orientasi *landscape* 16:9 adaptif dengan *safe-area*), dan Desktop.
+* **Tech Stack:** Vite + Vanilla JavaScript (ES Modules) + HTML5 Canvas 2D + Web Audio API + `localStorage` (*Auto-Save*).
+* **Target Performa:** 60 FPS stabil di browser HP/tablet, ringan, dan bisa diinstal (*Add to Home Screen*).
+* **Bahasa:** Bahasa Indonesia yang hangat, ceria, dan mudah dibaca anak.
+
+---
+
+## 2. Arah Visual (*Art Direction*)
+
+* **Gaya Utama:** **2D Hand-Drawn Storybook** (nuansa ilustrasi buku dongeng dengan latar belakang hangat bergaya cat air, efek *sunbeams*, dan partikel kunang-kunang/kelopak bunga).
+* **Keterbacaan Layar HP (6 inci):** Karakter dan objek interaktif WAJIB menggunakan garis tepi (*outline*) cokelat hangat **`#3E2C27`** (tebal `2.5px`, bukan hitam pekat) agar menonjol jelas dari latar belakang.
+* **Proporsi Karakter:** Chibi **1:2,5** (kepala lebih besar agar ekspresi wajah, poni, dan kerudung tetap tajam di layar kecil).
+* **Warna Kulit Seragam (WAJIB UNTUK SEMUA 5 KARAKTER):**
+  * Warna Kulit Utama: `#FCE0C5` (krem cerah hangat / kuning langsat)
+  * Bayangan Kulit Halus: `#F3C6A5`
+  * Rona Pipi (*Blush*): `#F7B2AD`
+
+---
+
+## 3. Character Bible (5 Karakter Utama)
+
+Kelima anak **selalu berjalan bersama dalam 1 rombongan (*Party Follow*)**. Pemain mengendalikan 1 pemimpin (*leader*) di depan, sementara 4 karakter lainnya otomatis berbaris mengikuti di belakang. Pemain bisa mengganti pemimpin kapan saja dengan **Switch 1-Tap**.
+
+| Karakter & Peran | Usia & Skala | Detail Rambut, Kerudung & Pakaian | Item & Power Unik | Fungsi Gameplay (Tombol Power) |
+| :--- | :--- | :--- | :--- | :--- |
+| **Aisy**<br>*Clever Pathfinder* | **8 tahun**<br>(Skala 100%) | Rambut ikal rapi dalam *inner*, kerudung ungu plum (`#6D597A`) + pin bintang emas, jubah bahu biru malam (`#355070`), tunik putih gading (`#FAF9F6`), tas selempang kulit cokelat. | **Enchanted Compass**<br>*Pathfinder's Insight* | Memunculkan jejak cahaya emas tersembunyi, jembatan tak kasat mata, dan menerjemahkan simbol kuno. |
+| **Salma**<br>*Brave Guardian* | **7 tahun**<br>(Skala 95%) | Rambut ikal rapi dalam *inner*, kerudung biru teal (`#2A9D8F`) lis emas menutup dada, tunik krem (`#F4F1DE`), rompi biru teal tua, celana kulot pasir. | **Guardian Staff**<br>*Courage Shield* | Membuka kubah perisai biru-emas untuk menahan angin duri/serangan bayangan dan mendorong rintangan berat. |
+| **Mikayla**<br>*Little Heart* | **4 tahun**<br>(Skala 80%, jalan memantul ceria) | Rambut ikal mengembang sebahu + jepit bunga aster kuning, gaun pink coral (`#F28482`) kerah bulat krem, celemek pendek hijau daun muda (`#84A59D`). | **Blooming Charm**<br>*Heart of Bloom* | Menumbuhkan bunga/tanaman layu menjadi jembatan/pijakan dan menenangkan makhluk yang takut/marah. |
+| **Fatima**<br>*Little Nature Friend* | **2 tahun**<br>(Skala 68%) | Rambut lurus hitam-cokelat dengan **poni rata**, dikuncir 2 kecil dengan karet kuning, *overall* hijau mint (`#52B788`), kaus lengan panjang kuning pastel (`#FFE66D`). | **Star Bell**<br>*Nature Whisper* | Berbicara dengan hewan/tumbuhan, memanggil hewan pembawa benda, dan membangunkan akar pohon penjaga. |
+| **Kana**<br>*Hidden Light* | **1 tahun**<br>(Skala 58%, pipi *chubby*) | Rambut ikal pendek halus ala bayi, *romper* peach (`#FFB5A7`), jubah mini putih tipis. **Khusus Kana:** mengapung ringan dikelilingi kunang-kunang cahaya saat di barisan. | **Pendant of Light**<br>*Ancient Light* | Memancarkan gelombang cahaya emas untuk mengusir kabut bayangan ungu, menyalakan kristal kuno, dan memulihkan tim. |
+
+### Spesifikasi Aset Karakter
+* **Sprite Peta (*Overworld*):** Kanvas 64x64 px (render 2x tajam), 4 arah (atas, bawah, kiri, kanan), animasi `Idle (2 frame)`, `Walk (4 frame)`, `Power (3 frame)`.
+* **Potret Dialog:** Kanvas 256x256 px dengan **4 ekspresi wajib**: `[Senang]`, `[Kaget]`, `[Penasaran]`, `[Tegas]`.
+* **Ikon Bar Switch:** Lingkaran 56x56 px dengan bingkai sesuai warna utama karakter + efek *glow* untuk *Smart Hint*.
+
+---
+
+## 4. Mekanik Ramah Anak, UI & Sistem Audio
+
+### Kontrol & UI (Adaptif HP 6 inci & Tablet)
+* **Kiri Bawah:** *Floating Virtual Joystick* + dukungan *Tap-to-Move* (serta keyboard WASD/Arrow untuk Desktop).
+* **Kiri Atas:** Bar **5 Potret Bulat Switch 1-Tap** berjejer rapi.
+* **Kanan Bawah:** 2 tombol besar semi-transparan (**Tombol Aksi/Bicara** & **Tombol Power**).
+* **Kanan Atas:** Banner *Quest* singkat + tombol **Pause**, **Mute/Unmute**, dan **Buku Stiker / Jurnal**.
+* **Kotak Dialog:** Semi-transparan di bawah layar dengan potret besar ekspresif dan efek ketik teks lembut.
+
+### Fitur Ramah Anak
+1. **Anti-Game Over:** Tidak ada darah/HP habis. Jika terkena angin gelap atau hentakan bos, karakter hanya terpental lucu 2 detik lalu otomatis pulih oleh cahaya Kana/Mikayla.
+2. **Smart Hint Otomatis:** Saat mendekati rintangan teka-teki, bingkai potret karakter yang cocok berkilau halus. Jika pemain diam 15–20 detik, kelinci putih **Pip** melompat mendekat dan memunculkan balon ikon petunjuk.
+3. **Buku Stiker (*Scrapbook*) & Jurnal Sketsa:** Koleksi stiker makhluk/teman yang ditemui (Pip, Luma, 3 Anak Tupai, Bramble Boar, Sylvain), sketsa pemandangan bergaya cat air, dan Peta 8 Wilayah.
+4. **Kemah Antar-Arc (*Cozy Interlude*):** Adegan istirahat singkat di akhir setiap Arc sebagai penanda *Auto-Save* dan momen kedekatan 5 anak.
+
+### Sistem Audio (`AudioManager.js` — Web Audio API)
+* **BGM Dinamis (*Crossfade*):** Eksplorasi, Desa, Momen Bos, dan Resolusi.
+* **SFX Unik:** *Sparkle chime* saat *switch*, dengung kristal perisai Salma, *shimmer* kompas Aisy, dentingan *Star Bell* Fatima, gelombang cahaya Kana, bunyi *pop-bloom* Mikayla, langkah kaki, ketikan dialog, sketsa, dan *fanfare* stiker.
+* **Auto-Unlock:** Mesin audio otomatis aktif saat sentuhan pertama (tombol "Mulai Petualangan"), dilengkapi tombol *Mute* cepat dan slider volume BGM/SFX terpisah.
+
+---
+
+## 5. Master Storyline — 8 Arc (40 Lokasi)
+
+| Arc | Judul & Wilayah | Palet Warna (*Color Scripting*) | Fokus Cerita & Tujuan Utama |
+| :--- | :--- | :--- | :--- |
+| **Arc 1** | **The Secret of Whispering Woods** | Hijau zamrud hangat, *sunbeams*, kayu desa | Masuk ke dunia ajaib, menemukan 5 item, membebaskan **Sylvain (Guardian of the Woods)**. |
+| **Arc 2** | **Crystal Lake** | Biru toska, cahaya bulan perak, kristal air | Mencari **Crystal of Memories** di danau kristal untuk mengungkap asal kegelapan. |
+| **Arc 3** | **River of Lost Time** | Biru nila, emas senja, partikel jam pasir | Menyeberangi sungai waktu dan memecahkan teka-teki masa lalu hutan. |
+| **Arc 4** | **Whispering Caves** | Ungu gelap, biru neon *glowworm*, dinding kristal | Menjelajahi gua bercahaya dan menyalakan kembali kristal penjaga bawah tanah. |
+| **Arc 5** | **Land of Forgotten Creatures** | Pastel fantasi cerah, awan pink, pohon emas | Menolong makhluk terlupakan dan membuka **Upgrade 5 Pusaka** (*Shield of Courage*, *Compass of Wisdom*, *Star Bell*, *Pendant of Light*, *Blooming Charm*). |
+| **Arc 6** | **The Dark Forest** | Abu-abu kebiruan, ungu kelam (*spooky* ringan) | Menembus hutan bayangan dengan liontin Kana sebagai sumber penerangan utama. |
+| **Arc 7** | **Celestial Sanctuary** | Putih awan, biru langit cerah, bintang emas | Mencapai kuil langit untuk mengumpulkan kekuatan terakhir sebelum menuju jantung hutan. |
+| **Arc 8** | **Heart of the Forest** | Transisi bayangan gelap → ledakan cahaya emas & hijau muda | Menghadapi dan memulihkan hati **Shadow King** dengan kolaborasi 5 anak, lalu membuka pintu pulang. |
+
+---
+
+## 6. Checklist Progres Pengembangan
+
+- [x] **Fase 1 (Fondasi):** Setup Vite PWA, `GameEngine`, `PartySystem` (5 anak), `Renderer`, `CharacterArt`, `EnvironmentArt`, `AudioManager`, `TouchControls`, `SaveManager`.
+- [x] **Fase 2 (Arc 1 Playable):** Implementasi penuh `arc-01.json` (5 lokasi, 9 tahap, 5 teka-teki power, Mini Boss, Main Boss, Buku Jurnal 3 Tab, Prolog 3 Slide, Kartu Bab, Kemah Antar-Arc).
+- [x] **Fase 3 (Polish HP/Tablet):** Pengujian layar *landscape* 640px–1280px, penyesuaian ukuran tombol & bingkai warna switch bar, potret 256×256, dan keseimbangan volume BGM/SFX.
+- [ ] **Fase 4 (Ekspansi):** Penambahan `arc-02.json` (*Crystal Lake* — **Selesai!**) hingga `arc-08.json` (*Heart of the Forest*).

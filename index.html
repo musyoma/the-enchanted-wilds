@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#3E2C27" />
+  <meta name="description" content="The Enchanted Wilds - Game petualangan dan teka-teki buku dongeng 2D ramah anak usia 1-8 tahun." />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Enchanted Wilds" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="./icons/icon-192.svg" />
+  <link rel="apple-touch-icon" href="./icons/icon-192.svg" />
+  <title>The Enchanted Wilds — Rahasia Hutan Berbisik</title>
+  <link rel="stylesheet" href="/src/styles/main.css" />
+</head>
+<body>
+  <div id="app">
+    <canvas id="game-canvas" aria-label="The Enchanted Wilds Game Canvas"></canvas>
+    <div id="hud-root" class="hud-root is-hidden" aria-live="polite"></div>
+    <div id="dialogue-root" class="dialogue-root"></div>
+    <div id="toast-root" class="toast-root" aria-live="polite"></div>
+    <div id="overlay-root" class="overlay-root"></div>
+    <div id="rotate-hint" class="rotate-hint" role="dialog" aria-label="Putar Layar">
+      <div class="rotate-card">
+        <div class="rotate-icon">📱↻</div>
+        <h2>Putar Layar ke Mode Mendatar</h2>
+        <p>Supaya petualangan 5 kakak-adik terlihat lebih luas dan mudah dimainkan, putar HP kamu ke posisi miring (landscape), ya!</p>
+        <button id="rotate-dismiss-btn" class="sb-btn sb-btn-primary" type="button">Lanjut Bermain</button>
+      </div>
+    </div>
+  </div>
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>

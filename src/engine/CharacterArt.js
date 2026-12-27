@@ -1,0 +1,1125 @@
+// CharacterArt: Upgraded Ogu-style hand-drawn chibi sprites (1:2.5), natural eye-blinking,
+// squash-and-stretch locomotion, cel-shaded clothing highlights, Pip carrying the glowing Pendant,
+// starry Sylvain with orbiting shadow shards, and narrator storybook emblem.
+// Uniform skin palette across ALL 5 sisters: #FCE0C5, shadow #F3C6A5, blush #F7B2AD, outline #3E2C27.
+
+import { CHARACTER_MAP, SKIN_PALETTE } from '../data/characters.js';
+
+const portraitCache = new Map();
+const stickerCache = new Map();
+const INK = SKIN_PALETTE.outline;
+
+function drawRoundedRect(ctx, x, y, w, h, r) {
+  const radius = Math.min(r, w / 2, h / 2);
+  ctx.beginPath();
+  ctx.moveTo(x + radius, y);
+  ctx.arcTo(x + w, y, x + w, y + h, radius);
+  ctx.arcTo(x + w, y + h, x, y + h, radius);
+  ctx.arcTo(x, y + h, x, y, radius);
+  ctx.arcTo(x, y, x + w, y, radius);
+  ctx.closePath();
+}
+
+function drawStar(ctx, cx, cy, spikes, outerR, innerR, fill, stroke = INK, lw = 2) {
+  let rot = (Math.PI / 2) * 3;
+  const step = Math.PI / spikes;
+  ctx.beginPath();
+  ctx.moveTo(cx, cy - outerR);
+  for (let i = 0; i < spikes; i++) {
+    ctx.lineTo(cx + Math.cos(rot) * outerR, cy + Math.sin(rot) * outerR);
+    rot += step;
+    ctx.lineTo(cx + Math.cos(rot) * innerR, cy + Math.sin(rot) * innerR);
+    rot += step;
+  }
+  ctx.closePath();
+  if (fill) {
+    ctx.fillStyle = fill;
+    ctx.fill();
+  }
+  if (stroke && lw > 0) {
+    ctx.strokeStyle = stroke;
+    ctx.lineWidth = lw;
+    ctx.lineJoin = 'round';
+    ctx.stroke();
+  }
+}
+
+function drawEyesAndMouth(ctx, dir, expression, yOffset, chubby = false, blink = false) {
+  const isSide = dir === 'left' || dir === 'right';
+  const shiftX = dir === 'left' ? -3.5 : dir === 'right' ? 3.5 : 0;
+
+  // Rosy cheeks
+  ctx.fillStyle = SKIN_PALETTE.blush;
+  ctx.globalAlpha = chubby ? 0.78 : 0.6;
+  if (isSide) {
+    ctx.beginPath();
+    ctx.ellipse(shiftX + (dir === 'right' ? 4 : -4), yOffset + 4.5, chubby ? 4.9 : 3.9, chubby ? 3.1 : 2.3, 0, 0, Math.PI * 2);
+    ctx.fill();
+  } else {
+    ctx.beginPath();
+    ctx.ellipse(-7.4, yOffset + 4.3, chubby ? 4.8 : 3.8, chubby ? 3.0 : 2.2, 0, 0, Math.PI * 2);
+    ctx.ellipse(7.4, yOffset + 4.3, chubby ? 4.8 : 3.8, chubby ? 3.0 : 2.2, 0, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.globalAlpha = 1;
+
+  // Eyes (with natural soft blink!)
+  const eyeCoords = isSide ? [shiftX + (dir === 'right' ? 4.5 : -4.5)] : [-5.6, 5.6];
+  eyeCoords.forEach((ex) => {
+    const ey = yOffset;
+    if (blink) {
+      ctx.strokeStyle = INK;
+      ctx.lineWidth = 2.2;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.arc(ex, ey + 0.5, 2.8, 0.2, Math.PI - 0.2);
+      ctx.stroke();
+      return;
+    }
+
+    if (expression === 'senang') {
+      ctx.fillStyle = INK;
+      ctx.beginPath();
+      ctx.ellipse(ex, ey, 2.8, 3.4, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#FFFFFF';
+      ctx.beginPath();
+      ctx.arc(ex - 0.9, ey - 1.2, 1.15, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.beginPath();
+      ctx.arc(ex + 0.8, ey + 1.0, 0.55, 0, Math.PI * 2);
+      ctx.fill();
+    } else if (expression === 'kaget') {
+      ctx.fillStyle = '#FFFFFF';
+      ctx.strokeStyle = INK;
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.ellipse(ex, ey, 3.5, 4.0, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = INK;
+      ctx.beginPath();
+      ctx.arc(ex, ey, 1.7, 0, Math.PI * 2);
+      ctx.fill();
+    } else if (expression === 'tegas') {
+      ctx.fillStyle = INK;
+      ctx.beginPath();
+      ctx.ellipse(ex, ey + 0.5, 2.7, 2.9, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#FFFFFF';
+      ctx.beginPath();
+      ctx.arc(ex - 0.7, ey - 0.5, 1.0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = INK;
+      ctx.lineWidth = 1.9;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      const slope = ex < 0 ? 1.5 : -1.5;
+      ctx.moveTo(ex - 3.3, ey - 4.2 - slope * 0.5);
+      ctx.lineTo(ex + 3.3, ey - 4.2 + slope * 0.5);
+      ctx.stroke();
+    } else {
+      ctx.fillStyle = INK;
+      ctx.beginPath();
+      ctx.ellipse(ex, ey, 2.6, 3.1, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#FFFFFF';
+      ctx.beginPath();
+      ctx.arc(ex + 0.7, ey - 1.1, 1.05, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = INK;
+      ctx.lineWidth = 1.5;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(ex - 2.6, ey - 5.2);
+      ctx.quadraticCurveTo(ex, ey - 6.8, ex + 2.6, ey - 5.0);
+      ctx.stroke();
+    }
+  });
+
+  // Mouth
+  const mx = isSide ? shiftX + (dir === 'right' ? 4 : -4) : 0;
+  const my = yOffset + 6.4;
+  ctx.strokeStyle = INK;
+  ctx.lineWidth = 1.7;
+  ctx.lineCap = 'round';
+  if (expression === 'kaget') {
+    ctx.fillStyle = '#D96B6B';
+    ctx.beginPath();
+    ctx.ellipse(mx, my + 0.8, 2.3, 2.8, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+  } else if (expression === 'penasaran') {
+    ctx.beginPath();
+    ctx.arc(mx, my + 0.8, 1.8, 0, Math.PI * 2);
+    ctx.stroke();
+  } else if (expression === 'tegas') {
+    ctx.beginPath();
+    ctx.moveTo(mx - 2.8, my + 0.6);
+    ctx.quadraticCurveTo(mx, my - 0.8, mx + 2.8, my + 0.6);
+    ctx.stroke();
+  } else {
+    ctx.beginPath();
+    ctx.arc(mx, my - 0.8, 3.1, 0.2, Math.PI - 0.2);
+    ctx.stroke();
+  }
+}
+
+export function drawCharacter(ctx, charId, x, y, options = {}) {
+  const meta = CHARACTER_MAP[charId];
+  if (!meta) return;
+
+  const {
+    dir = 'down',
+    state = 'idle',
+    animTime = 0,
+    powerGlow = false,
+    hasGear = true,
+    expression = null,
+    blink = false,
+    squash = 1
+  } = options;
+
+  const s = meta.scale * 1.18;
+  const isMoving = state === 'walk';
+  const isBounce = state === 'bounce';
+  const isPower = state === 'power' || powerGlow;
+
+  let bobY = Math.sin(animTime * 1.2) * 1.9;
+  let tilt = 0;
+  let sx = 1;
+  let sy = 1;
+
+  if (charId === 'kana') {
+    bobY = -10 + Math.sin(animTime * 1.65) * 4.8;
+    tilt = Math.sin(animTime * 1.15) * 0.06;
+  } else if (isMoving) {
+    if (meta.motion === 'bounce') {
+      const wave = Math.abs(Math.sin(animTime * 1.55));
+      bobY = -wave * 7.8;
+      tilt = Math.sin(animTime * 1.55) * 0.08;
+      sy = 0.94 + wave * 0.1;
+      sx = 1.04 - wave * 0.06;
+    } else if (meta.motion === 'waddle') {
+      bobY = -Math.abs(Math.sin(animTime * 1.35)) * 4.0;
+      tilt = Math.sin(animTime * 1.35) * 0.14;
+      sy = 0.97 + Math.abs(Math.sin(animTime * 1.35)) * 0.05;
+    } else {
+      bobY = -Math.abs(Math.sin(animTime * 1.35)) * 4.4;
+      tilt = Math.sin(animTime * 1.35) * 0.04;
+      sy = 0.97 + Math.abs(Math.sin(animTime * 1.35)) * 0.045;
+    }
+  }
+  if (isBounce) {
+    bobY = -12 - Math.abs(Math.sin(animTime * 5)) * 10;
+    tilt = Math.sin(animTime * 6) * 0.25;
+  }
+  if (squash !== 1) {
+    sy *= squash;
+    sx *= 1 / Math.sqrt(Math.max(0.75, squash));
+  }
+
+  ctx.save();
+  ctx.translate(x, y);
+
+  // Soft warm ground shadow
+  ctx.fillStyle = 'rgba(46, 36, 30, 0.24)';
+  ctx.beginPath();
+  ctx.ellipse(0, 2, (charId === 'kana' ? 14 : 19) * s, 6.8 * s, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Power aura underneath
+  if (isPower) {
+    const grad = ctx.createRadialGradient(0, -16 * s, 4, 0, -16 * s, 40 * s);
+    grad.addColorStop(0, meta.aura + 'BB');
+    grad.addColorStop(1, meta.aura + '00');
+    ctx.fillStyle = grad;
+    ctx.beginPath();
+    ctx.arc(0, -16 * s, 40 * s, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  // Orbiting fireflies behind Kana
+  if (charId === 'kana') {
+    for (let i = 0; i < 4; i++) {
+      const ang = animTime * 1.15 + i * (Math.PI / 2);
+      const fx = Math.cos(ang) * 23 * s;
+      const fy = -26 * s + bobY * 0.6 + Math.sin(ang * 2) * 9 * s;
+      if (Math.sin(ang) < 0) drawFireflyDot(ctx, fx, fy, 3.2);
+    }
+  }
+
+  ctx.translate(0, bobY);
+  ctx.rotate(tilt);
+  ctx.scale(s * sx, s * sy);
+
+  const lineW = 2.5 / s * (s > 0.85 ? 1 : 0.92);
+  ctx.strokeStyle = INK;
+  ctx.lineWidth = Math.max(2.1, Math.min(3.4, lineW));
+  ctx.lineJoin = 'round';
+  ctx.lineCap = 'round';
+
+  const legSwing = isMoving && charId !== 'kana' ? Math.sin(animTime * 1.6) * 4.5 : 0;
+
+  // === LEGS / FEET ===
+  if (charId === 'kana') {
+    ctx.fillStyle = meta.romper;
+    ctx.beginPath();
+    ctx.ellipse(-5.5, -3.5, 4.5, 3.5, 0.2, 0, Math.PI * 2);
+    ctx.fill(); ctx.stroke();
+    ctx.beginPath();
+    ctx.ellipse(5.5, -3.5, 4.5, 3.5, -0.2, 0, Math.PI * 2);
+    ctx.fill(); ctx.stroke();
+  } else {
+    ctx.fillStyle = '#5C4033';
+    ctx.beginPath();
+    ctx.ellipse(-6, -3 + legSwing * 0.5, 5, 3.4, 0, 0, Math.PI * 2);
+    ctx.fill(); ctx.stroke();
+    ctx.beginPath();
+    ctx.ellipse(6, -3 - legSwing * 0.5, 5, 3.4, 0, 0, Math.PI * 2);
+    ctx.fill(); ctx.stroke();
+  }
+
+  // === BODY (cel-shaded highlights & shadows) ===
+  if (charId === 'aisy') {
+    ctx.fillStyle = meta.tunic;
+    ctx.beginPath();
+    ctx.moveTo(-11, -24); ctx.lineTo(11, -24); ctx.lineTo(14.5, -5); ctx.lineTo(-14.5, -5);
+    ctx.closePath();
+    ctx.fill();
+    ctx.fillStyle = meta.tunicShadow;
+    ctx.beginPath();
+    ctx.moveTo(4, -24); ctx.lineTo(11, -24); ctx.lineTo(14.5, -5); ctx.lineTo(6, -5);
+    ctx.closePath();
+    ctx.fill();
+    ctx.beginPath();
+    ctx.moveTo(-11, -24); ctx.lineTo(11, -24); ctx.lineTo(14.5, -5); ctx.lineTo(-14.5, -5);
+    ctx.closePath();
+    ctx.stroke();
+
+    const capeWave = isMoving ? Math.sin(animTime * 2) * 2.5 : 0;
+    ctx.fillStyle = meta.cape;
+    ctx.beginPath();
+    ctx.moveTo(-12.5, -24.5);
+    ctx.quadraticCurveTo(0, -14, 12.5, -24.5);
+    ctx.lineTo(16.5 + capeWave, -10.5);
+    ctx.quadraticCurveTo(0, -7, -16.5 + capeWave, -10.5);
+    ctx.closePath();
+    ctx.fill(); ctx.stroke();
+
+    ctx.fillStyle = meta.hijabTrim;
+    ctx.beginPath();
+    ctx.arc(0, -21, 2.6, 0, Math.PI * 2);
+    ctx.fill(); ctx.stroke();
+
+    // Brown leather crossbody satchel strap & pouch
+    if (dir !== 'up') {
+      ctx.strokeStyle = '#8D5A36';
+      ctx.lineWidth = 2.6;
+      ctx.beginPath();
+      ctx.moveTo(-9, -20);
+      ctx.lineTo(10, -7);
+      ctx.stroke();
+      ctx.fillStyle = '#9C6644';
+      ctx.strokeStyle = INK;
+      ctx.lineWidth = 1.8;
+      drawRoundedRect(ctx, 7, -11, 7.5, 6.5, 2);
+      ctx.fill(); ctx.stroke();
+      ctx.lineWidth = 2.5;
+    }
+  } else if (charId === 'salma') {
+    // Sand-colored culotte trousers peeking below tunic
+    ctx.fillStyle = '#E2C9A0';
+    ctx.beginPath();
+    ctx.roundRect(-11, -9, 9.5, 7, 2);
+    ctx.roundRect(1.5, -9, 9.5, 7, 2);
+    ctx.fill(); ctx.stroke();
+
+    ctx.fillStyle = meta.tunic;
+    ctx.beginPath();
+    ctx.moveTo(-11.5, -24); ctx.lineTo(11.5, -24); ctx.lineTo(14.5, -7); ctx.lineTo(-14.5, -7);
+    ctx.closePath();
+    ctx.fill(); ctx.stroke();
+    ctx.fillStyle = meta.vest;
+    drawRoundedRect(ctx, -11.5, -24, 23, 14, 4);
+    ctx.fill(); ctx.stroke();
+    if (dir !== 'up') {
+      ctx.fillStyle = meta.tunic;
+      ctx.beginPath();
+      ctx.moveTo(-3.5, -24); ctx.lineTo(3.5, -24); ctx.lineTo(2, -10); ctx.lineTo(-2, -10);
+      ctx.closePath();
+      ctx.fill();
+    }
+  } else if (charId === 'mikayla') {
+    ctx.fillStyle = meta.dress;
+    ctx.beginPath();
+    ctx.moveTo(-10, -24); ctx.lineTo(10, -24); ctx.lineTo(16, -5); ctx.lineTo(-16, -5);
+    ctx.closePath();
+    ctx.fill();
+    ctx.fillStyle = meta.dressShadow;
+    ctx.beginPath();
+    ctx.moveTo(4, -24); ctx.lineTo(10, -24); ctx.lineTo(16, -5); ctx.lineTo(8, -5);
+    ctx.closePath();
+    ctx.fill();
+    ctx.beginPath();
+    ctx.moveTo(-10, -24); ctx.lineTo(10, -24); ctx.lineTo(16, -5); ctx.lineTo(-16, -5);
+    ctx.closePath();
+    ctx.stroke();
+    if (dir !== 'up') {
+      // Cream rounded Peter-Pan collar
+      ctx.fillStyle = '#FFF5E4';
+      ctx.beginPath();
+      ctx.ellipse(-4.8, -22.5, 4.8, 2.8, 0.25, 0, Math.PI * 2);
+      ctx.ellipse(4.8, -22.5, 4.8, 2.8, -0.25, 0, Math.PI * 2);
+      ctx.fill(); ctx.stroke();
+      ctx.fillStyle = meta.apron;
+      ctx.beginPath();
+      ctx.moveTo(-7, -20); ctx.lineTo(7, -20); ctx.lineTo(10.5, -6); ctx.lineTo(-10.5, -6);
+      ctx.closePath();
+      ctx.fill(); ctx.stroke();
+    }
+  } else if (charId === 'fatima') {
+    // Pastel yellow long sleeves
+    ctx.fillStyle = meta.shirt;
+    ctx.beginPath();
+    ctx.roundRect(-15.5, -22, 6, 12, 3);
+    ctx.roundRect(9.5, -22, 6, 12, 3);
+    ctx.fill(); ctx.stroke();
+    drawRoundedRect(ctx, -11, -24, 22, 14, 6);
+    ctx.fill(); ctx.stroke();
+    ctx.fillStyle = meta.overall;
+    drawRoundedRect(ctx, -10.5, -18, 21, 14, 5);
+    ctx.fill(); ctx.stroke();
+    if (dir !== 'up') {
+      ctx.fillStyle = meta.overall;
+      ctx.fillRect(-7.5, -24, 3.6, 8);
+      ctx.fillRect(3.9, -24, 3.6, 8);
+      ctx.fillStyle = meta.tie;
+      ctx.beginPath();
+      ctx.arc(-5.7, -16.8, 1.8, 0, Math.PI * 2);
+      ctx.arc(5.7, -16.8, 1.8, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  } else if (charId === 'kana') {
+    const capeSway = Math.sin(animTime * 1.8) * 2.5;
+    ctx.fillStyle = meta.cape;
+    ctx.beginPath();
+    ctx.moveTo(-10, -22); ctx.lineTo(10, -22); ctx.lineTo(14.5 + capeSway, -6.5);
+    ctx.quadraticCurveTo(0, -3, -14.5 + capeSway, -6.5);
+    ctx.closePath();
+    ctx.fill(); ctx.stroke();
+    ctx.fillStyle = meta.romper;
+    ctx.beginPath();
+    ctx.ellipse(0, -13, 11.5, 9.5, 0, 0, Math.PI * 2);
+    ctx.fill(); ctx.stroke();
+    if (dir !== 'up') {
+      drawStar(ctx, 0, -14, 5, hasGear ? 5.4 : 4.2, hasGear ? 2.5 : 2, '#FFE066', INK, 1.5);
+    }
+  }
+
+  // === HEAD ===
+  const headY = -36;
+  const headR = charId === 'kana' ? 16.5 : 15.8;
+
+  if (charId === 'mikayla') {
+    ctx.fillStyle = meta.hair;
+    ctx.beginPath();
+    ctx.arc(0, headY + 3, headR + 3.2, 0, Math.PI * 2);
+    ctx.fill(); ctx.stroke();
+  } else if (charId === 'fatima') {
+    const sway = isMoving ? Math.sin(animTime * 2) * 0.2 : 0;
+    ctx.fillStyle = meta.hair;
+    ctx.beginPath();
+    ctx.ellipse(-16, headY + 1, 5.5, 8.5, 0.35 + sway, 0, Math.PI * 2);
+    ctx.fill(); ctx.stroke();
+    ctx.beginPath();
+    ctx.ellipse(16, headY + 1, 5.5, 8.5, -0.35 - sway, 0, Math.PI * 2);
+    ctx.fill(); ctx.stroke();
+    ctx.fillStyle = meta.tie;
+    ctx.beginPath();
+    ctx.arc(-13, headY - 4, 3.4, 0, Math.PI * 2);
+    ctx.arc(13, headY - 4, 3.4, 0, Math.PI * 2);
+    ctx.fill(); ctx.stroke();
+  }
+
+  if (charId === 'aisy' || charId === 'salma') {
+    ctx.fillStyle = meta.hijab;
+    ctx.beginPath();
+    ctx.ellipse(0, headY + 0.5, headR + 3.2, headR + 2.8, 0, 0, Math.PI * 2);
+    ctx.fill();
+    // Soft highlight crescent on hijab crown
+    ctx.fillStyle = meta.hijabHighlight;
+    ctx.globalAlpha = 0.45;
+    ctx.beginPath();
+    ctx.ellipse(-5, headY - 10, 8, 4.5, -0.3, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.globalAlpha = 1;
+    ctx.beginPath();
+    ctx.ellipse(0, headY + 0.5, headR + 3.2, headR + 2.8, 0, 0, Math.PI * 2);
+    ctx.stroke();
+
+    ctx.fillStyle = meta.hijab;
+    ctx.beginPath();
+    ctx.ellipse(0, headY + 12.5, headR + 1.2, 7.2, 0, 0, Math.PI * 2);
+    ctx.fill(); ctx.stroke();
+
+    if (charId === 'salma') {
+      ctx.strokeStyle = meta.hijabTrim;
+      ctx.lineWidth = 2.6;
+      ctx.beginPath();
+      ctx.arc(0, headY + 1.5, headR - 1.5, Math.PI * 1.15, Math.PI * 1.85);
+      ctx.stroke();
+      ctx.strokeStyle = INK;
+      ctx.lineWidth = 2.5;
+    }
+  }
+
+  // Face skin circle (UNIFORM warm skin #FCE0C5 with soft shadow #F3C6A5)
+  if (dir !== 'up') {
+    ctx.fillStyle = SKIN_PALETTE.base;
+    ctx.beginPath();
+    ctx.ellipse(0, headY + 1.8, headR - (charId === 'aisy' || charId === 'salma' ? 3.2 : 1.0), headR - (charId === 'kana' ? 1.8 : 2.8), 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = SKIN_PALETTE.shadow;
+    ctx.beginPath();
+    ctx.ellipse(0, headY + 10.5, (headR - 5.5), 4.2, 0, 0, Math.PI);
+    ctx.fill();
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = 2.1;
+    ctx.beginPath();
+    ctx.ellipse(0, headY + 1.8, headR - (charId === 'aisy' || charId === 'salma' ? 3.2 : 1.0), headR - (charId === 'kana' ? 1.8 : 2.8), 0, 0, Math.PI * 2);
+    ctx.stroke();
+  } else {
+    ctx.fillStyle = meta.hijab || meta.hair;
+    ctx.beginPath();
+    ctx.arc(0, headY, headR + 1.5, 0, Math.PI * 2);
+    ctx.fill(); ctx.stroke();
+  }
+
+  if (charId === 'aisy' && dir !== 'up') {
+    drawStar(ctx, 10.5, headY - 9, 5, 4.9, 2.3, meta.hijabTrim, INK, 1.5);
+  } else if (charId === 'mikayla') {
+    ctx.fillStyle = meta.hair;
+    if (dir !== 'up') {
+      ctx.beginPath();
+      ctx.arc(0, headY - 3, headR + 0.2, Math.PI * 0.96, Math.PI * 2.04);
+      ctx.quadraticCurveTo(6, headY - 4, 0, headY - 8);
+      ctx.quadraticCurveTo(-7, headY - 4, -headR, headY - 3);
+      ctx.fill(); ctx.stroke();
+    }
+    ctx.fillStyle = meta.flower;
+    for (let i = 0; i < 5; i++) {
+      const a = (i * Math.PI * 2) / 5;
+      ctx.beginPath();
+      ctx.arc(10.5 + Math.cos(a) * 3.4, headY - 9.5 + Math.sin(a) * 3.4, 2.7, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.fillStyle = '#E09F3E';
+    ctx.beginPath();
+    ctx.arc(10.5, headY - 9.5, 2.6, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = 1.4;
+    ctx.stroke();
+  } else if (charId === 'fatima' && dir !== 'up') {
+    ctx.fillStyle = meta.hair;
+    ctx.beginPath();
+    ctx.arc(0, headY - 1.5, headR - 0.5, Math.PI * 1.0, Math.PI * 2.0);
+    ctx.lineTo(headR - 0.5, headY - 3);
+    ctx.lineTo(-headR + 0.5, headY - 3);
+    ctx.closePath();
+    ctx.fill(); ctx.stroke();
+  } else if (charId === 'kana') {
+    ctx.fillStyle = meta.hair;
+    [[-9, -11], [-3, -14], [4, -14], [10, -10]].forEach(([px, py]) => {
+      ctx.beginPath();
+      ctx.arc(px, headY + py, 6.2, 0, Math.PI * 2);
+      ctx.fill(); ctx.stroke();
+    });
+  }
+
+  if (dir !== 'up') {
+    const expr = expression || (isBounce ? 'kaget' : isPower ? 'tegas' : 'senang');
+    drawEyesAndMouth(ctx, dir, expr, headY + 2.8, charId === 'kana', blink);
+  }
+
+  // === HELD MAGICAL ITEMS ===
+  if (hasGear || isPower) {
+    const itemSide = dir === 'left' ? -1 : 1;
+    if (charId === 'aisy') {
+      ctx.fillStyle = '#F4C95D';
+      ctx.beginPath();
+      ctx.arc(16 * itemSide, -15, 5.4, 0, Math.PI * 2);
+      ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#FFF8EB';
+      ctx.beginPath();
+      ctx.arc(16 * itemSide, -15, 3.3, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#E63946';
+      ctx.beginPath();
+      ctx.moveTo(16 * itemSide, -18.2); ctx.lineTo(17.6 * itemSide, -15);
+      ctx.lineTo(16 * itemSide, -11.8); ctx.lineTo(14.4 * itemSide, -15);
+      ctx.closePath(); ctx.fill();
+    } else if (charId === 'salma') {
+      ctx.strokeStyle = '#6B4423';
+      ctx.lineWidth = 3.6;
+      ctx.beginPath();
+      ctx.moveTo(16 * itemSide, -2); ctx.lineTo(18 * itemSide, -34);
+      ctx.stroke();
+      ctx.fillStyle = '#5BC0EB';
+      ctx.strokeStyle = INK;
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(18 * itemSide, -43); ctx.lineTo(23 * itemSide, -34);
+      ctx.lineTo(18 * itemSide, -27); ctx.lineTo(13 * itemSide, -34);
+      ctx.closePath(); ctx.fill(); ctx.stroke();
+    } else if (charId === 'mikayla') {
+      ctx.fillStyle = '#FFADAD';
+      ctx.beginPath();
+      ctx.arc(16 * itemSide, -17, 5.2, 0, Math.PI * 2);
+      ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#FFE066';
+      ctx.beginPath();
+      ctx.arc(16 * itemSide, -17, 2.3, 0, Math.PI * 2);
+      ctx.fill();
+    } else if (charId === 'fatima') {
+      ctx.fillStyle = '#FFE66D';
+      ctx.beginPath();
+      ctx.arc(15 * itemSide, -15, 4.7, Math.PI, 0);
+      ctx.lineTo(19.5 * itemSide, -11); ctx.lineTo(10.5 * itemSide, -11);
+      ctx.closePath(); ctx.fill(); ctx.stroke();
+    }
+  }
+
+  ctx.restore();
+
+  // Orbiting fireflies in front of Kana
+  if (charId === 'kana') {
+    ctx.save();
+    ctx.translate(x, y);
+    for (let i = 0; i < 4; i++) {
+      const ang = animTime * 1.15 + i * (Math.PI / 2);
+      const fx = Math.cos(ang) * 23 * s;
+      const fy = -26 * s + bobY * 0.6 + Math.sin(ang * 2) * 9 * s;
+      if (Math.sin(ang) >= 0) drawFireflyDot(ctx, fx, fy, 3.8);
+    }
+    ctx.restore();
+  }
+
+  if (isBounce) {
+    ctx.save();
+    ctx.translate(x, y - 64 * s);
+    for (let i = 0; i < 3; i++) {
+      const a = animTime * 4 + (i * Math.PI * 2) / 3;
+      drawStar(ctx, Math.cos(a) * 16, Math.sin(a) * 5, 4, 5, 2.2, '#FFE066', INK, 1.5);
+    }
+    ctx.restore();
+  }
+}
+
+function drawFireflyDot(ctx, x, y, r) {
+  const g = ctx.createRadialGradient(x, y, 0.5, x, y, r * 3.4);
+  g.addColorStop(0, 'rgba(255, 249, 178, 0.96)');
+  g.addColorStop(0.5, 'rgba(255, 224, 102, 0.45)');
+  g.addColorStop(1, 'rgba(255, 224, 102, 0)');
+  ctx.fillStyle = g;
+  ctx.beginPath();
+  ctx.arc(x, y, r * 3.4, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = '#FFFDF0';
+  ctx.beginPath();
+  ctx.arc(x, y, r * 0.65, 0, Math.PI * 2);
+  ctx.fill();
+}
+
+export function drawNPC(ctx, type, x, y, animTime = 0, state = {}) {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.strokeStyle = INK;
+  ctx.lineWidth = 2.5;
+  ctx.lineJoin = 'round';
+  ctx.lineCap = 'round';
+
+  if (type === 'pip') {
+    const hop = state.hopping ? -Math.abs(Math.sin(animTime * 8)) * 14 : -Math.abs(Math.sin(animTime * 2.5)) * 4;
+    ctx.fillStyle = 'rgba(46,36,30,0.22)';
+    ctx.beginPath();
+    ctx.ellipse(0, 4, 14, 5, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.translate(0, hop);
+    ctx.fillStyle = '#FFFDF9';
+    ctx.beginPath();
+    ctx.ellipse(-6, -34, 4.5, 11, -0.18, 0, Math.PI * 2);
+    ctx.ellipse(6, -34, 4.5, 11, 0.18, 0, Math.PI * 2);
+    ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#F7B2AD';
+    ctx.beginPath();
+    ctx.ellipse(-6, -34, 2, 6.5, -0.18, 0, Math.PI * 2);
+    ctx.ellipse(6, -34, 2, 6.5, 0.18, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#FFFDF9';
+    ctx.beginPath();
+    ctx.ellipse(0, -10, 12, 10, 0, 0, Math.PI * 2);
+    ctx.fill(); ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(0, -22, 10.5, 0, Math.PI * 2);
+    ctx.fill(); ctx.stroke();
+    ctx.fillStyle = INK;
+    ctx.beginPath();
+    ctx.arc(-4, -23, 1.8, 0, Math.PI * 2);
+    ctx.arc(4, -23, 1.8, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#F28482';
+    ctx.beginPath();
+    ctx.arc(0, -19.5, 1.8, 0, Math.PI * 2);
+    ctx.fill();
+    // Little scarf
+    ctx.fillStyle = '#F4C95D';
+    drawRoundedRect(ctx, -9, -15, 18, 4.8, 2);
+    ctx.fill(); ctx.stroke();
+
+    // Glowing Pendant of Light carried by Pip in Zone 1!
+    if (state.holdingPendant) {
+      drawFireflyDot(ctx, 0, -9, 3.6);
+      drawStar(ctx, 0, -9, 5, 6.2, 2.8, '#FFE066', INK, 1.5);
+    }
+  } else if (type === 'luma') {
+    const floatY = -16 + Math.sin(animTime * 3.4) * 7;
+    const g = ctx.createRadialGradient(0, floatY - 12, 4, 0, floatY - 12, 36);
+    g.addColorStop(0, 'rgba(168, 240, 255, 0.85)');
+    g.addColorStop(1, 'rgba(168, 240, 255, 0)');
+    ctx.fillStyle = g;
+    ctx.beginPath();
+    ctx.arc(0, floatY - 12, 36, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.translate(0, floatY);
+    const flap = Math.sin(animTime * 11) * 0.28;
+    ctx.fillStyle = 'rgba(202, 240, 248, 0.88)';
+    ctx.save(); ctx.rotate(-0.35 + flap);
+    ctx.beginPath(); ctx.ellipse(-13, -15, 13, 6.5, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.restore();
+    ctx.save(); ctx.rotate(0.35 - flap);
+    ctx.beginPath(); ctx.ellipse(13, -15, 13, 6.5, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.restore();
+    ctx.fillStyle = '#90E0EF';
+    ctx.beginPath(); ctx.moveTo(0, -18); ctx.lineTo(10, -2); ctx.lineTo(-10, -2); ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = SKIN_PALETTE.base;
+    ctx.beginPath(); ctx.arc(0, -24, 9.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#FFE66D';
+    ctx.beginPath(); ctx.arc(0, -27, 9.5, Math.PI, 0); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = INK;
+    ctx.beginPath(); ctx.arc(-3.2, -23.5, 1.5, 0, Math.PI * 2); ctx.arc(3.2, -23.5, 1.5, 0, Math.PI * 2); ctx.fill();
+  } else if (type === 'oki') {
+    ctx.fillStyle = 'rgba(46,36,30,0.22)';
+    ctx.beginPath(); ctx.ellipse(0, 5, 22, 7, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#9C6F4D';
+    ctx.beginPath(); ctx.ellipse(0, -22, 20, 24, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#F3E5C8';
+    ctx.beginPath(); ctx.ellipse(0, -17, 13, 16, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#FAF3E0';
+    ctx.beginPath(); ctx.moveTo(-14, -36); ctx.lineTo(-6, -33); ctx.lineTo(-10, -45); ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(14, -36); ctx.lineTo(6, -33); ctx.lineTo(10, -45); ctx.closePath(); ctx.fill(); ctx.stroke();
+    // Cozy spectacles
+    ctx.fillStyle = '#FFFDF7';
+    ctx.beginPath(); ctx.arc(-7, -30, 6.4, 0, Math.PI * 2); ctx.arc(7, -30, 6.4, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(-1, -30); ctx.lineTo(1, -30); ctx.stroke();
+    ctx.fillStyle = INK;
+    ctx.beginPath(); ctx.arc(-7, -30, 2.5, 0, Math.PI * 2); ctx.arc(7, -30, 2.5, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#F4A261';
+    ctx.beginPath(); ctx.moveTo(-3.5, -24); ctx.lineTo(3.5, -24); ctx.lineTo(0, -18); ctx.closePath(); ctx.fill(); ctx.stroke();
+  } else if (type === 'squirrel') {
+    const shiver = state.scared ? Math.sin(animTime * 28) * 2.5 : 0;
+    const bounce = state.rescued ? -Math.abs(Math.sin(animTime * 4)) * 5 : 0;
+    ctx.translate(shiver, bounce);
+    ctx.fillStyle = '#D48C4F';
+    ctx.beginPath(); ctx.ellipse(-10, -14, 9, 13, -0.45, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#DDA15E';
+    ctx.beginPath(); ctx.ellipse(2, -10, 9.5, 9, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.arc(4, -21, 8.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.arc(-2, -28, 3.2, 0, Math.PI * 2); ctx.arc(9, -28, 3.2, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = INK;
+    ctx.beginPath(); ctx.arc(1.5, -22, 1.5, 0, Math.PI * 2); ctx.arc(7, -22, 1.5, 0, Math.PI * 2); ctx.fill();
+    if (state.scared) {
+      ctx.fillStyle = '#A8DADC';
+      ctx.beginPath(); ctx.arc(-1, -17, 2.2, 0, Math.PI * 2); ctx.fill();
+    }
+  } else if (type === 'boar') {
+    const sleeping = Boolean(state.sleeping);
+    const shaking = state.angry ? Math.sin(animTime * 18) * 2.5 : 0;
+    ctx.translate(shaking, 0);
+    ctx.fillStyle = 'rgba(46,36,30,0.28)';
+    ctx.beginPath(); ctx.ellipse(0, 8, 52, 16, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = sleeping ? '#9C8272' : '#7C5D4A';
+    ctx.beginPath(); ctx.ellipse(0, sleeping ? -18 : -28, 46, sleeping ? 26 : 34, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.strokeStyle = '#533E2D'; ctx.lineWidth = 4;
+    ctx.beginPath();
+    ctx.moveTo(-22, -52); ctx.lineTo(-32, -68);
+    ctx.moveTo(0, -56); ctx.lineTo(6, -74);
+    ctx.moveTo(22, -50); ctx.lineTo(34, -64);
+    ctx.stroke();
+    ctx.strokeStyle = INK; ctx.lineWidth = 2.5;
+    if (sleeping) {
+      [[-20, -42], [6, -46], [24, -36]].forEach(([fx, fy]) => {
+        ctx.fillStyle = '#FFADAD'; ctx.beginPath(); ctx.arc(fx, fy, 6, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#FFE066'; ctx.beginPath(); ctx.arc(fx, fy, 2.5, 0, Math.PI * 2); ctx.fill();
+      });
+    }
+    if (state.vinesVisible) {
+      ctx.strokeStyle = '#6A4C93'; ctx.lineWidth = 5;
+      ctx.beginPath();
+      ctx.moveTo(-38, -14); ctx.quadraticCurveTo(0, -50, 38, -12);
+      ctx.moveTo(-28, 0); ctx.quadraticCurveTo(4, -36, 30, 0);
+      ctx.stroke();
+      ctx.strokeStyle = INK; ctx.lineWidth = 2.5;
+    }
+    ctx.fillStyle = '#E0AFA0';
+    ctx.beginPath(); ctx.ellipse(0, sleeping ? -10 : -16, 17, 11, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = INK;
+    ctx.beginPath(); ctx.arc(-5, sleeping ? -10 : -16, 2.4, 0, Math.PI * 2); ctx.arc(5, sleeping ? -10 : -16, 2.4, 0, Math.PI * 2); ctx.fill();
+    if (sleeping) {
+      ctx.beginPath(); ctx.arc(-15, -24, 5, 0.15, Math.PI - 0.15); ctx.stroke();
+      ctx.beginPath(); ctx.arc(15, -24, 5, 0.15, Math.PI - 0.15); ctx.stroke();
+      ctx.font = 'bold 18px Fredoka, sans-serif'; ctx.fillStyle = '#FFF8EB';
+      ctx.strokeText('Zzz', 30, -48 - (animTime * 12) % 16);
+      ctx.fillText('Zzz', 30, -48 - (animTime * 12) % 16);
+    } else {
+      ctx.fillStyle = '#FFFDF7';
+      ctx.beginPath(); ctx.arc(-16, -34, 6, 0, Math.PI * 2); ctx.arc(16, -34, 6, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = INK;
+      ctx.beginPath(); ctx.arc(-16, -34, 2.5, 0, Math.PI * 2); ctx.arc(16, -34, 2.5, 0, Math.PI * 2); ctx.fill();
+    }
+  } else if (type === 'sylvain') {
+    const freed = Boolean(state.freed);
+    const glowR = freed ? 96 : 62;
+    const g = ctx.createRadialGradient(0, -46, 8, 0, -46, glowR);
+    g.addColorStop(0, freed ? 'rgba(255, 248, 180, 0.9)' : 'rgba(180, 150, 255, 0.45)');
+    g.addColorStop(1, 'rgba(255, 245, 170, 0)');
+    ctx.fillStyle = g;
+    ctx.beginPath(); ctx.arc(0, -46, glowR, 0, Math.PI * 2); ctx.fill();
+
+    ctx.fillStyle = 'rgba(46,36,30,0.22)';
+    ctx.beginPath(); ctx.ellipse(0, 8, 46, 14, 0, 0, Math.PI * 2); ctx.fill();
+
+    ctx.strokeStyle = INK; ctx.lineWidth = 7;
+    ctx.beginPath(); ctx.moveTo(-18, -22); ctx.lineTo(-20, 4); ctx.moveTo(18, -22); ctx.lineTo(20, 4); ctx.stroke();
+    ctx.strokeStyle = freed ? '#F1FAEE' : '#D8E2DC'; ctx.lineWidth = 3.5;
+    ctx.beginPath(); ctx.moveTo(-18, -22); ctx.lineTo(-20, 4); ctx.moveTo(18, -22); ctx.lineTo(20, 4); ctx.stroke();
+
+    ctx.fillStyle = freed ? '#F8FFF9' : '#E2ECE9';
+    ctx.strokeStyle = INK; ctx.lineWidth = 2.6;
+    ctx.beginPath(); ctx.ellipse(0, -30, 35, 21, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    // Starry luminous mane
+    ctx.fillStyle = freed ? '#FFE66D' : '#B8C0FF';
+    ctx.beginPath(); ctx.ellipse(0, -52, 16, 20, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = freed ? '#F8FFF9' : '#E2ECE9';
+    ctx.beginPath(); ctx.ellipse(0, -58, 13, 21, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.ellipse(0, -78, 18, 14, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+
+    // Luminous Antlers with glowing stars
+    ctx.strokeStyle = freed ? '#FFE066' : '#A8DADC'; ctx.lineWidth = 5;
+    ctx.beginPath();
+    ctx.moveTo(-10, -88); ctx.quadraticCurveTo(-36, -110, -44, -128);
+    ctx.moveTo(-24, -104); ctx.lineTo(-18, -122);
+    ctx.moveTo(10, -88); ctx.quadraticCurveTo(36, -110, 44, -128);
+    ctx.moveTo(24, -104); ctx.lineTo(18, -122);
+    ctx.stroke();
+    if (freed) {
+      drawFireflyDot(ctx, -44, -128, 4.2);
+      drawFireflyDot(ctx, 44, -128, 4.2);
+      drawFireflyDot(ctx, 0, -114 + Math.sin(animTime * 2.5) * 4, 3.6);
+    }
+
+    ctx.fillStyle = INK;
+    ctx.beginPath(); ctx.arc(-6.5, -77, 2.3, 0, Math.PI * 2); ctx.arc(6.5, -77, 2.3, 0, Math.PI * 2); ctx.fill();
+
+    // Orbiting shadow crystal shards & cage if still trapped
+    if (!freed) {
+      ctx.fillStyle = 'rgba(114, 9, 183, 0.25)';
+      ctx.strokeStyle = '#5A189A';
+      ctx.lineWidth = 3.2;
+      ctx.beginPath();
+      ctx.moveTo(0, -142); ctx.lineTo(64, -78); ctx.lineTo(48, 12); ctx.lineTo(-48, 12); ctx.lineTo(-64, -78);
+      ctx.closePath();
+      ctx.fill(); ctx.stroke();
+      for (let i = 0; i < 4; i++) {
+        const a = animTime * 1.4 + (i * Math.PI) / 2;
+        const sx = Math.cos(a) * 68;
+        const sy = -58 + Math.sin(a) * 20;
+        ctx.fillStyle = '#9D4EDD';
+        ctx.beginPath();
+        ctx.moveTo(sx, sy - 10); ctx.lineTo(sx + 6, sy); ctx.lineTo(sx, sy + 10); ctx.lineTo(sx - 6, sy);
+        ctx.closePath();
+        ctx.fill(); ctx.stroke();
+      }
+    }
+  } else if (type === 'marina' || type === 'coralina') {
+    const isQueen = type === 'coralina';
+    const floatY = Math.sin(animTime * 2.5) * 4;
+    ctx.fillStyle = 'rgba(20,48,66,0.22)';
+    ctx.beginPath(); ctx.ellipse(0, 6, 18, 6, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.translate(0, floatY);
+    // Shimmering mermaid tail
+    ctx.fillStyle = isQueen ? '#F28482' : '#48CAE4';
+    ctx.beginPath();
+    ctx.moveTo(-10, -14); ctx.quadraticCurveTo(-18, 4, -2, 8);
+    ctx.quadraticCurveTo(18, 12, 16, -2); ctx.quadraticCurveTo(10, -10, 10, -14);
+    ctx.closePath(); ctx.fill(); ctx.stroke();
+    // Top shell blouse
+    ctx.fillStyle = isQueen ? '#FFE066' : '#90E0EF';
+    ctx.beginPath(); ctx.ellipse(0, -19, 10, 8, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    // Flowing hair
+    ctx.fillStyle = isQueen ? '#D96B6B' : '#2A9D8F';
+    ctx.beginPath(); ctx.arc(0, -34, 13.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    // Warm uniform face skin
+    ctx.fillStyle = SKIN_PALETTE.base;
+    ctx.beginPath(); ctx.arc(0, -32, 10.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    if (isQueen) {
+      drawStar(ctx, 0, -48, 5, 8, 3.8, '#FFE066', INK, 1.8);
+    }
+    ctx.fillStyle = INK;
+    ctx.beginPath(); ctx.arc(-3.6, -32, 1.7, 0, Math.PI * 2); ctx.arc(3.6, -32, 1.7, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = SKIN_PALETTE.blush; ctx.globalAlpha = 0.65;
+    ctx.beginPath(); ctx.arc(-6.2, -29, 2.3, 0, Math.PI * 2); ctx.arc(6.2, -29, 2.3, 0, Math.PI * 2); ctx.fill();
+    ctx.globalAlpha = 1;
+  } else if (type === 'lumi_fish') {
+    const shiver = state.scared ? Math.sin(animTime * 24) * 2 : 0;
+    const bob = Math.sin(animTime * 4) * 5;
+    ctx.translate(shiver, -16 + bob);
+    drawFireflyDot(ctx, 0, 0, 4);
+    ctx.fillStyle = '#72EFDD';
+    ctx.beginPath(); ctx.moveTo(-12, 0); ctx.lineTo(-20, -7); ctx.lineTo(-20, 7); ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#90E0EF';
+    ctx.beginPath(); ctx.ellipse(0, 0, 12, 8.5, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = INK;
+    ctx.beginPath(); ctx.arc(5, -2, 1.8, 0, Math.PI * 2); ctx.fill();
+  } else if (type === 'tide_turtle') {
+    const sleeping = Boolean(state.sleeping);
+    const shake = state.angry ? Math.sin(animTime * 18) * 2.5 : 0;
+    ctx.translate(shake, 0);
+    ctx.fillStyle = 'rgba(20,48,66,0.28)';
+    ctx.beginPath(); ctx.ellipse(0, 10, 56, 18, 0, 0, Math.PI * 2); ctx.fill();
+    // Crystal flippers
+    ctx.fillStyle = '#52B788';
+    ctx.beginPath();
+    ctx.ellipse(-42, -6, 16, 8, 0.3, 0, Math.PI * 2);
+    ctx.ellipse(42, -6, 16, 8, -0.3, 0, Math.PI * 2);
+    ctx.fill(); ctx.stroke();
+    // Big turquoise dome shell
+    ctx.fillStyle = sleeping ? '#74C69D' : '#2A9D8F';
+    ctx.beginPath(); ctx.ellipse(0, -24, 48, 34, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    // Shell crystals
+    ctx.fillStyle = '#90E0EF';
+    [[-16, -34], [0, -44], [18, -32]].forEach(([cx, cy]) => {
+      ctx.beginPath(); ctx.arc(cx, cy, 9, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    });
+    if (sleeping) {
+      ctx.fillStyle = '#FFADAD';
+      ctx.beginPath(); ctx.arc(0, -52, 7, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    }
+    if (state.vinesVisible) {
+      ctx.strokeStyle = '#6A4C93'; ctx.lineWidth = 5;
+      ctx.beginPath(); ctx.moveTo(-40, -14); ctx.quadraticCurveTo(0, -54, 40, -12); ctx.stroke();
+      ctx.strokeStyle = INK; ctx.lineWidth = 2.5;
+    }
+    // Gentle turtle head
+    ctx.fillStyle = '#74C69D';
+    ctx.beginPath(); ctx.ellipse(0, -4, 18, 13, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    if (sleeping) {
+      ctx.beginPath(); ctx.arc(-6, -6, 4, 0.2, Math.PI - 0.2); ctx.stroke();
+      ctx.beginPath(); ctx.arc(6, -6, 4, 0.2, Math.PI - 0.2); ctx.stroke();
+      ctx.font = 'bold 18px Fredoka, sans-serif'; ctx.fillStyle = '#FFF8EB';
+      ctx.strokeText('Zzz', 32, -48 - (animTime * 12) % 16);
+      ctx.fillText('Zzz', 32, -48 - (animTime * 12) % 16);
+    } else {
+      ctx.fillStyle = INK;
+      ctx.beginPath(); ctx.arc(-6, -7, 2.4, 0, Math.PI * 2); ctx.arc(6, -7, 2.4, 0, Math.PI * 2); ctx.fill();
+    }
+  } else if (type === 'crystal_memory') {
+    const freed = Boolean(state.freed);
+    const hover = -32 + Math.sin(animTime * 2.5) * 6;
+    const g = ctx.createRadialGradient(0, hover, 8, 0, hover, freed ? 94 : 64);
+    g.addColorStop(0, freed ? 'rgba(205, 252, 255, 0.95)' : 'rgba(157, 78, 221, 0.45)');
+    g.addColorStop(1, 'rgba(205, 252, 255, 0)');
+    ctx.fillStyle = g;
+    ctx.beginPath(); ctx.arc(0, hover, freed ? 94 : 64, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = freed ? '#CCF8FF' : '#90E0EF';
+    ctx.beginPath();
+    ctx.moveTo(0, hover - 58); ctx.lineTo(30, hover); ctx.lineTo(0, hover + 58); ctx.lineTo(-30, hover);
+    ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#FFFFFF'; ctx.globalAlpha = 0.72;
+    ctx.beginPath(); ctx.moveTo(-6, hover - 40); ctx.lineTo(8, hover - 6); ctx.lineTo(-4, hover + 20); ctx.closePath(); ctx.fill();
+    ctx.globalAlpha = 1;
+    if (!freed) {
+      ctx.fillStyle = 'rgba(114, 9, 183, 0.28)';
+      ctx.strokeStyle = '#5A189A'; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.arc(0, hover, 62, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    }
+  }
+
+  ctx.restore();
+}
+
+export function drawPortrait(ctx, speakerId, expression = 'senang', size = 128) {
+  ctx.save();
+  ctx.clearRect(0, 0, size, size);
+
+  if (speakerId === 'narrator') {
+    const bg = ctx.createRadialGradient(size * 0.5, size * 0.45, 8, size * 0.5, size * 0.5, size * 0.55);
+    bg.addColorStop(0, '#FFFDF4');
+    bg.addColorStop(1, '#F3D68C');
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, size, size);
+    // Open storybook emblem
+    ctx.translate(size / 2, size * 0.56);
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = 4;
+    ctx.fillStyle = '#FFF8EB';
+    ctx.beginPath();
+    ctx.roundRect(-size * 0.3, -size * 0.16, size * 0.3, size * 0.32, 6);
+    ctx.roundRect(0, -size * 0.16, size * 0.3, size * 0.32, 6);
+    ctx.fill(); ctx.stroke();
+    drawStar(ctx, 0, -size * 0.25, 5, size * 0.12, size * 0.055, '#FFE066', INK, 2.5);
+    ctx.restore();
+    return;
+  }
+
+  const meta = CHARACTER_MAP[speakerId];
+  const bg = ctx.createRadialGradient(size * 0.5, size * 0.4, size * 0.1, size * 0.5, size * 0.5, size * 0.55);
+  if (meta) {
+    bg.addColorStop(0, '#FFFDF7');
+    bg.addColorStop(1, meta.aura + '77');
+  } else {
+    bg.addColorStop(0, '#FFFDF7');
+    bg.addColorStop(1, '#E9D8A6');
+  }
+  ctx.fillStyle = bg;
+  ctx.fillRect(0, 0, size, size);
+
+  ctx.save();
+  if (meta) {
+    const zoom = size / 68;
+    const scaleComp = 1 / meta.scale;
+    ctx.translate(size / 2, size * 1.13);
+    ctx.scale(zoom * scaleComp, zoom * scaleComp);
+    drawCharacter(ctx, speakerId, 0, 0, {
+      dir: 'down',
+      state: 'idle',
+      animTime: 0,
+      hasGear: false,
+      expression
+    });
+  } else {
+    const npcMap = {
+      tupai: 'squirrel', pip: 'pip', luma: 'luma', oki: 'oki', boar: 'boar', sylvain: 'sylvain',
+      marina: 'marina', coralina: 'coralina', lumi_fish: 'lumi_fish', tide_turtle: 'tide_turtle', crystal_memory: 'crystal_memory'
+    };
+    const t = npcMap[speakerId];
+    if (t) {
+      const z = size / (t === 'sylvain' ? 118 : t === 'boar' || t === 'tide_turtle' ? 110 : t === 'crystal_memory' ? 92 : 54);
+      const yPos = t === 'sylvain' ? size * 1.18 : t === 'boar' || t === 'tide_turtle' ? size * 0.85 : t === 'crystal_memory' ? size * 0.82 : size * 0.96;
+      ctx.translate(size / 2, yPos);
+      ctx.scale(z, z);
+      drawNPC(ctx, t, 0, 0, 0, { freed: t === 'sylvain' || t === 'crystal_memory', sleeping: false, holdingPendant: t === 'pip' });
+    } else if (speakerId === 'clam_gate') {
+      ctx.translate(size / 2, size * 0.56);
+      ctx.fillStyle = '#B8C0FF'; ctx.strokeStyle = INK; ctx.lineWidth = 4;
+      ctx.beginPath(); ctx.arc(0, 0, size * 0.34, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#FFFDF7';
+      ctx.beginPath(); ctx.arc(0, 4, size * 0.14, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    } else {
+      ctx.translate(size / 2, size * 0.58);
+      ctx.fillStyle = '#7F5539';
+      ctx.strokeStyle = INK;
+      ctx.lineWidth = 4;
+      ctx.beginPath(); ctx.arc(0, 0, size * 0.34, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#74C69D';
+      ctx.beginPath();
+      ctx.arc(-size * 0.16, -size * 0.25, size * 0.12, 0, Math.PI * 2);
+      ctx.arc(size * 0.16, -size * 0.25, size * 0.12, 0, Math.PI * 2);
+      ctx.fill(); ctx.stroke();
+      ctx.fillStyle = INK;
+      ctx.beginPath();
+      ctx.arc(-size * 0.1, -size * 0.04, 4, 0, Math.PI * 2);
+      ctx.arc(size * 0.1, -size * 0.04, 4, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+  ctx.restore();
+  ctx.restore();
+}
+
+export function getPortraitDataURL(speakerId, expression = 'senang', size = 128) {
+  const key = `${speakerId}_${expression}_${size}`;
+  if (portraitCache.has(key)) return portraitCache.get(key);
+  const canvas = document.createElement('canvas');
+  canvas.width = size;
+  canvas.height = size;
+  const ctx = canvas.getContext('2d');
+  drawPortrait(ctx, speakerId, expression, size);
+  const url = canvas.toDataURL('image/png');
+  portraitCache.set(key, url);
+  return url;
+}
+
+export function getStickerDataURL(stickerId, unlocked = true, size = 140) {
+  const key = `${stickerId}_${unlocked ? 1 : 0}_${size}`;
+  if (stickerCache.has(key)) return stickerCache.get(key);
+
+  const canvas = document.createElement('canvas');
+  canvas.width = size;
+  canvas.height = size;
+  const ctx = canvas.getContext('2d');
+
+  ctx.fillStyle = unlocked ? '#FFF7D6' : '#E5DDD0';
+  ctx.strokeStyle = INK;
+  ctx.lineWidth = 4;
+  ctx.beginPath(); ctx.arc(size / 2, size / 2, size * 0.44, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+
+  if (unlocked) {
+    ctx.save();
+    ctx.beginPath(); ctx.arc(size / 2, size / 2, size * 0.41, 0, Math.PI * 2); ctx.clip();
+    if (stickerId === 'squirrels') {
+      drawNPC(ctx, 'squirrel', size * 0.34, size * 0.72, 0, { rescued: true });
+      drawNPC(ctx, 'squirrel', size * 0.66, size * 0.72, 0, { rescued: true });
+      drawNPC(ctx, 'squirrel', size * 0.5, size * 0.82, 0, { rescued: true });
+    } else if (stickerId === 'pip') {
+      ctx.translate(size * 0.5, size * 0.82); ctx.scale(1.5, 1.5);
+      drawNPC(ctx, 'pip', 0, 0, 0, { holdingPendant: true });
+    } else if (stickerId === 'luma') {
+      ctx.translate(size * 0.5, size * 0.84); ctx.scale(1.6, 1.6);
+      drawNPC(ctx, 'luma', 0, 0, 0, {});
+    } else if (stickerId === 'boar') {
+      ctx.translate(size * 0.5, size * 0.76); ctx.scale(0.92, 0.92);
+      drawNPC(ctx, 'boar', 0, 0, 0, { sleeping: true });
+    } else if (stickerId === 'sylvain') {
+      ctx.translate(size * 0.5, size * 0.88); ctx.scale(0.76, 0.76);
+      drawNPC(ctx, 'sylvain', 0, 0, 0, { freed: true });
+    } else if (stickerId === 'marina') {
+      ctx.translate(size * 0.5, size * 0.88); ctx.scale(1.45, 1.45);
+      drawNPC(ctx, 'marina', 0, 0, 0, {});
+    } else if (stickerId === 'lumi_fish') {
+      drawNPC(ctx, 'lumi_fish', size * 0.34, size * 0.62, 0, {});
+      drawNPC(ctx, 'lumi_fish', size * 0.66, size * 0.56, 0, {});
+      drawNPC(ctx, 'lumi_fish', size * 0.5, size * 0.76, 0, {});
+    } else if (stickerId === 'tide_turtle') {
+      ctx.translate(size * 0.5, size * 0.78); ctx.scale(0.88, 0.88);
+      drawNPC(ctx, 'tide_turtle', 0, 0, 0, { sleeping: true });
+    } else if (stickerId === 'crystal_memory') {
+      ctx.translate(size * 0.5, size * 0.74); ctx.scale(0.78, 0.78);
+      drawNPC(ctx, 'crystal_memory', 0, 0, 0, { freed: true });
+    }
+    ctx.restore();
+    drawStar(ctx, size * 0.82, size * 0.2, 5, 11, 5, '#FFE066', INK, 2);
+  } else {
+    ctx.fillStyle = 'rgba(62,44,39,0.32)';
+    ctx.font = `bold ${Math.round(size * 0.38)}px Fredoka, sans-serif`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('?', size / 2, size / 2 + 2);
+  }
+
+  const url = canvas.toDataURL('image/png');
+  stickerCache.set(key, url);
+  return url;
+}
