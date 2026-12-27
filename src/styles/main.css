@@ -490,6 +490,20 @@ body,
   background: radial-gradient(circle at 35% 28%, #FFF5B8, #F4C95D);
 }
 
+.btn-power.is-relic-upgraded {
+  border-color: #7A4E00;
+  box-shadow: 0 4px 0 rgba(62, 44, 39, 0.4), 0 0 0 3px #F4D35E, 0 0 18px rgba(244, 211, 94, 0.85);
+}
+
+.btn-power.is-relic-upgraded::after {
+  content: '✨';
+  position: absolute;
+  top: -6px;
+  right: -4px;
+  font-size: 14px;
+  pointer-events: none;
+}
+
 .btn-power.is-cooldown {
   opacity: 0.65;
   filter: saturate(0.6);

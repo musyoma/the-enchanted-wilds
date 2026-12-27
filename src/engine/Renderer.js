@@ -19,7 +19,11 @@ import {
   drawLeafBoat,
   drawHourglassPillar,
   drawIllusionWall,
-  drawEchoCrystal
+  drawEchoCrystal,
+  drawDragonNest,
+  drawAncientTablet,
+  drawPhoenixLantern,
+  drawUnityPillar
 } from './EnvironmentArt.js';
 
 const INK = '#3E2C27';
@@ -165,18 +169,19 @@ export class Renderer {
   render(state) {
     const ctx = this.ctx;
     const {
-      zone, cam, party, flags, arc2Flags = {}, arc3Flags = {}, arc4Flags = {}, sketches = [], time, fadeAlpha,
-      pipHelper, hintChar, interactTarget, windActive, altarState, boarState, turtleState, mirrorState, golemState, chronosState, echoGolemState, muralState
+      zone, cam, party, flags, arc2Flags = {}, arc3Flags = {}, arc4Flags = {}, arc5Flags = {}, sketches = [], time, fadeAlpha,
+      pipHelper, hintChar, interactTarget, windActive, altarState, boarState, turtleState, mirrorState, golemState, chronosState, echoGolemState, muralState, griffinState, councilState, relicsUpgraded = false
     } = state;
     if (!zone) return;
 
     const isCrystal = zone.arcTheme === 'crystal';
     const isTime = zone.arcTheme === 'time';
     const isCave = zone.arcTheme === 'cave';
-    const isHealed = isCave ? Boolean(arc4Flags.muralRevealed) : isTime ? Boolean(arc3Flags.riverFreed) : isCrystal ? Boolean(arc2Flags.crystalFreed) : Boolean(flags.forestHealed);
+    const isKingdom = zone.arcTheme === 'kingdom';
+    const isHealed = isKingdom ? Boolean(arc5Flags.peaceRestored) : isCave ? Boolean(arc4Flags.muralRevealed) : isTime ? Boolean(arc3Flags.riverFreed) : isCrystal ? Boolean(arc2Flags.crystalFreed) : Boolean(flags.forestHealed);
 
     ctx.save();
-    ctx.fillStyle = isCave ? (isHealed ? '#3C2D57' : '#160F22') : isTime ? (isHealed ? '#3E5E82' : '#1B2545') : isCrystal ? (isHealed ? '#3F8EA3' : '#235364') : (isHealed ? '#4E9F6F' : '#3B664B');
+    ctx.fillStyle = isKingdom ? (isHealed ? '#4E9F72' : '#3D7B5C') : isCave ? (isHealed ? '#3C2D57' : '#160F22') : isTime ? (isHealed ? '#3E5E82' : '#1B2545') : isCrystal ? (isHealed ? '#3F8EA3' : '#235364') : (isHealed ? '#4E9F6F' : '#3B664B');
     ctx.fillRect(0, 0, this.width, this.height);
 
     // Camera transform
@@ -211,7 +216,7 @@ export class Renderer {
     if (zone.chasm) this._drawChasm(ctx, zone, flags, time);
 
     // 3. Zone-specific ground elements
-    this._drawZoneFloorDetails(ctx, zone, flags, arc2Flags, arc3Flags, arc4Flags, party, altarState, mirrorState, chronosState, muralState, windActive, time);
+    this._drawZoneFloorDetails(ctx, zone, flags, arc2Flags, arc3Flags, arc4Flags, arc5Flags, party, altarState, mirrorState, chronosState, muralState, councilState, windActive, time);
 
     // 4. Reactive swaying tall grass / aquatic reeds
     this._drawGrassPatches(ctx, zone, party, { forestHealed: isHealed }, time);
@@ -229,7 +234,7 @@ export class Renderer {
       drawList.push({ y: sp.y, draw: () => drawSketchStone(ctx, sp.x, sp.y, done, time) });
     }
 
-    this._queueZoneObjects(drawList, ctx, zone, flags, arc2Flags, arc3Flags, arc4Flags, boarState, altarState, turtleState, mirrorState, golemState, chronosState, echoGolemState, muralState, time);
+    this._queueZoneObjects(drawList, ctx, zone, flags, arc2Flags, arc3Flags, arc4Flags, arc5Flags, boarState, altarState, turtleState, mirrorState, golemState, chronosState, echoGolemState, muralState, griffinState, councilState, time);
 
     // Party members (with blinking + squash-stretch + fireflies)
     party.members.forEach((m, idx) => {
@@ -247,11 +252,26 @@ export class Renderer {
           });
           if (idx === 0) {
             ctx.save();
-            ctx.strokeStyle = 'rgba(255, 230, 109, 0.9)';
-            ctx.lineWidth = 3;
-            ctx.beginPath();
-            ctx.ellipse(m.x, m.y + 3, 23, 8.8, 0, 0, Math.PI * 2);
-            ctx.stroke();
+            if (relicsUpgraded) {
+              const g = ctx.createRadialGradient(m.x, m.y + 3, 6, m.x, m.y + 3, 38);
+              g.addColorStop(0, 'rgba(244, 211, 94, 0.55)');
+              g.addColorStop(1, 'rgba(249, 198, 208, 0)');
+              ctx.fillStyle = g;
+              ctx.beginPath(); ctx.ellipse(m.x, m.y + 3, 38, 16, 0, 0, Math.PI * 2); ctx.fill();
+              ctx.strokeStyle = 'rgba(244, 211, 94, 0.96)';
+              ctx.lineWidth = 3.5;
+              ctx.setLineDash([7, 5]);
+              ctx.beginPath();
+              ctx.ellipse(m.x, m.y + 3, 27 + Math.sin(time * 4) * 1.5, 11, 0, time * 2, time * 2 + Math.PI * 2);
+              ctx.stroke();
+              ctx.setLineDash([]);
+            } else {
+              ctx.strokeStyle = 'rgba(255, 230, 109, 0.9)';
+              ctx.lineWidth = 3;
+              ctx.beginPath();
+              ctx.ellipse(m.x, m.y + 3, 23, 8.8, 0, 0, Math.PI * 2);
+              ctx.stroke();
+            }
             ctx.restore();
           }
           if (idx === 0 && party.isShielded()) {
@@ -287,9 +307,12 @@ export class Renderer {
     ctx.save();
     ctx.globalCompositeOperation = 'lighter';
     (zone.decor || []).forEach((d) => {
-      if (d.type === 'lantern' || d.type === 'moon_lantern' || d.type === 'time_lantern' || d.type === 'cave_lantern') {
+      if (d.type === 'lantern' || d.type === 'moon_lantern' || d.type === 'time_lantern' || d.type === 'cave_lantern' || d.type === 'royal_lantern') {
         const g = ctx.createRadialGradient(d.x, d.y - 50, 4, d.x, d.y - 50, 62 + Math.sin(time * 3 + d.x) * 4);
-        if (d.type === 'cave_lantern') {
+        if (d.type === 'royal_lantern') {
+          g.addColorStop(0, 'rgba(244, 211, 94, 0.48)');
+          g.addColorStop(1, 'rgba(249, 198, 208, 0)');
+        } else if (d.type === 'cave_lantern') {
           g.addColorStop(0, 'rgba(76, 224, 210, 0.44)');
           g.addColorStop(1, 'rgba(200, 162, 255, 0)');
         } else if (d.type === 'moon_lantern') {
@@ -359,7 +382,21 @@ export class Renderer {
     this.ambientParticles.forEach((p) => {
       if (p.x > zone.width + 60 || p.y > zone.height + 60) return;
       ctx.save();
-      if (isCave) {
+      if (isKingdom) {
+        if (p.kind === 'petal') {
+          ctx.translate(p.x, p.y);
+          ctx.rotate(time * 1.1 + p.phase);
+          ctx.fillStyle = 'rgba(249, 198, 208, 0.9)';
+          ctx.beginPath(); ctx.ellipse(0, 0, p.r * 1.5, p.r * 0.85, 0, 0, Math.PI * 2); ctx.fill();
+        } else {
+          const pulse = 0.55 + Math.sin(time * 3.8 + p.phase) * 0.4;
+          ctx.globalAlpha = pulse;
+          const g = ctx.createRadialGradient(p.x, p.y, 0.5, p.x, p.y, p.r * 3.8);
+          g.addColorStop(0, '#FFF8B0'); g.addColorStop(1, 'rgba(244, 211, 94, 0)');
+          ctx.fillStyle = g;
+          ctx.beginPath(); ctx.arc(p.x, p.y, p.r * 3.8, 0, Math.PI * 2); ctx.fill();
+        }
+      } else if (isCave) {
         const pulse = 0.45 + Math.sin(time * 3.6 + p.phase) * 0.45;
         ctx.globalAlpha = pulse;
         const g = ctx.createRadialGradient(p.x, p.y, 0.5, p.x, p.y, p.r * 3.8);
@@ -451,10 +488,10 @@ export class Renderer {
     ctx.restore();
 
     // 11. Screen-space beams
-    this._drawSunbeams(ctx, zone, flags, isCrystal, isTime, isCave, time);
+    this._drawSunbeams(ctx, zone, flags, isCrystal, isTime, isCave, isKingdom, time);
 
     // 12. Subtle corner canopy framing
-    this._drawCornerCanopy(ctx, flags, isCrystal, isTime, isCave, time);
+    this._drawCornerCanopy(ctx, flags, isCrystal, isTime, isCave, isKingdom, time);
 
     // 13. Warm storybook vignette
     const vig = ctx.createRadialGradient(
@@ -512,14 +549,16 @@ export class Renderer {
     });
   }
 
-  _drawCornerCanopy(ctx, flags, isCrystal, isTime, isCave, time) {
-    const col = isCave
-      ? 'rgba(24, 16, 40, 0.45)'
-      : isTime
-        ? 'rgba(30, 38, 72, 0.42)'
-        : isCrystal
-          ? 'rgba(26, 86, 106, 0.36)'
-          : (flags.forestHealed ? 'rgba(42, 108, 68, 0.36)' : 'rgba(34, 72, 48, 0.38)');
+  _drawCornerCanopy(ctx, flags, isCrystal, isTime, isCave, isKingdom, time) {
+    const col = isKingdom
+      ? 'rgba(249, 198, 208, 0.34)'
+      : isCave
+        ? 'rgba(24, 16, 40, 0.45)'
+        : isTime
+          ? 'rgba(30, 38, 72, 0.42)'
+          : isCrystal
+            ? 'rgba(26, 86, 106, 0.36)'
+            : (flags.forestHealed ? 'rgba(42, 108, 68, 0.36)' : 'rgba(34, 72, 48, 0.38)');
     const sway = Math.sin(time * 0.8) * 6;
     ctx.save();
     ctx.fillStyle = col;
@@ -537,9 +576,15 @@ export class Renderer {
   _drawRiver(ctx, zone, time) {
     const { x, w } = zone.river;
     const g = ctx.createLinearGradient(x, 0, x + w, 0);
-    g.addColorStop(0, '#4CA2CB');
-    g.addColorStop(0.5, '#6CD0DE');
-    g.addColorStop(1, '#4CA2CB');
+    if (zone.id === 'fairy_kingdom') {
+      g.addColorStop(0, '#90E0EF');
+      g.addColorStop(0.5, '#F9C6D0');
+      g.addColorStop(1, '#B8E0FF');
+    } else {
+      g.addColorStop(0, '#4CA2CB');
+      g.addColorStop(0.5, '#6CD0DE');
+      g.addColorStop(1, '#4CA2CB');
+    }
     ctx.fillStyle = g;
     ctx.fillRect(x, 0, w, zone.height);
 
@@ -607,7 +652,114 @@ export class Renderer {
     }
   }
 
-  _drawZoneFloorDetails(ctx, zone, flags, arc2Flags, arc3Flags, arc4Flags, party, altarState, mirrorState, chronosState, muralState, windActive, time) {
+  _drawZoneFloorDetails(ctx, zone, flags, arc2Flags, arc3Flags, arc4Flags, arc5Flags, party, altarState, mirrorState, chronosState, muralState, councilState, windActive, time) {
+    // === ARC 5 FLOOR DETAILS ===
+    if (zone.id === 'dragon_valley') {
+      const wz = zone.props.windZone;
+      if (!arc5Flags.dragonDone) {
+        ctx.save();
+        ctx.fillStyle = windActive ? 'rgba(255, 159, 28, 0.24)' : 'rgba(255, 159, 28, 0.06)';
+        ctx.fillRect(wz.x, wz.y, wz.w, wz.h);
+        if (windActive) {
+          ctx.strokeStyle = 'rgba(255, 224, 102, 0.85)'; ctx.lineWidth = 4;
+          for (let i = 0; i < 6; i++) {
+            const wy = wz.y + 30 + i * 46;
+            const wx = wz.x + ((time * 240 + i * 65) % wz.w);
+            ctx.beginPath(); ctx.moveTo(Math.max(wz.x, wx - 42), wy); ctx.lineTo(Math.min(wz.x + wz.w, wx), wy); ctx.stroke();
+          }
+        }
+        ctx.restore();
+      }
+      zone.props.dragonNests.forEach((dn, i) => {
+        drawDragonNest(ctx, dn.x, dn.y, arc5Flags.nests?.[i] || 'mist', time);
+      });
+      if (arc5Flags.dragonDone) {
+        this._drawPortalRing(ctx, zone.props.portalExit.x, zone.props.portalExit.y, 50, '#F4D35E', time, 'Unicorn Forest');
+      }
+    }
+    if (zone.id === 'unicorn_forest') {
+      if (party.isInsightActive() || arc5Flags.unicornTrail) {
+        ctx.save();
+        zone.props.unicornTrail.forEach((pt, idx) => {
+          ctx.globalAlpha = 0.55 + Math.sin(time * 5 - idx * 0.6) * 0.4;
+          ctx.fillStyle = '#F9C6D0'; ctx.beginPath(); ctx.arc(pt.x, pt.y, 11, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#FFFDF2'; ctx.beginPath(); ctx.arc(pt.x, pt.y, 5, 0, Math.PI * 2); ctx.fill();
+        });
+        ctx.restore();
+      }
+      if (arc5Flags.unicornMet) {
+        this._drawPortalRing(ctx, zone.props.portalExit.x, zone.props.portalExit.y, 50, '#F9C6D0', time, 'Phoenix Mountain');
+      }
+    }
+    if (zone.id === 'phoenix_mountain') {
+      const wz = zone.props.windZone;
+      if (!arc5Flags.phoenixDone) {
+        ctx.save();
+        ctx.fillStyle = windActive ? 'rgba(114, 9, 183, 0.2)' : 'rgba(114, 9, 183, 0.06)';
+        ctx.fillRect(wz.x, wz.y, wz.w, wz.h);
+        if (windActive) {
+          ctx.strokeStyle = 'rgba(249, 198, 208, 0.8)'; ctx.lineWidth = 4;
+          for (let i = 0; i < 6; i++) {
+            const wy = wz.y + 30 + i * 46;
+            const wx = wz.x + ((time * 240 + i * 65) % wz.w);
+            ctx.beginPath(); ctx.moveTo(Math.max(wz.x, wx - 42), wy); ctx.lineTo(Math.min(wz.x + wz.w, wx), wy); ctx.stroke();
+          }
+        }
+        ctx.restore();
+      }
+      if (arc5Flags.phoenixDone) {
+        this._drawPortalRing(ctx, zone.props.portalExit.x, zone.props.portalExit.y, 50, '#F4D35E', time, 'Fairy Kingdom');
+      }
+    }
+    if (zone.id === 'fairy_kingdom') {
+      const padColors = ['#FFADAD', '#FFE066', '#95D5B2'];
+      zone.props.rainbowPads.forEach((pad, i) => {
+        const grown = arc5Flags.rainbow?.[i] === 'bloom';
+        ctx.save(); ctx.translate(pad.x, pad.y);
+        ctx.fillStyle = grown ? padColors[i] : '#B8A8BA';
+        ctx.strokeStyle = INK; ctx.lineWidth = 3.5;
+        ctx.beginPath(); ctx.arc(0, 0, grown ? pad.r : 30, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        if (grown) {
+          ctx.fillStyle = '#FFFDF7';
+          for (let p = 0; p < 6; p++) {
+            const a = (p * Math.PI * 2) / 6 + time * 0.25;
+            ctx.beginPath(); ctx.ellipse(Math.cos(a) * 18, Math.sin(a) * 18, 10, 5.5, a, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          }
+          ctx.fillStyle = '#F4D35E'; ctx.beginPath(); ctx.arc(0, 0, 10, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        }
+        ctx.restore();
+      });
+      if (arc5Flags.friendsReconciled >= 3) {
+        this._drawPortalRing(ctx, zone.props.portalExit.x, zone.props.portalExit.y, 50, '#F4D35E', time, 'Royal Palace');
+      }
+    }
+    if (zone.id === 'royal_tree_palace') {
+      const c = zone.props.altarCenter;
+      ctx.save();
+      ctx.fillStyle = arc5Flags.peaceRestored ? '#FFF5CC' : '#F3E5D0';
+      ctx.strokeStyle = INK; ctx.lineWidth = 4;
+      ctx.beginPath(); ctx.arc(c.x, c.y, 165, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.strokeStyle = arc5Flags.peaceRestored ? '#F4D35E' : '#F9C6D0';
+      ctx.lineWidth = 3.5;
+      ctx.beginPath(); ctx.arc(c.x, c.y, 110, 0, Math.PI * 2); ctx.stroke();
+      ctx.restore();
+      if (councilState && councilState.bloomDone) {
+        ctx.save(); ctx.strokeStyle = '#F4D35E'; ctx.lineWidth = 7;
+        zone.props.unityPillars.forEach((p) => { ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(c.x, c.y); ctx.stroke(); });
+        ctx.restore();
+      }
+      if (councilState && councilState.phase === 'waves' && councilState.windTelegraph > 0) {
+        ctx.save();
+        const r = 100 + (1 - councilState.windTelegraph / 2.2) * 230;
+        ctx.strokeStyle = `rgba(249, 198, 208, ${0.55 + Math.sin(time * 12) * 0.2})`;
+        ctx.lineWidth = 10; ctx.beginPath(); ctx.arc(c.x, c.y, r, 0, Math.PI * 2); ctx.stroke(); ctx.restore();
+      }
+      if (councilState && councilState.phase === 'light') {
+        ctx.save(); ctx.strokeStyle = '#FFE066'; ctx.lineWidth = 5;
+        ctx.beginPath(); ctx.arc(c.x, c.y, 46 + Math.sin(time * 5) * 6, 0, Math.PI * 2); ctx.stroke(); ctx.restore();
+      }
+    }
+
     // === ARC 4 FLOOR DETAILS ===
     if (zone.id === 'crystal_entrance') {
       if (party.isInsightActive() || arc4Flags.illusionRevealed) {
@@ -1036,7 +1188,80 @@ export class Renderer {
     }
   }
 
-  _queueZoneObjects(drawList, ctx, zone, flags, arc2Flags, arc3Flags, arc4Flags, boarState, altarState, turtleState, mirrorState, golemState, chronosState, echoGolemState, muralState, time) {
+  _queueZoneObjects(drawList, ctx, zone, flags, arc2Flags, arc3Flags, arc4Flags, arc5Flags, boarState, altarState, turtleState, mirrorState, golemState, chronosState, echoGolemState, muralState, griffinState, councilState, time) {
+    // === ARC 5 OBJECTS ===
+    if (zone.id === 'dragon_valley') {
+      zone.props.dragonNests.forEach((dn, i) => {
+        if (arc5Flags.nests?.[i] !== 'mist') {
+          drawList.push({ y: dn.y + 4, draw: () => drawNPC(ctx, 'baby_dragon', dn.x, dn.y, time, { scared: arc5Flags.nests?.[i] === 'clear' }) });
+        }
+      });
+    }
+    if (zone.id === 'unicorn_forest') {
+      drawList.push({ y: zone.props.tablet.y, draw: () => drawAncientTablet(ctx, zone.props.tablet.x, zone.props.tablet.y, Boolean(arc5Flags.unicornTrail), time) });
+      if (arc5Flags.unicornTrail) {
+        drawList.push({ y: zone.props.unicornPos.y, draw: () => drawNPC(ctx, 'unicorn', zone.props.unicornPos.x, zone.props.unicornPos.y, time, {}) });
+      }
+    }
+    if (zone.id === 'phoenix_mountain') {
+      zone.props.lanterns.forEach((ln, i) => {
+        drawList.push({ y: ln.y, draw: () => drawPhoenixLantern(ctx, ln.x, ln.y, Boolean(arc5Flags.lanterns?.[i]), time) });
+      });
+      drawList.push({ y: zone.props.phoenixPos.y, draw: () => drawNPC(ctx, 'phoenix_chick', zone.props.phoenixPos.x, zone.props.phoenixPos.y, time, {}) });
+    }
+    if (zone.id === 'fairy_kingdom') {
+      if (!arc5Flags.friend1) drawList.push({ y: zone.props.quarrelDragon.y, draw: () => drawNPC(ctx, 'baby_dragon', zone.props.quarrelDragon.x, zone.props.quarrelDragon.y, time, { scared: true }) });
+      if (!arc5Flags.friend2) drawList.push({ y: zone.props.quarrelFairy.y, draw: () => drawNPC(ctx, 'garden_fairy', zone.props.quarrelFairy.x, zone.props.quarrelFairy.y, time, {}) });
+      if (!arc5Flags.friend3) drawList.push({ y: zone.props.quarrelElf.y, draw: () => drawNPC(ctx, 'elf_child', zone.props.quarrelElf.x, zone.props.quarrelElf.y, time, {}) });
+      if (arc5Flags.friendsReconciled >= 3) {
+        drawList.push({ y: 470, draw: () => drawNPC(ctx, 'baby_dragon', 1320, 410, time, {}) });
+        drawList.push({ y: 470, draw: () => drawNPC(ctx, 'garden_fairy', 1370, 410, time, {}) });
+        drawList.push({ y: 470, draw: () => drawNPC(ctx, 'elf_child', 1415, 410, time, {}) });
+      }
+    }
+    if (zone.id === 'royal_tree_palace') {
+      const gp = zone.props.griffin;
+      drawList.push({
+        y: gp.y,
+        draw: () => {
+          if (griffinState && griffinState.step === 'shield' && !griffinState.sleeping && griffinState.telegraph > 0) {
+            ctx.save();
+            const rr = 64 + (1 - griffinState.telegraph / 2.2) * 85;
+            ctx.strokeStyle = 'rgba(249, 198, 208, 0.8)'; ctx.lineWidth = 7;
+            ctx.beginPath(); ctx.arc(gp.x, gp.y - 10, rr, 0, Math.PI * 2); ctx.stroke(); ctx.restore();
+          }
+          drawNPC(ctx, 'tempest_griffin', gp.x, gp.y, time, {
+            sleeping: griffinState?.sleeping,
+            angry: griffinState && !griffinState.sleeping && griffinState.step === 'shield',
+            vinesVisible: griffinState && !griffinState.sleeping && griffinState.step === 'light'
+          });
+        }
+      });
+      if (!griffinState?.sleeping) {
+        const tb = zone.props.thornBarrier;
+        drawList.push({
+          y: tb.y,
+          draw: () => {
+            ctx.save(); ctx.fillStyle = '#B59B78'; ctx.strokeStyle = INK; ctx.lineWidth = 3.5;
+            for (let tx = tb.x - tb.w / 2 + 40; tx < tb.x + tb.w / 2; tx += 72) {
+              ctx.beginPath(); ctx.ellipse(tx, tb.y - 16, 40, 26, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+            }
+            ctx.restore();
+          }
+        });
+      }
+      drawList.push({ y: zone.props.elfKing.y, draw: () => drawNPC(ctx, 'elf_king', zone.props.elfKing.x, zone.props.elfKing.y, time, {}) });
+      drawList.push({ y: zone.props.fairyQueen.y, draw: () => drawNPC(ctx, 'fairy_queen', zone.props.fairyQueen.x, zone.props.fairyQueen.y, time, {}) });
+      zone.props.unityPillars.forEach((p) => {
+        const lit = councilState?.litPillars?.includes(p.id);
+        drawList.push({ y: p.y, draw: () => drawUnityPillar(ctx, p.x, p.y, p.id, p.label, lit, councilState?.sequenceVisible, time) });
+      });
+      if (arc5Flags.peaceRestored) {
+        drawList.push({ y: zone.props.altarCenter.y, draw: () => drawNPC(ctx, 'five_relics', zone.props.altarCenter.x, zone.props.altarCenter.y, time, {}) });
+        drawList.push({ y: zone.props.campfire.y, draw: () => drawCampfireAndTent(ctx, zone.props.campfire.x, zone.props.campfire.y, time) });
+      }
+    }
+
     // === ARC 4 OBJECTS ===
     if (zone.id === 'crystal_entrance') {
       const iw = zone.props.illusionWall;
@@ -1385,11 +1610,11 @@ export class Renderer {
     ctx.restore();
   }
 
-  _drawSunbeams(ctx, zone, flags, isCrystal, isTime, isCave, time) {
+  _drawSunbeams(ctx, zone, flags, isCrystal, isTime, isCave, isKingdom, time) {
     if (zone.id === 'broken_bridge_altar' && !flags.forestHealed) return;
     ctx.save();
-    const beamAlpha = isCave ? 0.12 : isTime ? 0.13 : isCrystal ? 0.13 : (flags.forestHealed ? 0.14 : 0.095);
-    const beamColor = isCave ? '200, 162, 255' : isTime ? '232, 168, 90' : isCrystal ? '205, 245, 255' : '255, 245, 190';
+    const beamAlpha = isKingdom ? 0.14 : isCave ? 0.12 : isTime ? 0.13 : isCrystal ? 0.13 : (flags.forestHealed ? 0.14 : 0.095);
+    const beamColor = isKingdom ? '255, 232, 178' : isCave ? '200, 162, 255' : isTime ? '232, 168, 90' : isCrystal ? '205, 245, 255' : '255, 245, 190';
     for (let i = 0; i < 4; i++) {
       const bx = this.width * (0.14 + i * 0.24) + Math.sin(time * 0.4 + i) * 28;
       const g = ctx.createLinearGradient(bx, 0, bx + 110, this.height * 0.85);

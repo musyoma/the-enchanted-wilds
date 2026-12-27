@@ -1,8 +1,8 @@
 // AudioManager: Web Audio API procedural synth with dynamic BGM crossfade & cozy SFX
 
 const NOTE_FREQ = {
-  C3: 130.81, D3: 146.83, E3: 164.81, F3: 174.61, G3: 196.0, A3: 220.0, Bb3: 233.08, B3: 246.94,
-  C4: 261.63, D4: 293.66, E4: 329.63, F4: 349.23, G4: 392.0, A4: 440.0, Bb4: 466.16, B4: 493.88,
+  C3: 130.81, D3: 146.83, E3: 164.81, F3: 174.61, G3: 196.0, Ab3: 207.65, A3: 220.0, Bb3: 233.08, B3: 246.94,
+  C4: 261.63, D4: 293.66, Eb4: 311.13, E4: 329.63, F4: 349.23, G4: 392.0, A4: 440.0, Bb4: 466.16, B4: 493.88,
   C5: 523.25, D5: 587.33, E5: 659.25, F5: 698.46, G5: 783.99, A5: 880.0, B5: 987.77, C6: 1046.5
 };
 
@@ -64,6 +64,17 @@ const TRACKS = {
     tempo: 0.37,
     pad: [['C3', 'G3', 'Eb4'], ['Ab3', 'Eb4', 'C4'], ['Bb3', 'F4', 'D4'], ['G3', 'D4', 'B3']],
     melody: ['G5', 'E5', 'C5', 'E5', 'F5', 'D5', 'B4', null, 'A4', 'C5', 'E5', 'G5', 'F5', 'E5', 'D5', null]
+  },
+  // === ARC 5: KINGDOM OF FORGOTTEN CREATURES (bright royal harp, flute & bells) ===
+  kingdom_fairy: {
+    tempo: 0.43,
+    pad: [['G3', 'B3', 'D4'], ['E3', 'G3', 'B3'], ['C3', 'G3', 'E4'], ['D3', 'A3', 'F4']],
+    melody: ['D5', 'G5', 'B5', 'A5', 'G5', 'E5', 'G5', null, 'C5', 'E5', 'G5', 'A5', 'B5', 'G5', 'D5', null]
+  },
+  kingdom_boss: {
+    tempo: 0.35,
+    pad: [['C3', 'G3', 'E4'], ['F3', 'A3', 'C4'], ['G3', 'B3', 'D4'], ['A3', 'E4', 'C4']],
+    melody: ['G5', 'E5', 'G5', 'A5', 'B5', 'G5', 'E5', 'C5', 'F5', 'A5', 'C6', 'B5', 'A5', 'G5', 'E5', null]
   }
 };
 
@@ -313,6 +324,12 @@ export class AudioManager {
         break;
       case 'shatter':
         [987, 784, 1174, 1568].forEach((f, i) => this._tone(f, f * 1.12, 0.45, 'triangle', 0.2, i * 0.06));
+        break;
+      case 'relic_upgrade':
+        [523, 659, 784, 987, 1046, 1318, 1568].forEach((f, i) => {
+          this._tone(f, f * 1.01, 0.48, 'triangle', 0.22, i * 0.075);
+          this._tone(f * 0.5, f * 0.5, 0.4, 'sine', 0.14, i * 0.075);
+        });
         break;
       default:
         this._tone(440, 520, 0.12, 'sine', 0.15);

@@ -165,6 +165,42 @@ export const CHAPTERS = {
     numeral: 'EPILOG IV',
     title: 'Ramalan Lima Penjaga',
     subtitle: 'Menuju Kingdom of Forgotten Creatures'
+  },
+  bab_5_1: {
+    id: 'bab_5_1',
+    numeral: 'ARC V • BAB I',
+    title: 'Lembah Naga Kecil',
+    subtitle: 'Dragon Valley'
+  },
+  bab_5_2: {
+    id: 'bab_5_2',
+    numeral: 'ARC V • BAB II',
+    title: 'Hutan Unicorn Perak',
+    subtitle: 'Unicorn Forest'
+  },
+  bab_5_3: {
+    id: 'bab_5_3',
+    numeral: 'ARC V • BAB III',
+    title: 'Puncak Bukit Phoenix',
+    subtitle: 'Phoenix Mountain'
+  },
+  bab_5_4: {
+    id: 'bab_5_4',
+    numeral: 'ARC V • BAB IV',
+    title: 'Taman Kerajaan Peri',
+    subtitle: 'Fairy Kingdom'
+  },
+  bab_5_5: {
+    id: 'bab_5_5',
+    numeral: 'ARC V • BAB V',
+    title: 'Istana Pohon Emas',
+    subtitle: 'The Royal Tree Palace'
+  },
+  epilog_5: {
+    id: 'epilog_5',
+    numeral: 'EPILOG V',
+    title: 'Anugerah Lima Pusaka',
+    subtitle: 'Menuju The Dark Forest'
   }
 };
 
@@ -388,6 +424,61 @@ export const SKETCHES = [
     icon: '🖼️',
     loreText: 'Mural kuno ini menggambarkan lima anak perempuan bersinar—ramalan yang menjaga harapan seluruh The Enchanted Wilds.',
     hint: 'Temukan batu sketsa di sisi timur Hall of Echoes.'
+  },
+  {
+    id: 'sketch_dragon_valley',
+    arcId: 'arc-05',
+    zoneId: 'dragon_valley',
+    title: 'Sarang Naga Pastel',
+    location: 'Dragon Valley',
+    artist: 'Aisy',
+    icon: '🐉',
+    loreText: 'Bayi-bayi naga ini sebenarnya hanya suka menghangatkan bunga. Saat asap bayangan hilang, lembah kembali dipenuhi tawa kecil mereka.',
+    hint: 'Temukan batu sketsa di dekat bukit utara Dragon Valley.'
+  },
+  {
+    id: 'sketch_unicorn_forest',
+    arcId: 'arc-05',
+    zoneId: 'unicorn_forest',
+    title: 'Jejak Perak Unicorn',
+    location: 'Unicorn Forest',
+    artist: 'Salma',
+    icon: '🦄',
+    loreText: 'Pepohonan perak ini menyimpan prasasti perdamaian yang membuktikan bahwa kelompok langit dan peri selalu ditakdirkan untuk bekerja sama.',
+    hint: 'Sketsa dari batu pemandangan di utara Unicorn Forest.'
+  },
+  {
+    id: 'sketch_phoenix_mountain',
+    arcId: 'arc-05',
+    zoneId: 'phoenix_mountain',
+    title: 'Lentera Bukit Phoenix',
+    location: 'Phoenix Mountain',
+    artist: 'Mikayla',
+    icon: '🔥',
+    loreText: 'Api suci phoenix tidak membakar melainkan menghangatkan. Setiap lentera menyimpan harapan persahabatan di atas awan.',
+    hint: 'Temukan batu sketsa di sisi barat Phoenix Mountain.'
+  },
+  {
+    id: 'sketch_fairy_kingdom',
+    arcId: 'arc-05',
+    zoneId: 'fairy_kingdom',
+    title: 'Jembatan Bunga Pelangi',
+    location: 'Fairy Kingdom',
+    artist: 'Fatima',
+    icon: '🌈',
+    loreText: 'Sungai pelangi ini hanya menumbuhkan bunga terbesar ketika naga, peri, dan elf kembali saling tersenyum bersama.',
+    hint: 'Kunjungi batu pemandangan dekat gerbang barat Fairy Kingdom.'
+  },
+  {
+    id: 'sketch_royal_palace',
+    arcId: 'arc-05',
+    zoneId: 'royal_tree_palace',
+    title: 'Istana Pohon Emas',
+    location: 'The Royal Tree Palace',
+    artist: 'Kana',
+    icon: '👑',
+    loreText: 'Di aula emas inilah kelima pusaka dianugerahkan—memancarkan cahaya persatuan untuk menghadapi The Dark Forest of Shadows.',
+    hint: 'Temukan batu sketsa di sisi timur Royal Tree Palace.'
   }
 ];
 
@@ -443,14 +534,14 @@ export const WORLD_ARCS = [
   {
     arcNum: 5,
     id: 'arc-05',
-    title: 'Land of Forgotten Creatures',
+    title: 'The Kingdom of Forgotten Creatures',
     subtitle: 'THE WILD KINGDOM',
     region: 'Forgotten Creatures',
     keyArtifact: 'Upgrade 5 Pusaka',
     summary: 'Menolong makhluk terlupakan dan membuka Upgrade 5 Pusaka: Shield of Courage, Compass of Wisdom, Star Bell, Pendant of Light, dan Blooming Charm.',
-    status: 'upcoming',
+    status: 'playable',
     mapPos: { x: 0.71, y: 0.54 },
-    color: '#FFADAD'
+    color: '#F4D35E'
   },
   {
     arcNum: 6,

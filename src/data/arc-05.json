@@ -1,0 +1,510 @@
+{
+  "id": "arc-05",
+  "arcNum": 5,
+  "title": "The Kingdom of Forgotten Creatures",
+  "subtitle": "Kerajaan Makhluk Ajaib",
+  "startZone": "dragon_valley",
+  "startPosition": { "x": 245, "y": 480 },
+  "nextArc": {
+    "id": "arc-06",
+    "title": "The Dark Forest of Shadows",
+    "message": "Bersambung ke Arc 6: The Dark Forest of Shadows — Segera Hadir!"
+  },
+  "quests": [
+    {
+      "stage": 1,
+      "title": "Lembah Naga Kecil",
+      "objective": "Tahan percikan api naga kecil dengan Perisai Salma!",
+      "hintChar": "salma",
+      "targetZone": "dragon_valley",
+      "hintIcon": "🛡️"
+    },
+    {
+      "stage": 2,
+      "title": "Asap di Sarang Naga",
+      "objective": "Usir asap bayangan dari 2 sarang naga (Kana) lalu sapa bayi naga (Fatima)!",
+      "hintChar": "kana",
+      "targetZone": "dragon_valley",
+      "hintIcon": "✨"
+    },
+    {
+      "stage": 3,
+      "title": "Hutan Unicorn Perak",
+      "objective": "Singkap jejak & prasasti kuno (Aisy) lalu sapa Unicorn dengan Lonceng Fatima!",
+      "hintChar": "aisy",
+      "targetZone": "unicorn_forest",
+      "hintIcon": "🧭"
+    },
+    {
+      "stage": 4,
+      "title": "Puncak Bukit Phoenix",
+      "objective": "Lindungi tim (Salma), nyalakan 3 lentera api suci (Kana), lalu sapa anak Phoenix (Fatima)!",
+      "hintChar": "salma",
+      "targetZone": "phoenix_mountain",
+      "hintIcon": "🔥"
+    },
+    {
+      "stage": 5,
+      "title": "Taman Kerajaan Peri",
+      "objective": "Mekarkan 3 bunga pelangi (Mikayla) & damaikan 3 sahabat kecil (Mikayla, Fatima, Aisy)!",
+      "hintChar": "mikayla",
+      "targetZone": "fairy_kingdom",
+      "hintIcon": "🌸"
+    },
+    {
+      "stage": 6,
+      "title": "Penjaga Istana Panik",
+      "objective": "Tenangkan Tempest Griffin yang panik (3 kali: Salma → Kana → Mikayla)!",
+      "hintChar": "salma",
+      "targetZone": "royal_tree_palace",
+      "hintIcon": "🦅"
+    },
+    {
+      "stage": 7,
+      "title": "Sidang Lima Pilar Persatuan",
+      "objective": "Satukan 5 Pilar (Naga, Unicorn, Phoenix, Peri, Elf) berlima untuk mendamaikan kerajaan!",
+      "hintChar": "aisy",
+      "targetZone": "royal_tree_palace",
+      "hintIcon": "👑"
+    },
+    {
+      "stage": 8,
+      "title": "Anugerah Lima Pusaka & Kemah",
+      "objective": "Rasakan kekuatan 5 Pusaka Emas & istirahat di Api Unggun Istana!",
+      "hintChar": "kana",
+      "targetZone": "royal_tree_palace",
+      "hintIcon": "🔥"
+    },
+    {
+      "stage": 9,
+      "title": "Kabar dari Hutan Bayangan",
+      "objective": "Arc 5 selesai! Bersiap menuju Arc 6: The Dark Forest of Shadows.",
+      "hintChar": "aisy",
+      "targetZone": "royal_tree_palace",
+      "hintIcon": "🌟"
+    }
+  ],
+  "stickers": [
+    {
+      "id": "baby_dragon",
+      "name": "Bayi Naga",
+      "subtitle": "Penjaga Lembah Api Pastel",
+      "description": "Naga kecil bersisik coral-emas yang hanya bersin percikan api saat asap bayangan menutup sarangnya. Kini ia ceria lagi!",
+      "hint": "Bersihkan asap & sapa bayi naga di Dragon Valley."
+    },
+    {
+      "id": "unicorn",
+      "name": "Unicorn Perak",
+      "subtitle": "Pengembara Hutan Perak",
+      "description": "Unicorn lembut bertanduk pelangi yang bersembunyi di balik kabut ilusi. Ia sangat senang mendengar kebenaran dari prasasti kuno!",
+      "hint": "Temukan jejak & sapa Unicorn di Unicorn Forest."
+    },
+    {
+      "id": "phoenix_chick",
+      "name": "Anak Phoenix",
+      "subtitle": "Penjaga Lentera Suci",
+      "description": "Anak phoenix kecil berbulu emas hangat yang menjaga api persahabatan di puncak bukit. Lentera sucinya kini menyala terang!",
+      "hint": "Nyalakan 3 lentera & sapa Phoenix di Phoenix Mountain."
+    },
+    {
+      "id": "tempest_griffin",
+      "name": "Tempest Griffin",
+      "subtitle": "Penjaga Istana Pohon Emas",
+      "description": "Griffin gagah yang ikut panik saat Raja Elf & Ratu Peri berselisih paham. Setelah ditenangkan Mikayla, ia menjaga gerbang dengan damai!",
+      "hint": "Tenangkan Tempest Griffin di The Royal Tree Palace."
+    },
+    {
+      "id": "five_relics",
+      "name": "Lencana 5 Pusaka",
+      "subtitle": "Anugerah Kerajaan Ajaib",
+      "description": "Simbol persatuan Naga, Unicorn, Phoenix, Peri, dan Elf! Mengaktifkan kekuatan penuh 5 Pusaka dengan kilau emas dan jangkauan +20%.",
+      "hint": "Selesaikan Sidang Perdamaian di The Royal Tree Palace."
+    }
+  ],
+  "dialogues": {
+    "arc5_opening": [
+      { "speaker": "narrator", "expression": "senang", "text": "Awan pink pastel dan sinar keemasan menyambut lima anak di Kerajaan Makhluk Ajaib! Namun terdengar suara bersin percikan api kecil dari lembah di depan..." },
+      { "speaker": "baby_dragon", "expression": "kaget", "text": "Hachii! Asap ungu ini menutupi sarang kami! Pasti para peri yang lupa menjaga angin hutan!" },
+      { "speaker": "salma", "expression": "tegas", "text": "Jangan panik! Semuanya di belakangku—gunakan Perisai Keberanianku untuk melewati percikan api kecil, lalu Kana usir asap bayangannya!" },
+      { "speaker": "fatima", "expression": "senang", "text": "Naga kecil lucu! Nanti Fatima ajak ngobrol pakai lonceng bintang!" }
+    ],
+    "dragon_smoke_hint": [
+      { "speaker": "fatima", "expression": "senang", "text": "Asapnya hilang! Ting-ting! Bayi naga, ayo keluar!" }
+    ],
+    "dragon_done": [
+      { "speaker": "baby_dragon", "expression": "senang", "text": "Hore! Sarang kami hangat lagi! Maaf ya tadi menyalahkan para peri... ayo ke Hutan Unicorn Perak untuk mencari kebenarannya!" }
+    ],
+    "unicorn_enter": [
+      { "speaker": "narrator", "expression": "penasaran", "text": "Pohon-pohon perak berkilau lembut dalam kabut tipis. Di tengah hutan berdiri sebuah prasasti kuno." },
+      { "speaker": "aisy", "expression": "tegas", "text": "Nyalakan Kompasku (Pathfinder's Insight) untuk membaca prasasti kuno dan memunculkan jejak tapak kaki Unicorn!" }
+    ],
+    "unicorn_trail_found": [
+      { "speaker": "aisy", "expression": "senang", "text": "Prasastinya berbunyi: 'Kerusakan hutan datang dari bayangan luar, bukan dari kelompok langit ataupun peri!' Jejak cahaya Unicorn juga muncul ke timur!" },
+      { "speaker": "fatima", "expression": "senang", "text": "Fatima mau panggil Unicorn pakai lonceng bintang!" }
+    ],
+    "unicorn_met": [
+      { "speaker": "unicorn", "expression": "senang", "text": "Terima kasih, anak-anak jujur! Ternyata kita semua salah paham karena kabut bayangan. Aku akan menyampaikan kabar ini ke seluruh hutan!" },
+      { "speaker": "mikayla", "expression": "senang", "text": "Hore! Gerbang menuju Puncak Bukit Phoenix sudah terbuka!" }
+    ],
+    "phoenix_enter": [
+      { "speaker": "narrator", "expression": "penasaran", "text": "Di puncak bukit berangin hangat, tiga lentera api suci padam tertiup embusan angin gelap." },
+      { "speaker": "phoenix_chick", "expression": "kaget", "text": "Cit-cit! Angin gelap terus meniup lentera suci kami! Kami tidak bisa menghangatkan lembah kalau lentera ini padam!" },
+      { "speaker": "salma", "expression": "tegas", "text": "Tahan embusan anginnya dengan Perisaiku! Lalu Kana nyalakan ketiga lentera api suci dan Fatima sapa anak Phoenix!" }
+    ],
+    "phoenix_lanterns_lit": [
+      { "speaker": "kana", "expression": "senang", "text": "Lentera nyala! Hangat! Fatima, panggil burung api!" }
+    ],
+    "phoenix_done": [
+      { "speaker": "phoenix_chick", "expression": "senang", "text": "Cit-cit! Cahaya hangat kembali ke langit! Kami akan ikut membantu mendamaikan kerajaan di Taman Peri!" }
+    ],
+    "fairy_kingdom_enter": [
+      { "speaker": "narrator", "expression": "senang", "text": "Taman kerajaan peri melayang di atas aliran sungai pelangi! Tiga kuncup bunga raksasa belum mekar, dan tiga makhluk kecil tampak saling merajuk." },
+      { "speaker": "mikayla", "expression": "senang", "text": "Aku tumbuhkan jembatan bunga pelangi dulu (Heart of Bloom)! Lalu kita bantu bayi naga (Mikayla), peri taman (Fatima), dan anak elf (Aisy) berbaikan!" }
+    ],
+    "rainbow_bridge_done": [
+      { "speaker": "mikayla", "expression": "senang", "text": "Indahnya! Jembatan bunga pelangi sudah mekar penuh! Ayo kita damaikan ketiga sahabat kecil!" }
+    ],
+    "friend_dragon": [
+      { "speaker": "mikayla", "expression": "senang", "text": "Tarik napas pelan ya, bayi naga. Tidak apa-apa kok, semua temanmu sayang padamu." },
+      { "speaker": "baby_dragon", "expression": "senang", "text": "Maaf ya tadi marah-marah... aku mau berteman lagi!" }
+    ],
+    "friend_fairy": [
+      { "speaker": "fatima", "expression": "senang", "text": "Ting-ting! Peri taman, ayo dengar cerita naga!" },
+      { "speaker": "garden_fairy", "expression": "senang", "text": "Oh, ternyata mereka tidak sengaja! Maaf ya, aku akan meminjamkan serbuk bungaku!" }
+    ],
+    "friend_elf": [
+      { "speaker": "aisy", "expression": "senang", "text": "Lihat prasasti kuno ini—kalian tidak saling merusak hutan. Kalian cuma sama-sama takut oleh bayangan." },
+      { "speaker": "elf_child", "expression": "senang", "text": "Wah, benar! Ayo kita bekerja sama memperbaiki taman ini bersama!" }
+    ],
+    "friends_complete": [
+      { "speaker": "narrator", "expression": "senang", "text": "Ketiga sahabat kecil berpelukan sambil tertawa! Gerbang emas menuju Istana Pohon Emas pun terbuka lebar!" }
+    ],
+    "palace_enter": [
+      { "speaker": "narrator", "expression": "penasaran", "text": "Istana Pohon Emas menjulang megah di antara awan pastel. Namun Tempest Griffin si penjaga istana tampak panik karena Raja Elf dan Ratu Peri terus berselisih!" },
+      { "speaker": "tempest_griffin", "expression": "kaget", "text": "KAWWW! Semua ribut! Raja dan Ratu bertengkar! Aku pusing!" },
+      { "speaker": "salma", "expression": "tegas", "text": "Kita tenangkan Tempest Griffin dalam 3 siklus: 1) Tahan gelombang sayap (Salma), 2) Luruhkan kabut gelap (Kana), 3) Tenangkan hatinya (Mikayla)!" }
+    ],
+    "griffin_shield_ok": [
+      { "speaker": "salma", "expression": "senang", "text": "Gelombang sayap tertahan! Sekarang giliran Cahaya Kana!" }
+    ],
+    "griffin_light_ok": [
+      { "speaker": "kana", "expression": "senang", "text": "Kabut hilang! Mikayla, peluk burung besar!" }
+    ],
+    "griffin_calmed": [
+      { "speaker": "tempest_griffin", "expression": "senang", "text": "Fuhh... hatiku tenang kembali... silakan masuk ke Sidang Perdamaian, lima sahabat kecil!" },
+      { "speaker": "aisy", "expression": "senang", "text": "Jalan ke aula Raja Elf & Ratu Peri sudah terbuka!" }
+    ],
+    "council_intro": [
+      { "speaker": "elf_king", "expression": "tegas", "text": "Kelompok langit terlalu ceroboh dengan percikan apinya!" },
+      { "speaker": "fairy_queen", "expression": "tegas", "text": "Tidak! Angin dari hutan elf lah yang memadamkan lentera suci!" },
+      { "speaker": "aisy", "expression": "tegas", "text": "Hentikan, Yang Mulia! Prasasti kuno membuktikan ini ulah bayangan luar! Ayo kita satukan 5 Pilar Persatuan: 1) Baca urutannya dengan Kompasku (1→2→3→4→5)!" }
+    ],
+    "unity_pillars_done": [
+      { "speaker": "aisy", "expression": "senang", "text": "Kelima pilar — Naga, Unicorn, Phoenix, Peri, dan Elf — mulai beresonansi! Awas, 2 gelombang emosi kabut datang!" },
+      { "speaker": "salma", "expression": "tegas", "text": "Semua di belakangku! Perisai Keberanian siap!" }
+    ],
+    "council_waves_done": [
+      { "speaker": "salma", "expression": "senang", "text": "Gelombang tertangkis! Fatima, ajak semua makhluk bernyanyi bersama!" }
+    ],
+    "council_whisper_done": [
+      { "speaker": "fatima", "expression": "senang", "text": "Ting-ting! Semua nyanyi damai! Mikayla, mekarkan bunganya!" }
+    ],
+    "council_bloom_done": [
+      { "speaker": "mikayla", "expression": "senang", "text": "Bunga pelangi menyatukan aula! Kana kecil, maju ke tengah dan pancarkan Ancient Light!" }
+    ],
+    "council_peace": [
+      { "speaker": "narrator", "expression": "senang", "text": "Cahaya emas dan pelangi memenuhi seluruh Istana Pohon Emas! Raja Elf dan Ratu Peri saling tersenyum dan meminta maaf dengan hangat." },
+      { "speaker": "elf_king", "expression": "senang", "text": "Maafkan aku, Ratu Peri. Terima kasih kepada lima anak yang telah mengingatkan arti persatuan!" },
+      { "speaker": "fairy_queen", "expression": "senang", "text": "Kerajaan kita kini kembali harmonis. Mari kita anugerahkan kehormatan tertinggi untuk mereka!" }
+    ],
+    "relics_bestowed": [
+      { "speaker": "five_relics", "expression": "senang", "text": "Atas kebaikan, keberanian, dan persatuan kalian, terimalah Upgrade 5 Pusaka: Compass of Wisdom, Shield of Courage, Blooming Charm, Star Bell, dan Pendant of Light!" },
+      { "speaker": "kana", "expression": "senang", "text": "Baa! Kilau emas! Besar sekali!" },
+      { "speaker": "aisy", "expression": "senang", "text": "Semua pusaka kita sekarang aktif dan jangkauan kekuatannya meningkat 20%! Ayo istirahat sejenak di Api Unggun Istana." }
+    ],
+    "kingdom_cliffhanger": [
+      { "speaker": "narrator", "expression": "penasaran", "text": "Saat malam pastel turun, seekor burung pembawa kabar tiba dengan bulu yang bergetar: kabut gelap utama ternyata mengalir dari The Dark Forest of Shadows!" },
+      { "speaker": "elf_king", "expression": "penasaran", "text": "Dengan 5 Pusaka Emas di tangan kalian, hanya kalianlah yang sanggup menembus hutan terkelam itu." },
+      { "speaker": "salma", "expression": "tegas", "text": "Kami siap saling menjaga berlima!" },
+      { "speaker": "aisy", "expression": "senang", "text": "Bersambung ke Arc 6: The Dark Forest of Shadows — Segera Hadir!" }
+    ],
+    "sketch_dragon_valley": [
+      { "speaker": "aisy", "expression": "senang", "text": "Sketsa lembah naga pastel dan sarang hangatnya sudah tersimpan!" }
+    ],
+    "sketch_unicorn_forest": [
+      { "speaker": "salma", "expression": "senang", "text": "Hutan perak ini berkilau seperti halaman buku dongeng!" }
+    ],
+    "sketch_phoenix_mountain": [
+      { "speaker": "mikayla", "expression": "senang", "text": "Lentera api suci dan awan pink-emas terlihat hangat sekali!" }
+    ],
+    "sketch_fairy_kingdom": [
+      { "speaker": "fatima", "expression": "senang", "text": "Gambar bunga pelangi dan teman-teman kecil!" }
+    ],
+    "sketch_royal_palace": [
+      { "speaker": "kana", "expression": "senang", "text": "Istana emas! Lima bintang!" },
+      { "speaker": "aisy", "expression": "penasaran", "text": "Sketsa Istana Pohon Emas mengingatkan kita bahwa persatuan selalu mengalahkan ketakutan." }
+    ]
+  },
+  "zones": {
+    "dragon_valley": {
+      "id": "dragon_valley",
+      "name": "Dragon Valley",
+      "subtitle": "Lembah Naga Kecil",
+      "chapter": "bab_5_1",
+      "arcTheme": "kingdom",
+      "theme": "dragon_valley",
+      "bgm": "kingdom_fairy",
+      "width": 1540,
+      "height": 900,
+      "spawn": { "x": 245, "y": 480 },
+      "walls": [
+        { "x": 0, "y": 0, "w": 1540, "h": 75 },
+        { "x": 0, "y": 825, "w": 1540, "h": 75 },
+        { "x": 0, "y": 0, "w": 75, "h": 900 },
+        { "x": 1465, "y": 0, "w": 75, "h": 900 }
+      ],
+      "paths": [
+        { "x": 380, "y": 480, "rx": 240, "ry": 175, "color": "#FFF2D6" },
+        { "x": 860, "y": 465, "rx": 270, "ry": 215, "color": "#FCE9C7" },
+        { "x": 1290, "y": 460, "rx": 160, "ry": 140, "color": "#FFF2D6" }
+      ],
+      "grassPatches": [
+        { "x": 270, "y": 330, "count": 5 },
+        { "x": 465, "y": 640, "count": 5 },
+        { "x": 1160, "y": 325, "count": 5 }
+      ],
+      "decor": [
+        { "type": "pastel_cloud_tree", "x": 195, "y": 230, "scale": 1.15 },
+        { "type": "pastel_cloud_tree", "x": 195, "y": 730, "scale": 1.12 },
+        { "type": "phoenix_brazier", "x": 580, "y": 325, "scale": 1.0 },
+        { "type": "phoenix_brazier", "x": 580, "y": 645, "scale": 1.0 },
+        { "type": "golden_spire", "x": 1310, "y": 230, "scale": 1.1 },
+        { "type": "royal_lantern", "x": 1160, "y": 380, "scale": 1.0 },
+        { "type": "royal_lantern", "x": 1160, "y": 545, "scale": 1.0 },
+        { "type": "flowers", "x": 360, "y": 610, "scale": 1.15 },
+        { "type": "flowers", "x": 1060, "y": 650, "scale": 1.15 },
+        { "type": "rock", "x": 1290, "y": 715, "scale": 1.0 }
+      ],
+      "props": {
+        "windZone": { "x": 310, "y": 310, "w": 210, "h": 300 },
+        "dragonNests": [
+          { "id": "dn_1", "x": 700, "y": 360 },
+          { "id": "dn_2", "x": 930, "y": 560 }
+        ],
+        "portalExit": { "x": 1380, "y": 460, "r": 62 },
+        "sketchSpot": { "id": "sketch_dragon_valley", "x": 430, "y": 245, "label": "Sketsa Naga" }
+      }
+    },
+
+    "unicorn_forest": {
+      "id": "unicorn_forest",
+      "name": "Unicorn Forest",
+      "subtitle": "Hutan Unicorn Perak",
+      "chapter": "bab_5_2",
+      "arcTheme": "kingdom",
+      "theme": "unicorn_forest",
+      "bgm": "kingdom_fairy",
+      "width": 1560,
+      "height": 920,
+      "spawn": { "x": 245, "y": 460 },
+      "walls": [
+        { "x": 0, "y": 0, "w": 1560, "h": 75 },
+        { "x": 0, "y": 845, "w": 1560, "h": 75 },
+        { "x": 0, "y": 0, "w": 75, "h": 920 },
+        { "x": 1485, "y": 0, "w": 75, "h": 920 }
+      ],
+      "paths": [
+        { "x": 380, "y": 460, "rx": 240, "ry": 175, "color": "#F5F2FA" },
+        { "x": 1160, "y": 460, "rx": 250, "ry": 195, "color": "#F5F2FA" }
+      ],
+      "grassPatches": [
+        { "x": 290, "y": 310, "count": 5 },
+        { "x": 470, "y": 640, "count": 5 },
+        { "x": 1240, "y": 300, "count": 5 }
+      ],
+      "decor": [
+        { "type": "pastel_cloud_tree", "x": 190, "y": 215, "scale": 1.15 },
+        { "type": "pastel_cloud_tree", "x": 200, "y": 735, "scale": 1.15 },
+        { "type": "pastel_cloud_tree", "x": 1350, "y": 215, "scale": 1.12 },
+        { "type": "pastel_cloud_tree", "x": 1355, "y": 745, "scale": 1.12 },
+        { "type": "rainbow_arch", "x": 1080, "y": 245, "scale": 1.1 },
+        { "type": "royal_lantern", "x": 580, "y": 360, "scale": 1.0 },
+        { "type": "royal_lantern", "x": 580, "y": 560, "scale": 1.0 },
+        { "type": "flowers", "x": 380, "y": 605, "scale": 1.2 },
+        { "type": "flowers", "x": 1180, "y": 645, "scale": 1.2 }
+      ],
+      "props": {
+        "tablet": { "x": 640, "y": 460 },
+        "unicornTrail": [
+          { "x": 690, "y": 460 }, { "x": 745, "y": 446 }, { "x": 800, "y": 470 },
+          { "x": 855, "y": 450 }, { "x": 910, "y": 468 }, { "x": 965, "y": 452 },
+          { "x": 1020, "y": 462 }, { "x": 1075, "y": 460 }
+        ],
+        "unicornPos": { "x": 1080, "y": 460 },
+        "portalExit": { "x": 1400, "y": 460, "r": 62 },
+        "sketchSpot": { "id": "sketch_unicorn_forest", "x": 440, "y": 270, "label": "Sketsa Unicorn" }
+      }
+    },
+
+    "phoenix_mountain": {
+      "id": "phoenix_mountain",
+      "name": "Phoenix Mountain",
+      "subtitle": "Puncak Bukit Phoenix",
+      "chapter": "bab_5_3",
+      "arcTheme": "kingdom",
+      "theme": "phoenix_mountain",
+      "bgm": "kingdom_fairy",
+      "width": 1560,
+      "height": 920,
+      "spawn": { "x": 245, "y": 460 },
+      "walls": [
+        { "x": 0, "y": 0, "w": 1560, "h": 75 },
+        { "x": 0, "y": 845, "w": 1560, "h": 75 },
+        { "x": 0, "y": 0, "w": 75, "h": 920 },
+        { "x": 1485, "y": 0, "w": 75, "h": 920 }
+      ],
+      "paths": [
+        { "x": 380, "y": 460, "rx": 240, "ry": 175, "color": "#FDE6C4" },
+        { "x": 820, "y": 460, "rx": 260, "ry": 240, "color": "#FDE6C4" },
+        { "x": 1240, "y": 460, "rx": 210, "ry": 185, "color": "#FFF0D1" }
+      ],
+      "grassPatches": [
+        { "x": 295, "y": 325, "count": 5 },
+        { "x": 1240, "y": 650, "count": 5 }
+      ],
+      "decor": [
+        { "type": "golden_spire", "x": 210, "y": 230, "scale": 1.1 },
+        { "type": "golden_spire", "x": 1350, "y": 225, "scale": 1.15 },
+        { "type": "phoenix_brazier", "x": 580, "y": 250, "scale": 1.05 },
+        { "type": "phoenix_brazier", "x": 580, "y": 675, "scale": 1.05 },
+        { "type": "pastel_cloud_tree", "x": 205, "y": 735, "scale": 1.08 },
+        { "type": "pastel_cloud_tree", "x": 1360, "y": 735, "scale": 1.08 },
+        { "type": "royal_lantern", "x": 1030, "y": 360, "scale": 1.0 },
+        { "type": "royal_lantern", "x": 1030, "y": 565, "scale": 1.0 }
+      ],
+      "props": {
+        "windZone": { "x": 320, "y": 310, "w": 220, "h": 300 },
+        "lanterns": [
+          { "id": "pl_1", "x": 700, "y": 330 },
+          { "id": "pl_2", "x": 880, "y": 460 },
+          { "id": "pl_3", "x": 700, "y": 600 }
+        ],
+        "phoenixPos": { "x": 1120, "y": 460 },
+        "portalExit": { "x": 1400, "y": 460, "r": 62 },
+        "sketchSpot": { "id": "sketch_phoenix_mountain", "x": 440, "y": 255, "label": "Sketsa Phoenix" }
+      }
+    },
+
+    "fairy_kingdom": {
+      "id": "fairy_kingdom",
+      "name": "Fairy Kingdom",
+      "subtitle": "Taman Kerajaan Peri",
+      "chapter": "bab_5_4",
+      "arcTheme": "kingdom",
+      "theme": "fairy_kingdom",
+      "bgm": "kingdom_fairy",
+      "width": 1620,
+      "height": 960,
+      "spawn": { "x": 245, "y": 470 },
+      "walls": [
+        { "x": 0, "y": 0, "w": 1620, "h": 75 },
+        { "x": 0, "y": 885, "w": 1620, "h": 75 },
+        { "x": 0, "y": 0, "w": 75, "h": 960 },
+        { "x": 1545, "y": 0, "w": 75, "h": 960 }
+      ],
+      "river": { "x": 580, "w": 400 },
+      "paths": [
+        { "x": 340, "y": 470, "rx": 220, "ry": 220, "color": "#FFF2D6" },
+        { "x": 1260, "y": 470, "rx": 230, "ry": 235, "color": "#FFF2D6" }
+      ],
+      "grassPatches": [
+        { "x": 270, "y": 300, "count": 5 },
+        { "x": 460, "y": 650, "count": 5 },
+        { "x": 1140, "y": 325, "count": 5 },
+        { "x": 1350, "y": 660, "count": 5 }
+      ],
+      "decor": [
+        { "type": "rainbow_arch", "x": 780, "y": 155, "scale": 1.2 },
+        { "type": "pastel_cloud_tree", "x": 185, "y": 215, "scale": 1.15 },
+        { "type": "pastel_cloud_tree", "x": 185, "y": 750, "scale": 1.15 },
+        { "type": "pastel_cloud_tree", "x": 1415, "y": 215, "scale": 1.15 },
+        { "type": "pastel_cloud_tree", "x": 1415, "y": 750, "scale": 1.15 },
+        { "type": "royal_lantern", "x": 520, "y": 370, "scale": 1.0 },
+        { "type": "royal_lantern", "x": 520, "y": 570, "scale": 1.0 },
+        { "type": "royal_lantern", "x": 1030, "y": 370, "scale": 1.0 },
+        { "type": "royal_lantern", "x": 1030, "y": 570, "scale": 1.0 },
+        { "type": "flowers", "x": 350, "y": 595, "scale": 1.25 },
+        { "type": "flowers", "x": 1245, "y": 420, "scale": 1.25 }
+      ],
+      "props": {
+        "rainbowPads": [
+          { "id": "rb_1", "x": 655, "y": 470, "r": 58 },
+          { "id": "rb_2", "x": 780, "y": 470, "r": 58 },
+          { "id": "rb_3", "x": 905, "y": 470, "r": 58 }
+        ],
+        "quarrelDragon": { "x": 410, "y": 690 },
+        "quarrelFairy": { "x": 1180, "y": 290 },
+        "quarrelElf": { "x": 1220, "y": 700 },
+        "portalExit": { "x": 1465, "y": 470, "r": 62 },
+        "sketchSpot": { "id": "sketch_fairy_kingdom", "x": 420, "y": 275, "label": "Sketsa Taman" }
+      }
+    },
+
+    "royal_tree_palace": {
+      "id": "royal_tree_palace",
+      "name": "The Royal Tree Palace",
+      "subtitle": "Istana Pohon Emas",
+      "chapter": "bab_5_5",
+      "arcTheme": "kingdom",
+      "theme": "royal_palace",
+      "bgm": "kingdom_boss",
+      "width": 1400,
+      "height": 1520,
+      "spawn": { "x": 700, "y": 1370 },
+      "walls": [
+        { "x": 0, "y": 0, "w": 1400, "h": 75 },
+        { "x": 0, "y": 1445, "w": 1400, "h": 75 },
+        { "x": 0, "y": 0, "w": 75, "h": 1520 },
+        { "x": 1325, "y": 0, "w": 75, "h": 1520 }
+      ],
+      "paths": [
+        { "x": 700, "y": 1320, "rx": 190, "ry": 120, "color": "#FFF2D6" },
+        { "x": 700, "y": 980, "rx": 350, "ry": 205, "color": "#FCEAC8" },
+        { "x": 700, "y": 410, "rx": 430, "ry": 300, "color": "#FFF5DA" }
+      ],
+      "grassPatches": [
+        { "x": 430, "y": 1330, "count": 5 },
+        { "x": 970, "y": 1330, "count": 5 }
+      ],
+      "decor": [
+        { "type": "rainbow_arch", "x": 700, "y": 140, "scale": 1.28 },
+        { "type": "golden_spire", "x": 225, "y": 1030, "scale": 1.15 },
+        { "type": "golden_spire", "x": 1175, "y": 1030, "scale": 1.15 },
+        { "type": "golden_spire", "x": 210, "y": 310, "scale": 1.2 },
+        { "type": "golden_spire", "x": 1190, "y": 310, "scale": 1.2 },
+        { "type": "pastel_cloud_tree", "x": 190, "y": 640, "scale": 1.1 },
+        { "type": "pastel_cloud_tree", "x": 1210, "y": 640, "scale": 1.1 },
+        { "type": "royal_lantern", "x": 585, "y": 655, "scale": 1.0 },
+        { "type": "royal_lantern", "x": 815, "y": 655, "scale": 1.0 },
+        { "type": "flowers", "x": 445, "y": 580, "scale": 1.2 },
+        { "type": "flowers", "x": 955, "y": 580, "scale": 1.2 }
+      ],
+      "props": {
+        "griffin": { "x": 700, "y": 980 },
+        "thornBarrier": { "x": 700, "y": 755, "w": 1250, "h": 62 },
+        "elfKing": { "x": 560, "y": 215 },
+        "fairyQueen": { "x": 840, "y": 215 },
+        "altarCenter": { "x": 700, "y": 410 },
+        "unityPillars": [
+          { "id": 1, "x": 445, "y": 280, "label": "🐉" },
+          { "id": 2, "x": 955, "y": 280, "label": "🦄" },
+          { "id": 3, "x": 420, "y": 480, "label": "🔥" },
+          { "id": 4, "x": 980, "y": 480, "label": "🧚" },
+          { "id": 5, "x": 700, "y": 565, "label": "🌿" }
+        ],
+        "campfire": { "x": 700, "y": 655 },
+        "sketchSpot": { "id": "sketch_royal_palace", "x": 1145, "y": 490, "label": "Sketsa Istana" }
+      }
+    }
+  }
+}

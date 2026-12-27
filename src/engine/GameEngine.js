@@ -39,6 +39,8 @@ export class GameEngine {
     this.arc2Flags = this._createDefaultArc2Flags();
     this.arc3Flags = this._createDefaultArc3Flags();
     this.arc4Flags = this._createDefaultArc4Flags();
+    this.arc5Flags = this._createDefaultArc5Flags();
+    this.relicsUpgraded = false;
 
     this.boarState = { step: 'shield', hits: 0, telegraph: 2.2, sleeping: false };
     this.altarState = { phase: 'insight', sequenceVisible: false, litPillars: [], windHits: 0, windTelegraph: 2.2, firefliesDone: false, vinesDone: false };
@@ -48,6 +50,8 @@ export class GameEngine {
     this.chronosState = { phase: 'insight', sequenceVisible: false, litHourglasses: [], windHits: 0, windTelegraph: 2.2, birdsDone: false, vinesDone: false };
     this.echoGolemState = { step: 'shield', hits: 0, telegraph: 2.2, sleeping: false };
     this.muralState = { phase: 'insight', sequenceVisible: false, litCrystals: [], windHits: 0, windTelegraph: 2.2, glowDone: false, mossDone: false };
+    this.griffinState = { step: 'shield', hits: 0, telegraph: 2.2, sleeping: false };
+    this.councilState = { phase: 'insight', sequenceVisible: false, litPillars: [], windHits: 0, windTelegraph: 2.2, whisperDone: false, bloomDone: false };
     this.windActive = false;
     this.windClock = 0;
 
@@ -180,6 +184,37 @@ export class GameEngine {
     };
   }
 
+  _createDefaultArc5Flags() {
+    return {
+      openingShown: false,
+      nests: ['mist', 'mist'],
+      dragonDone: false,
+      unicornIntroShown: false,
+      unicornTrail: false,
+      unicornMet: false,
+      phoenixIntroShown: false,
+      lanterns: [false, false, false],
+      lanternsDone: false,
+      phoenixDone: false,
+      fairyIntroShown: false,
+      rainbow: ['bare', 'bare', 'bare'],
+      rainbowDone: false,
+      friend1: false,
+      friend2: false,
+      friend3: false,
+      friendsReconciled: 0,
+      palaceIntroShown: false,
+      griffinCalmed: false,
+      councilIntroShown: false,
+      peaceRestored: false,
+      arcCompleted: false
+    };
+  }
+
+  getPowerRange(base) {
+    return Math.round(base * (this.relicsUpgraded ? 1.2 : 1));
+  }
+
   getAllStickers() {
     return Object.values(this.arcs).flatMap((a) => a.stickers || []);
   }
@@ -224,10 +259,16 @@ export class GameEngine {
     this.chaptersSeen = [];
     this.flags = this._createDefaultFlags();
     this.arc2Flags = this._createDefaultArc2Flags();
+    this.arc3Flags = this._createDefaultArc3Flags();
+    this.arc4Flags = this._createDefaultArc4Flags();
+    this.arc5Flags = this._createDefaultArc5Flags();
+    this.relicsUpgraded = false;
     this.boarState = { step: 'shield', hits: 0, telegraph: 2.2, sleeping: false };
     this.altarState = { phase: 'insight', sequenceVisible: false, litPillars: [], windHits: 0, windTelegraph: 2.2, firefliesDone: false, vinesDone: false };
     this.turtleState = { step: 'shield', hits: 0, telegraph: 2.2, sleeping: false };
     this.mirrorState = { phase: 'insight', sequenceVisible: false, litMirrors: [], windHits: 0, windTelegraph: 2.2, bubblesDone: false, vinesDone: false };
+    this.griffinState = { step: 'shield', hits: 0, telegraph: 2.2, sleeping: false };
+    this.councilState = { phase: 'insight', sequenceVisible: false, litPillars: [], windHits: 0, windTelegraph: 2.2, whisperDone: false, bloomDone: false };
     this.party.leaderId = 'aisy';
     this.party.order = ['aisy', 'salma', 'mikayla', 'fatima', 'kana'];
     this.mode = 'PLAYING';
@@ -282,6 +323,16 @@ export class GameEngine {
         this.arc4Flags.openingShown = true;
         this.playDialogue('arc4_opening');
       }
+    } else if (targetArcId === 'arc-05') {
+      this.flags.hasGear = true;
+      this.arc5Flags = this._createDefaultArc5Flags();
+      this.griffinState = { step: 'shield', hits: 0, telegraph: 2.2, sleeping: false };
+      this.councilState = { phase: 'insight', sequenceVisible: false, litPillars: [], windHits: 0, windTelegraph: 2.2, whisperDone: false, bloomDone: false };
+      this.enterZone(nextArc.startZone, nextArc.startPosition.x, nextArc.startPosition.y, 'right', false);
+      if (!this.arc5Flags.openingShown) {
+        this.arc5Flags.openingShown = true;
+        this.playDialogue('arc5_opening');
+      }
     } else {
       this.enterZone(nextArc.startZone, nextArc.startPosition.x, nextArc.startPosition.y, 'up', false);
     }
@@ -310,6 +361,8 @@ export class GameEngine {
     this.arc2Flags = { ...this._createDefaultArc2Flags(), ...(saved.arc2Flags || {}) };
     this.arc3Flags = { ...this._createDefaultArc3Flags(), ...(saved.arc3Flags || {}) };
     this.arc4Flags = { ...this._createDefaultArc4Flags(), ...(saved.arc4Flags || {}) };
+    this.arc5Flags = { ...this._createDefaultArc5Flags(), ...(saved.arc5Flags || {}) };
+    this.relicsUpgraded = Boolean(saved.relicsUpgraded || this.arc5Flags.peaceRestored);
     this.boarState = saved.boarState || { step: 'shield', hits: 0, telegraph: 2.2, sleeping: Boolean(this.flags.boarCalmed) };
     this.altarState = saved.altarState || {
       phase: this.flags.forestHealed ? 'done' : 'insight',
@@ -333,6 +386,12 @@ export class GameEngine {
       phase: this.arc4Flags.muralRevealed ? 'done' : 'insight',
       sequenceVisible: false, litCrystals: [], windHits: 0, windTelegraph: 2.2,
       glowDone: this.arc4Flags.muralRevealed, mossDone: this.arc4Flags.muralRevealed
+    };
+    this.griffinState = saved.griffinState || { step: 'shield', hits: 0, telegraph: 2.2, sleeping: Boolean(this.arc5Flags.griffinCalmed) };
+    this.councilState = saved.councilState || {
+      phase: this.arc5Flags.peaceRestored ? 'done' : 'insight',
+      sequenceVisible: false, litPillars: [], windHits: 0, windTelegraph: 2.2,
+      whisperDone: this.arc5Flags.peaceRestored, bloomDone: this.arc5Flags.peaceRestored
     };
 
     const zid = saved.zoneId && this.arc.zones[saved.zoneId] ? saved.zoneId : this.arc.startZone;
@@ -368,6 +427,8 @@ export class GameEngine {
       arc2Flags: this.arc2Flags,
       arc3Flags: this.arc3Flags,
       arc4Flags: this.arc4Flags,
+      arc5Flags: this.arc5Flags,
+      relicsUpgraded: this.relicsUpgraded,
       boarState: this.boarState,
       altarState: this.altarState,
       turtleState: this.turtleState,
@@ -376,6 +437,8 @@ export class GameEngine {
       chronosState: this.chronosState,
       echoGolemState: this.echoGolemState,
       muralState: this.muralState,
+      griffinState: this.griffinState,
+      councilState: this.councilState,
       pos: { x: Math.round(this.party.leader.x), y: Math.round(this.party.leader.y) }
     });
   }
@@ -403,7 +466,11 @@ export class GameEngine {
       this.cam.x = this.party.leader.x;
       this.cam.y = this.party.leader.y;
 
-      const bgm = this.flags.forestHealed && zoneId === 'broken_bridge_altar' ? 'resolution' : z.bgm;
+      const bgm = this.flags.forestHealed && zoneId === 'broken_bridge_altar'
+        ? 'resolution'
+        : this.arc5Flags.peaceRestored && zoneId === 'royal_tree_palace'
+          ? 'kingdom_fairy'
+          : z.bgm;
       this.audio.playBGM(bgm);
       if (z.chapter && !this.chaptersSeen.includes(z.chapter)) {
         this._maybeShowChapter(z.chapter);
@@ -484,6 +551,22 @@ export class GameEngine {
       this.arc4Flags.echoIntroShown = true;
       this.stage = Math.max(this.stage, 6);
       this.playDialogue('echo_enter');
+    } else if (zoneId === 'unicorn_forest' && !this.arc5Flags.unicornIntroShown) {
+      this.arc5Flags.unicornIntroShown = true;
+      this.stage = Math.max(this.stage, 3);
+      this.playDialogue('unicorn_enter');
+    } else if (zoneId === 'phoenix_mountain' && !this.arc5Flags.phoenixIntroShown) {
+      this.arc5Flags.phoenixIntroShown = true;
+      this.stage = Math.max(this.stage, 4);
+      this.playDialogue('phoenix_enter');
+    } else if (zoneId === 'fairy_kingdom' && !this.arc5Flags.fairyIntroShown) {
+      this.arc5Flags.fairyIntroShown = true;
+      this.stage = Math.max(this.stage, 5);
+      this.playDialogue('fairy_kingdom_enter');
+    } else if (zoneId === 'royal_tree_palace' && !this.arc5Flags.palaceIntroShown) {
+      this.arc5Flags.palaceIntroShown = true;
+      this.stage = Math.max(this.stage, 6);
+      this.playDialogue('palace_enter');
     }
   }
 
@@ -593,18 +676,23 @@ export class GameEngine {
     this.audio.playSFX(`power_${charId}`);
     this.renderer.spawnSparkles(x, y - 20, meta.aura, 18);
 
-    if (charId === 'aisy') this.renderer.spawnWave(x, y - 16, 260, '#FFE066', 6);
-    if (charId === 'salma') this.renderer.spawnWave(x, y - 16, 125, '#5BC0EB', 6);
-    if (charId === 'mikayla') this.renderer.spawnWave(x, y - 16, 280, '#FFADAD', 7);
-    if (charId === 'fatima') this.renderer.spawnWave(x, y - 16, 260, '#95D5B2', 6);
+    const waveMul = this.relicsUpgraded ? 1.2 : 1;
+    if (charId === 'aisy') this.renderer.spawnWave(x, y - 16, Math.round(260 * waveMul), '#FFE066', 6);
+    if (charId === 'salma') this.renderer.spawnWave(x, y - 16, Math.round(125 * waveMul), '#5BC0EB', 6);
+    if (charId === 'mikayla') this.renderer.spawnWave(x, y - 16, Math.round(280 * waveMul), '#FFADAD', 7);
+    if (charId === 'fatima') this.renderer.spawnWave(x, y - 16, Math.round(260 * waveMul), '#95D5B2', 6);
     if (charId === 'kana') {
-      this.renderer.spawnWave(x, y - 16, 310, '#FFF3B0', 10);
+      this.renderer.spawnWave(x, y - 16, Math.round(310 * waveMul), '#FFF3B0', 10);
       // GDD: Ancient Light also gently heals & recovers the team
       if (this.party.isBouncing()) {
         this.party.bounceTimer = 0;
         this.party.leader.state = 'idle';
       }
       this.party.healFlashTimer = 1.1;
+    }
+    if (this.relicsUpgraded) {
+      this.renderer.spawnWave(x, y - 16, Math.round(320 * waveMul), '#F4D35E', 5);
+      this.renderer.spawnSparkles(x, y - 20, '#F4D35E', 12);
     }
 
     this._applyPowerToWorld(charId, x, y);
@@ -624,6 +712,10 @@ export class GameEngine {
   }
 
   _applyPowerToWorld(charId, x, y) {
+    if (this.arcId === 'arc-05') {
+      this._applyArc5Power(charId, x, y);
+      return;
+    }
     if (this.arcId === 'arc-04') {
       this._applyArc4Power(charId, x, y);
       return;
@@ -774,6 +866,212 @@ export class GameEngine {
         }
       }
     }
+  }
+
+  _applyArc5Power(charId, x, y) {
+    const z = this.getCurrentZone();
+
+    if (this.zoneId === 'dragon_valley') {
+      let changed = false;
+      let playHint = false;
+      let allHappyNow = false;
+      z.props.dragonNests.forEach((dn, idx) => {
+        if (Math.hypot(x - dn.x, y - dn.y) < this.getPowerRange(260)) {
+          const st = this.arc5Flags.nests[idx];
+          if (charId === 'kana' && st === 'mist') {
+            this.arc5Flags.nests[idx] = 'clear';
+            changed = true;
+            this.stage = Math.max(this.stage, 2);
+            this.renderer.spawnSparkles(dn.x, dn.y, '#FFF3B0', 22);
+            if (idx === 0) playHint = true;
+          } else if (charId === 'fatima' && st === 'clear') {
+            this.arc5Flags.nests[idx] = 'happy';
+            changed = true;
+            this.renderer.spawnSparkles(dn.x, dn.y, '#F4D35E', 24);
+            this.unlockSticker('baby_dragon');
+            if (this.arc5Flags.nests.every((v) => v === 'happy')) {
+              this.arc5Flags.dragonDone = true;
+              allHappyNow = true;
+            }
+          }
+        }
+      });
+      if (changed) {
+        this.audio.playSFX('puzzle_solve');
+        if (allHappyNow) this.playDialogue('dragon_done');
+        else if (playHint) this.playDialogue('dragon_smoke_hint');
+        this.persistSave();
+      }
+    }
+
+    if (this.zoneId === 'unicorn_forest') {
+      const tb = z.props.tablet;
+      if (charId === 'aisy' && !this.arc5Flags.unicornTrail && Math.hypot(x - tb.x, y - tb.y) < this.getPowerRange(320)) {
+        this.arc5Flags.unicornTrail = true;
+        this.audio.playSFX('puzzle_solve');
+        this.renderer.spawnSparkles(tb.x, tb.y - 20, '#F9C6D0', 28);
+        this.playDialogue('unicorn_trail_found');
+        this.persistSave();
+      }
+      const up = z.props.unicornPos;
+      if (charId === 'fatima' && this.arc5Flags.unicornTrail && !this.arc5Flags.unicornMet && Math.hypot(x - up.x, y - up.y) < this.getPowerRange(270)) {
+        this.arc5Flags.unicornMet = true;
+        this.audio.playSFX('puzzle_solve');
+        this.renderer.spawnSparkles(up.x, up.y - 20, '#E8D6FF', 28);
+        this.unlockSticker('unicorn');
+        this.playDialogue('unicorn_met');
+        this.persistSave();
+      }
+    }
+
+    if (this.zoneId === 'phoenix_mountain') {
+      if (charId === 'kana') {
+        let changed = false;
+        let allLitNow = false;
+        z.props.lanterns.forEach((ln, idx) => {
+          if (!this.arc5Flags.lanterns[idx] && Math.hypot(x - ln.x, y - ln.y) < this.getPowerRange(280)) {
+            this.arc5Flags.lanterns[idx] = true;
+            changed = true;
+            this.renderer.spawnSparkles(ln.x, ln.y - 24, '#FFE066', 22);
+            if (this.arc5Flags.lanterns.every(Boolean)) {
+              this.arc5Flags.lanternsDone = true;
+              allLitNow = true;
+            }
+          }
+        });
+        if (changed) {
+          this.audio.playSFX('puzzle_solve');
+          if (allLitNow) this.playDialogue('phoenix_lanterns_lit');
+          this.persistSave();
+        }
+      }
+      const pp = z.props.phoenixPos;
+      if (charId === 'fatima' && this.arc5Flags.lanternsDone && !this.arc5Flags.phoenixDone && Math.hypot(x - pp.x, y - pp.y) < this.getPowerRange(270)) {
+        this.arc5Flags.phoenixDone = true;
+        this.audio.playSFX('puzzle_solve');
+        this.renderer.spawnSparkles(pp.x, pp.y - 20, '#F4D35E', 28);
+        this.unlockSticker('phoenix_chick');
+        this.playDialogue('phoenix_done');
+        this.persistSave();
+      }
+    }
+
+    if (this.zoneId === 'fairy_kingdom') {
+      if (charId === 'mikayla') {
+        let changed = false;
+        let allDoneNow = false;
+        z.props.rainbowPads.forEach((pad, idx) => {
+          if (this.arc5Flags.rainbow[idx] !== 'bloom' && Math.hypot(x - pad.x, y - pad.y) < this.getPowerRange(390)) {
+            this.arc5Flags.rainbow[idx] = 'bloom';
+            changed = true;
+            this.renderer.spawnSparkles(pad.x, pad.y, '#F9C6D0', 22);
+            if (this.arc5Flags.rainbow.every((v) => v === 'bloom')) {
+              this.arc5Flags.rainbowDone = true;
+              allDoneNow = true;
+            }
+          }
+        });
+        if (changed) {
+          this.audio.playSFX('puzzle_solve');
+          if (allDoneNow) this.playDialogue('rainbow_bridge_done');
+          this.persistSave();
+        }
+      }
+      if (charId === 'mikayla' && !this.arc5Flags.friend1 && Math.hypot(x - z.props.quarrelDragon.x, y - z.props.quarrelDragon.y) < this.getPowerRange(240)) {
+        this.arc5Flags.friend1 = true;
+        this._recordFriendReconciled('friend_dragon', z.props.quarrelDragon);
+      }
+      if (charId === 'fatima' && !this.arc5Flags.friend2 && Math.hypot(x - z.props.quarrelFairy.x, y - z.props.quarrelFairy.y) < this.getPowerRange(240)) {
+        this.arc5Flags.friend2 = true;
+        this._recordFriendReconciled('friend_fairy', z.props.quarrelFairy);
+      }
+      if (charId === 'aisy' && !this.arc5Flags.friend3 && Math.hypot(x - z.props.quarrelElf.x, y - z.props.quarrelElf.y) < this.getPowerRange(240)) {
+        this.arc5Flags.friend3 = true;
+        this._recordFriendReconciled('friend_elf', z.props.quarrelElf);
+      }
+    }
+
+    if (this.zoneId === 'royal_tree_palace') {
+      const gp = z.props.griffin;
+      if (!this.griffinState.sleeping && Math.hypot(x - gp.x, y - gp.y) < this.getPowerRange(290)) {
+        if (this.griffinState.step === 'light' && charId === 'kana') {
+          this.griffinState.step = 'bloom';
+          this.audio.playSFX('puzzle_solve');
+          this.renderer.spawnSparkles(gp.x, gp.y - 20, '#FFF3B0', 22);
+          if (this.griffinState.hits === 0) this.playDialogue('griffin_light_ok');
+        } else if (this.griffinState.step === 'bloom' && charId === 'mikayla') {
+          this.griffinState.hits += 1;
+          this.renderer.spawnSparkles(gp.x, gp.y - 20, '#FFADAD', 26);
+          if (this.griffinState.hits >= 3) {
+            this.griffinState.sleeping = true;
+            this.arc5Flags.griffinCalmed = true;
+            this.stage = Math.max(this.stage, 7);
+            this.audio.playSFX('puzzle_solve');
+            this.unlockSticker('tempest_griffin');
+            this.playDialogue('griffin_calmed');
+            this.persistSave();
+          } else {
+            this.griffinState.step = 'shield';
+            this.griffinState.telegraph = 2.0;
+            this.onToast(`Tempest Griffin mulai tenang (${this.griffinState.hits}/3)!`);
+          }
+        }
+      }
+
+      const ac = z.props.altarCenter;
+      if (this.griffinState.sleeping && !this.arc5Flags.peaceRestored && Math.hypot(x - ac.x, y - ac.y) < this.getPowerRange(400)) {
+        if (this.councilState.phase === 'insight' && charId === 'aisy') {
+          this.councilState.sequenceVisible = true;
+          this.audio.playSFX('puzzle_solve');
+          this.onToast('Satukan 5 Pilar Persatuan: 1 → 2 → 3 → 4 → 5!');
+        } else if (this.councilState.phase === 'whisper' && charId === 'fatima') {
+          this.councilState.whisperDone = true;
+          this.councilState.phase = 'bloom';
+          this.audio.playSFX('puzzle_solve');
+          this.renderer.spawnSparkles(ac.x, ac.y - 20, '#95D5B2', 36);
+          this.playDialogue('council_whisper_done');
+        } else if (this.councilState.phase === 'bloom' && charId === 'mikayla') {
+          this.councilState.bloomDone = true;
+          this.councilState.phase = 'light';
+          this.audio.playSFX('puzzle_solve');
+          this.renderer.spawnSparkles(ac.x, ac.y - 20, '#F9C6D0', 36);
+          this.playDialogue('council_bloom_done');
+        } else if (this.councilState.phase === 'light' && charId === 'kana' && Math.hypot(x - ac.x, y - ac.y) < this.getPowerRange(220)) {
+          this._completeKingdomFinale();
+        }
+      }
+    }
+  }
+
+  _recordFriendReconciled(dialogueKey, pos) {
+    this.arc5Flags.friendsReconciled = [this.arc5Flags.friend1, this.arc5Flags.friend2, this.arc5Flags.friend3].filter(Boolean).length;
+    this.audio.playSFX('puzzle_solve');
+    this.renderer.spawnSparkles(pos.x, pos.y - 16, '#F9C6D0', 24);
+    this.playDialogue(dialogueKey, () => {
+      if (this.arc5Flags.friendsReconciled >= 3) {
+        this.playDialogue('friends_complete');
+      }
+    });
+    this.persistSave();
+  }
+
+  _completeKingdomFinale() {
+    this.councilState.phase = 'done';
+    this.arc5Flags.peaceRestored = true;
+    this.relicsUpgraded = true;
+    this.stage = 8;
+    this.audio.playSFX('relic_upgrade');
+    this.audio.playBGM('kingdom_fairy');
+    this.cam.shake = 10;
+    const ac = this.getCurrentZone().props.altarCenter;
+    this.renderer.spawnWave(ac.x, ac.y - 30, 420, '#F4D35E', 14);
+    this.renderer.spawnSparkles(ac.x, ac.y - 30, '#F9C6D0', 48);
+    this.unlockSticker('five_relics');
+    this._maybeShowChapter('epilog_5');
+    this.onToast('👑 5 Pusaka Resmi Aktif! Jangkauan Power +20%!', true);
+    this.playDialogue('council_peace', () => {
+      this.playDialogue('relics_bestowed', () => this.persistSave());
+    });
   }
 
   _applyArc4Power(charId, x, y) {
@@ -1341,6 +1639,9 @@ export class GameEngine {
       }
     }
 
+    if (this.arcId === 'arc-05') {
+      return this._computeArc5InteractTarget(z, d);
+    }
     if (this.arcId === 'arc-04') {
       return this._computeArc4InteractTarget(z, d);
     }
@@ -1453,6 +1754,52 @@ export class GameEngine {
       }
     }
 
+    return null;
+  }
+
+  _computeArc5InteractTarget(z, d) {
+    if (this.zoneId === 'royal_tree_palace') {
+      if (this.griffinState.sleeping && !this.arc5Flags.peaceRestored && this.councilState.phase === 'insight' && this.councilState.sequenceVisible) {
+        for (const p of z.props.unityPillars) {
+          if (!this.councilState.litPillars.includes(p.id) && d(p.x, p.y) < 95) {
+            return {
+              x: p.x, y: p.y, label: `Pilar ${p.id} ${p.label}`,
+              onInteract: () => {
+                const expected = this.councilState.litPillars.length + 1;
+                if (p.id === expected) {
+                  this.councilState.litPillars.push(p.id);
+                  this.audio.playSFX('puzzle_solve');
+                  this.renderer.spawnSparkles(p.x, p.y - 40, '#F4D35E', 22);
+                  if (this.councilState.litPillars.length === 5) {
+                    this.councilState.phase = 'waves';
+                    this.councilState.windTelegraph = 2.2;
+                    this.playDialogue('unity_pillars_done');
+                  }
+                } else {
+                  this.audio.playSFX('bounce');
+                  this.onToast(`Coba Pilar Persatuan nomor ${expected} dulu, ya!`);
+                }
+              }
+            };
+          }
+        }
+      }
+      if (this.arc5Flags.peaceRestored && d(z.props.campfire.x, z.props.campfire.y) < 115) {
+        return {
+          x: z.props.campfire.x, y: z.props.campfire.y, label: 'Kemah Istana',
+          onInteract: () => {
+            this.stage = 9;
+            this.arc5Flags.arcCompleted = true;
+            this.persistSave();
+            this.playDialogue('kingdom_cliffhanger', () => {
+              this.mode = 'CLIFFHANGER';
+              this.onShowCliffhanger();
+              this.emitHUD();
+            });
+          }
+        };
+      }
+    }
     return null;
   }
 
@@ -1633,6 +1980,45 @@ export class GameEngine {
   }
 
   _computeSmartHint() {
+    if (this.arcId === 'arc-05') {
+      if (this.zoneId === 'dragon_valley') {
+        if (this.arc5Flags.nests.some((s) => s === 'mist')) return this.party.leader.x > 500 ? { char: 'kana', icon: '✨' } : { char: 'salma', icon: '🛡️' };
+        if (this.arc5Flags.nests.some((s) => s === 'clear')) return { char: 'fatima', icon: '🔔' };
+        return { char: 'aisy', icon: '➡️' };
+      }
+      if (this.zoneId === 'unicorn_forest') {
+        if (!this.arc5Flags.unicornTrail) return { char: 'aisy', icon: '🧭' };
+        if (!this.arc5Flags.unicornMet) return { char: 'fatima', icon: '🔔' };
+        return { char: 'aisy', icon: '➡️' };
+      }
+      if (this.zoneId === 'phoenix_mountain') {
+        if (!this.arc5Flags.lanternsDone) return this.party.leader.x > 520 ? { char: 'kana', icon: '✨' } : { char: 'salma', icon: '🛡️' };
+        if (!this.arc5Flags.phoenixDone) return { char: 'fatima', icon: '🔔' };
+        return { char: 'aisy', icon: '➡️' };
+      }
+      if (this.zoneId === 'fairy_kingdom') {
+        if (!this.arc5Flags.rainbowDone) return { char: 'mikayla', icon: '🌸' };
+        if (!this.arc5Flags.friend1) return { char: 'mikayla', icon: '🌸' };
+        if (!this.arc5Flags.friend2) return { char: 'fatima', icon: '🔔' };
+        if (!this.arc5Flags.friend3) return { char: 'aisy', icon: '🧭' };
+        return { char: 'aisy', icon: '➡️' };
+      }
+      if (this.zoneId === 'royal_tree_palace') {
+        if (!this.griffinState.sleeping) {
+          if (this.griffinState.step === 'shield') return { char: 'salma', icon: '🛡️' };
+          if (this.griffinState.step === 'light') return { char: 'kana', icon: '✨' };
+          return { char: 'mikayla', icon: '🌸' };
+        }
+        if (!this.arc5Flags.peaceRestored) {
+          if (this.councilState.phase === 'insight') return { char: 'aisy', icon: '🧭' };
+          if (this.councilState.phase === 'waves') return { char: 'salma', icon: '🛡️' };
+          if (this.councilState.phase === 'whisper') return { char: 'fatima', icon: '🔔' };
+          if (this.councilState.phase === 'bloom') return { char: 'mikayla', icon: '🌸' };
+          return { char: 'kana', icon: '✨' };
+        }
+        return { char: 'kana', icon: '🔥' };
+      }
+    }
     if (this.arcId === 'arc-04') {
       if (this.zoneId === 'crystal_entrance') return { char: 'aisy', icon: '🧭' };
       if (this.zoneId === 'glowworm_cavern') {
@@ -1838,6 +2224,15 @@ export class GameEngine {
     let y = Math.max(radius + 14, Math.min(z.height - radius - 14, ty));
     const boxes = [...(z.walls || [])];
 
+    if (this.zoneId === 'fairy_kingdom' && z.river) {
+      ({ x, y } = this._resolveSteppingRiverCollision(
+        x, y, radius, z.river, z.props.rainbowPads, this.arc5Flags.rainbow.map((s) => s === 'bloom'), prevX
+      ));
+    }
+    if (this.zoneId === 'royal_tree_palace' && !this.griffinState.sleeping) {
+      const tb = z.props.thornBarrier;
+      boxes.push({ x: tb.x - tb.w / 2, y: tb.y - tb.h / 2, w: tb.w, h: tb.h });
+    }
     if (this.zoneId === 'old_tree_village' && !this.flags.rootGateAwake) {
       const rg = z.props.rootGate;
       boxes.push({ x: rg.x - rg.w / 2, y: rg.y - rg.h / 2, w: rg.w, h: rg.h });
@@ -2031,6 +2426,10 @@ export class GameEngine {
   }
 
   _updateZoneTriggers(dt) {
+    if (this.arcId === 'arc-05') {
+      this._updateArc5Triggers(dt);
+      return;
+    }
     if (this.arcId === 'arc-04') {
       this._updateArc4Triggers(dt);
       return;
@@ -2129,6 +2528,91 @@ export class GameEngine {
           } else if (!this.party.isBouncing() && this.party.triggerBounce(l.x - ac.x, l.y - ac.y)) {
             this.audio.playSFX('bounce');
             this.cam.shake = 6;
+          }
+        }
+      }
+    }
+  }
+
+  _updateArc5Triggers(dt) {
+    const z = this.getCurrentZone();
+    const l = this.party.leader;
+
+    if (this.zoneId === 'dragon_valley') {
+      this.windClock += dt;
+      this.windActive = !this.arc5Flags.dragonDone && (this.windClock % 3.6) < 2.2;
+      const wz = z.props.windZone;
+      if (this.windActive && l.x > wz.x && l.x < wz.x + wz.w && l.y > wz.y && l.y < wz.y + wz.h) {
+        if (!this.party.isShielded() && !this.party.isBouncing() && this.party.triggerBounce(-1, 0)) {
+          this.audio.playSFX('bounce'); this.cam.shake = 5;
+        }
+      }
+      if (this.arc5Flags.dragonDone && this.portalCooldown <= 0 &&
+          Math.hypot(l.x - z.props.portalExit.x, l.y - z.props.portalExit.y) < z.props.portalExit.r) {
+        this.enterZone('unicorn_forest', 245, 460, 'right');
+      }
+    }
+    if (this.zoneId === 'unicorn_forest' && this.arc5Flags.unicornMet && this.portalCooldown <= 0 &&
+        Math.hypot(l.x - z.props.portalExit.x, l.y - z.props.portalExit.y) < z.props.portalExit.r) {
+      this.enterZone('phoenix_mountain', 245, 460, 'right');
+    }
+    if (this.zoneId === 'phoenix_mountain') {
+      this.windClock += dt;
+      this.windActive = !this.arc5Flags.phoenixDone && (this.windClock % 3.6) < 2.2;
+      const wz = z.props.windZone;
+      if (this.windActive && l.x > wz.x && l.x < wz.x + wz.w && l.y > wz.y && l.y < wz.y + wz.h) {
+        if (!this.party.isShielded() && !this.party.isBouncing() && this.party.triggerBounce(-1, 0)) {
+          this.audio.playSFX('bounce'); this.cam.shake = 5;
+        }
+      }
+      if (this.arc5Flags.phoenixDone && this.portalCooldown <= 0 &&
+          Math.hypot(l.x - z.props.portalExit.x, l.y - z.props.portalExit.y) < z.props.portalExit.r) {
+        this.enterZone('fairy_kingdom', 245, 470, 'right');
+      }
+    }
+    if (this.zoneId === 'fairy_kingdom' && this.arc5Flags.friendsReconciled >= 3 && this.portalCooldown <= 0 &&
+        Math.hypot(l.x - z.props.portalExit.x, l.y - z.props.portalExit.y) < z.props.portalExit.r) {
+      this.enterZone('royal_tree_palace', 700, 1370, 'up');
+    }
+    if (this.zoneId === 'royal_tree_palace') {
+      const gp = z.props.griffin;
+      if (!this.griffinState.sleeping && this.griffinState.step === 'shield') {
+        this.griffinState.telegraph -= dt;
+        if (this.griffinState.telegraph <= 0) {
+          this.griffinState.telegraph = 2.4;
+          if (Math.hypot(l.x - gp.x, l.y - gp.y) < 260) {
+            if (this.party.isShielded()) {
+              this.griffinState.step = 'light';
+              this.audio.playSFX('puzzle_solve');
+              this.renderer.spawnSparkles(l.x, l.y - 20, '#5BC0EB', 20);
+              if (this.griffinState.hits === 0) this.playDialogue('griffin_shield_ok');
+            } else if (!this.party.isBouncing() && this.party.triggerBounce(l.x - gp.x, l.y - gp.y)) {
+              this.audio.playSFX('bounce'); this.cam.shake = 6;
+            }
+          }
+        }
+      }
+      const ac = z.props.altarCenter;
+      if (this.griffinState.sleeping && !this.arc5Flags.councilIntroShown && l.y < 680) {
+        this.arc5Flags.councilIntroShown = true;
+        this.playDialogue('council_intro');
+      }
+      if (this.councilState.phase === 'waves') {
+        this.councilState.windTelegraph -= dt;
+        if (this.councilState.windTelegraph <= 0) {
+          this.councilState.windTelegraph = 2.5;
+          if (this.party.isShielded()) {
+            this.councilState.windHits += 1;
+            this.audio.playSFX('puzzle_solve');
+            this.renderer.spawnSparkles(l.x, l.y - 20, '#5BC0EB', 22);
+            if (this.councilState.windHits >= 2) {
+              this.councilState.phase = 'whisper';
+              this.playDialogue('council_waves_done');
+            } else {
+              this.onToast('Gelombang 1 tertangkis! Tahan 1 kali lagi!');
+            }
+          } else if (!this.party.isBouncing() && this.party.triggerBounce(l.x - ac.x, l.y - ac.y)) {
+            this.audio.playSFX('bounce'); this.cam.shake = 6;
           }
         }
       }
@@ -2402,6 +2886,13 @@ export class GameEngine {
         const eMap = { insight: 0, waves: 1, glow: 2, moss: 3, light: 3, done: 4 };
         bossInfo = { label: '5 Kristal Gema', total: 4, done: eMap[this.muralState.phase] || 0 };
       }
+    } else if (this.zoneId === 'royal_tree_palace' && this.mode === 'PLAYING') {
+      if (!this.griffinState.sleeping) {
+        bossInfo = { label: 'Tempest Griffin', total: 3, done: this.griffinState.hits };
+      } else if (!this.arc5Flags.peaceRestored) {
+        const kMap = { insight: 0, waves: 1, whisper: 2, bloom: 3, light: 3, done: 4 };
+        bossInfo = { label: '5 Pilar Persatuan', total: 4, done: kMap[this.councilState.phase] || 0 };
+      }
     }
 
     this.onHUDUpdate({
@@ -2417,6 +2908,7 @@ export class GameEngine {
       sketchCount: this.sketches.length,
       journalTotalCount: this.stickers.length + this.sketches.length,
       interactLabel: this.interactTarget ? this.interactTarget.label : null,
+      relicsUpgraded: this.relicsUpgraded,
       bossInfo
     });
   }
@@ -2430,6 +2922,7 @@ export class GameEngine {
       arc2Flags: this.arc2Flags,
       arc3Flags: this.arc3Flags,
       arc4Flags: this.arc4Flags,
+      arc5Flags: this.arc5Flags,
       sketches: this.sketches,
       time: this.elapsedTime,
       fadeAlpha: this.fadeAlpha,
@@ -2444,7 +2937,10 @@ export class GameEngine {
       golemState: this.golemState,
       chronosState: this.chronosState,
       echoGolemState: this.echoGolemState,
-      muralState: this.muralState
+      muralState: this.muralState,
+      griffinState: this.griffinState,
+      councilState: this.councilState,
+      relicsUpgraded: this.relicsUpgraded
     });
   }
 }

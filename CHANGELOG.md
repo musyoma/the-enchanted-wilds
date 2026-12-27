@@ -4,6 +4,18 @@ Semua perubahan penting pada proyek **The Enchanted Wilds** dicatat di dokumen i
 
 ---
 
+## [1.3.0] — Ekspansi Arc 5: *The Kingdom of Forgotten Creatures* & Sistem 5 Pusaka
+
+### Fitur & Konten Baru
+- **`src/data/arc-05.json`** — 5 lokasi pastel fantasi yang saling terhubung dengan alur rekonsiliasi kelompok langit & hutan/peri: *Dragon Valley*, *Unicorn Forest*, *Phoenix Mountain*, *Fairy Kingdom*, dan *The Royal Tree Palace*.
+- **9 Tahap & Teka-Teki Kolaborasi 5 Karakter:** Tahan percikan api naga kecil & bersihkan asap sarang (Salma + Kana + Fatima), baca prasasti kuno & temukan jejak Unicorn (Aisy + Fatima), nyalakan 3 lentera api suci & sapa Phoenix (Salma + Kana + Fatima), mekarkan jembatan bunga pelangi & damaikan 3 sahabat kecil (Mikayla + Fatima + Aisy), Mini Boss **Tempest Griffin** (siklus 3×), Main Boss **Sidang Perdamaian 5 Pilar Persatuan** (Naga, Unicorn, Phoenix, Peri, Elf), Kemah Istana, dan *cliffhanger* menuju **Arc 6: The Dark Forest of Shadows**.
+- **Sistem Upgrade 5 Pusaka (`relicsUpgraded`):** Penyelesaian *Sidang Perdamaian* menganugerahkan **Compass of Wisdom**, **Shield of Courage**, **Blooming Charm**, **Star Bell**, dan **Pendant of Light** dengan status **"Pusaka Aktif"** yang tersimpan di *Auto-Save*: cincin aura emas pada *leader*, bingkai tombol *Power* berkilau emas, efek gelombang sekunder emas saat aktivasi *power*, serta peningkatan jangkauan efektif **+20%**.
+- **Color Scripting Pastel Fantasi (`EnvironmentArt.js`, `Renderer.js`):** Hijau zamrud lembut, awan pink pastel (`#F9C6D0`), emas istana (`#F4D35E`), partikel kelopak pink & bintang emas, sungai pelangi bebas *softlock* (`_resolveSteppingRiverCollision` di *Fairy Kingdom*), serta prop baru (`pastel_cloud_tree`, `golden_spire`, `rainbow_arch`, `phoenix_brazier`, `royal_lantern`, sarang naga, prasasti kuno, lentera phoenix, dan pilar persatuan).
+- **Audio Baru (`AudioManager.js`):** BGM `kingdom_fairy` & `kingdom_boss` bernuansa kerajaan dongeng ceria-megah, SFX `relic_upgrade`, serta pelengkapan frekuensi `Ab3`/`Eb4` untuk `cave_boss`.
+- **Koleksi Baru & Integrasi Peta:** 5 stiker baru (*Bayi Naga*, *Unicorn Perak*, *Anak Phoenix*, *Tempest Griffin*, *Lencana 5 Pusaka*) + 5 sketsa pemandangan baru (total **23 Stiker** & **25 Sketsa**), penanda **Arc 5 Playable** di Peta 8 Arc, tombol **`👑 Lanjut ke Arc 5: Forgotten Creatures`** dari penutup Arc 4, dan *Auto-Save* lintas Arc.
+
+---
+
 ## [1.2.1] — Hotfix Collider Jembatan Bertahap & Jangkauan Power (Arc 1–4)
 
 ### Perbaikan Bug Gameplay (Anti-Softlock)

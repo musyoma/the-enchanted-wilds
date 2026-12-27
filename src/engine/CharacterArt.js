@@ -1114,6 +1114,122 @@ export function drawNPC(ctx, type, x, y, animTime = 0, state = {}) {
       ctx.fillStyle = 'rgba(200, 162, 255, 0.45)';
       ctx.beginPath(); ctx.roundRect(-84, -92, 168, 84, 14); ctx.fill();
     }
+  } else if (type === 'baby_dragon') {
+    const hop = state.scared ? Math.sin(animTime * 22) * 2 : -Math.abs(Math.sin(animTime * 3)) * 4;
+    ctx.translate(0, hop);
+    ctx.fillStyle = 'rgba(62,44,39,0.2)'; ctx.beginPath(); ctx.ellipse(0, 4, 18, 6, 0, 0, Math.PI * 2); ctx.fill();
+    // Little pastel wings
+    ctx.fillStyle = '#F4D35E';
+    ctx.beginPath(); ctx.ellipse(-14, -22, 10, 6, -0.5, 0, Math.PI * 2); ctx.ellipse(14, -22, 10, 6, 0.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    // Cute coral body & head
+    ctx.fillStyle = '#F28482';
+    ctx.beginPath(); ctx.ellipse(0, -14, 14, 13, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.arc(0, -30, 12, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#FFE066';
+    ctx.beginPath(); ctx.ellipse(0, -12, 8, 7, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(-7, -40); ctx.lineTo(-3, -49); ctx.lineTo(0, -41); ctx.moveTo(7, -40); ctx.lineTo(3, -49); ctx.lineTo(0, -41); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = INK;
+    ctx.beginPath(); ctx.arc(-4, -31, 1.8, 0, Math.PI * 2); ctx.arc(4, -31, 1.8, 0, Math.PI * 2); ctx.fill();
+  } else if (type === 'unicorn') {
+    const bob = Math.sin(animTime * 2.5) * 3;
+    ctx.fillStyle = 'rgba(62,44,39,0.2)'; ctx.beginPath(); ctx.ellipse(0, 6, 28, 9, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.translate(0, bob);
+    ctx.fillStyle = '#F9C6D0';
+    ctx.beginPath(); ctx.ellipse(-18, -32, 10, 18, -0.3, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#FFFDF9';
+    ctx.beginPath(); ctx.ellipse(0, -18, 24, 14, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.ellipse(14, -36, 10, 14, 0.2, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.ellipse(18, -46, 13, 10, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    // Rainbow golden horn
+    ctx.fillStyle = '#F4D35E';
+    ctx.beginPath(); ctx.moveTo(16, -54); ctx.lineTo(25, -74); ctx.lineTo(24, -52); ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = INK;
+    ctx.beginPath(); ctx.arc(22, -46, 1.9, 0, Math.PI * 2); ctx.fill();
+  } else if (type === 'phoenix_chick') {
+    const bob = Math.sin(animTime * 4.5) * 5;
+    ctx.translate(0, -12 + bob);
+    drawFireflyDot(ctx, 0, -6, 4.5);
+    ctx.fillStyle = '#FF9F1C';
+    ctx.beginPath(); ctx.ellipse(-14, -2, 11, 6, -0.4, 0, Math.PI * 2); ctx.ellipse(14, -2, 11, 6, 0.4, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#F4D35E';
+    ctx.beginPath(); ctx.arc(0, 0, 13, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#FF9F1C';
+    ctx.beginPath(); ctx.moveTo(-4, -12); ctx.lineTo(0, -24); ctx.lineTo(5, -12); ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = INK;
+    ctx.beginPath(); ctx.arc(-4, -2, 1.8, 0, Math.PI * 2); ctx.arc(4, -2, 1.8, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#F28482';
+    ctx.beginPath(); ctx.moveTo(-3, 2); ctx.lineTo(3, 2); ctx.lineTo(0, 7); ctx.closePath(); ctx.fill();
+  } else if (type === 'tempest_griffin') {
+    const sleeping = Boolean(state.sleeping);
+    const shake = state.angry ? Math.sin(animTime * 18) * 2.5 : 0;
+    ctx.translate(shake, 0);
+    ctx.fillStyle = 'rgba(62,44,39,0.28)'; ctx.beginPath(); ctx.ellipse(0, 10, 56, 18, 0, 0, Math.PI * 2); ctx.fill();
+    // Spread feathered wings
+    ctx.fillStyle = '#F4D35E';
+    ctx.beginPath(); ctx.ellipse(-42, sleeping ? -18 : -44, 24, 14, -0.35, 0, Math.PI * 2); ctx.ellipse(42, sleeping ? -18 : -44, 24, 14, 0.35, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    // Body
+    ctx.fillStyle = sleeping ? '#E8C596' : '#DDA15E';
+    ctx.beginPath(); ctx.ellipse(0, sleeping ? -20 : -32, 38, sleeping ? 22 : 28, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    // Head
+    ctx.fillStyle = '#FFFDF7';
+    ctx.beginPath(); ctx.arc(0, sleeping ? -36 : -60, 22, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#F4A261';
+    ctx.beginPath(); ctx.moveTo(-6, sleeping ? -32 : -56); ctx.lineTo(6, sleeping ? -32 : -56); ctx.lineTo(0, sleeping ? -22 : -46); ctx.closePath(); ctx.fill(); ctx.stroke();
+    if (state.vinesVisible) {
+      ctx.strokeStyle = '#6A4C93'; ctx.lineWidth = 5;
+      ctx.beginPath(); ctx.moveTo(-38, -22); ctx.quadraticCurveTo(0, -68, 38, -22); ctx.stroke();
+      ctx.strokeStyle = INK; ctx.lineWidth = 2.5;
+    }
+    if (sleeping) {
+      ctx.beginPath(); ctx.arc(-8, -38, 4.5, 0.2, Math.PI - 0.2); ctx.stroke();
+      ctx.beginPath(); ctx.arc(8, -38, 4.5, 0.2, Math.PI - 0.2); ctx.stroke();
+      ctx.font = 'bold 18px Fredoka, sans-serif'; ctx.fillStyle = '#FFF8EB';
+      ctx.strokeText('Zzz', 28, -56 - (animTime * 12) % 16);
+      ctx.fillText('Zzz', 28, -56 - (animTime * 12) % 16);
+    } else {
+      ctx.fillStyle = INK;
+      ctx.beginPath(); ctx.arc(-8, -62, 2.6, 0, Math.PI * 2); ctx.arc(8, -62, 2.6, 0, Math.PI * 2); ctx.fill();
+    }
+  } else if (type === 'five_relics') {
+    const hover = -18 + Math.sin(animTime * 3) * 4;
+    ctx.translate(0, hover);
+    drawFireflyDot(ctx, 0, 0, 6);
+    const cols = ['#6D597A', '#2A9D8F', '#F28482', '#52B788', '#FFE066'];
+    cols.forEach((c, i) => {
+      const a = -Math.PI / 2 + (i * Math.PI * 2) / 5 + animTime * 0.8;
+      ctx.fillStyle = c;
+      ctx.beginPath(); ctx.arc(Math.cos(a) * 22, Math.sin(a) * 22, 8.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    });
+    drawStar(ctx, 0, 0, 5, 16, 7.5, '#F4D35E', INK, 2.2);
+  } else if (type === 'elf_king' || type === 'fairy_queen' || type === 'garden_fairy' || type === 'elf_child') {
+    const isFairy = type === 'fairy_queen' || type === 'garden_fairy';
+    const isRoyal = type === 'elf_king' || type === 'fairy_queen';
+    const sc = isRoyal ? 1.1 : 0.88;
+    ctx.scale(sc, sc);
+    ctx.fillStyle = 'rgba(62,44,39,0.2)'; ctx.beginPath(); ctx.ellipse(0, 5, 16, 6, 0, 0, Math.PI * 2); ctx.fill();
+    if (isFairy) {
+      ctx.fillStyle = 'rgba(249, 198, 208, 0.78)';
+      ctx.beginPath(); ctx.ellipse(-14, -22, 12, 7, -0.4, 0, Math.PI * 2); ctx.ellipse(14, -22, 12, 7, 0.4, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    }
+    ctx.fillStyle = isFairy ? '#F9C6D0' : '#52B788';
+    ctx.beginPath(); ctx.moveTo(-11, -18); ctx.lineTo(11, -18); ctx.lineTo(15, 4); ctx.lineTo(-15, 4); ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = SKIN_PALETTE.base;
+    ctx.beginPath(); ctx.arc(0, -30, 11.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    if (!isFairy) {
+      ctx.fillStyle = SKIN_PALETTE.base;
+      ctx.beginPath(); ctx.moveTo(-10, -31); ctx.lineTo(-19, -35); ctx.lineTo(-10, -25); ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(10, -31); ctx.lineTo(19, -35); ctx.lineTo(10, -25); ctx.closePath(); ctx.fill(); ctx.stroke();
+    }
+    ctx.fillStyle = isFairy ? '#F4D35E' : '#2D6A4F';
+    ctx.beginPath(); ctx.arc(0, -34, 11.5, Math.PI, 0); ctx.fill(); ctx.stroke();
+    if (isRoyal) {
+      drawStar(ctx, 0, -49, 5, 8.5, 4, '#F4D35E', INK, 1.8);
+    }
+    ctx.fillStyle = INK;
+    ctx.beginPath(); ctx.arc(-3.8, -30, 1.7, 0, Math.PI * 2); ctx.arc(3.8, -30, 1.7, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = SKIN_PALETTE.blush; ctx.globalAlpha = 0.65;
+    ctx.beginPath(); ctx.arc(-6.4, -27, 2.2, 0, Math.PI * 2); ctx.arc(6.4, -27, 2.2, 0, Math.PI * 2); ctx.fill();
+    ctx.globalAlpha = 1;
   }
 
   ctx.restore();
@@ -1173,12 +1289,14 @@ export function drawPortrait(ctx, speakerId, expression = 'senang', size = 128) 
       tupai: 'squirrel', pip: 'pip', luma: 'luma', oki: 'oki', boar: 'boar', sylvain: 'sylvain',
       marina: 'marina', coralina: 'coralina', lumi_fish: 'lumi_fish', tide_turtle: 'tide_turtle', crystal_memory: 'crystal_memory',
       marsh_croc: 'marsh_croc', hourglass_bird: 'hourglass_bird', tide_golem: 'tide_golem', chronos: 'chronos', heart_river: 'heart_river',
-      glowworm: 'glowworm', crystal_sprite: 'crystal_sprite', echo_golem: 'echo_golem', mural_five: 'mural_five'
+      glowworm: 'glowworm', crystal_sprite: 'crystal_sprite', echo_golem: 'echo_golem', mural_five: 'mural_five',
+      baby_dragon: 'baby_dragon', unicorn: 'unicorn', phoenix_chick: 'phoenix_chick', tempest_griffin: 'tempest_griffin',
+      five_relics: 'five_relics', elf_king: 'elf_king', fairy_queen: 'fairy_queen', garden_fairy: 'garden_fairy', elf_child: 'elf_child'
     };
     const t = npcMap[speakerId];
     if (t) {
-      const z = size / (t === 'sylvain' ? 118 : t === 'boar' || t === 'tide_turtle' ? 110 : t === 'crystal_memory' ? 92 : 54);
-      const yPos = t === 'sylvain' ? size * 1.18 : t === 'boar' || t === 'tide_turtle' ? size * 0.85 : t === 'crystal_memory' ? size * 0.82 : size * 0.96;
+      const z = size / (t === 'sylvain' ? 118 : t === 'boar' || t === 'tide_turtle' || t === 'tempest_griffin' ? 110 : t === 'crystal_memory' || t === 'unicorn' ? 92 : 54);
+      const yPos = t === 'sylvain' ? size * 1.18 : t === 'boar' || t === 'tide_turtle' || t === 'tempest_griffin' ? size * 0.85 : t === 'crystal_memory' || t === 'unicorn' ? size * 0.82 : size * 0.96;
       ctx.translate(size / 2, yPos);
       ctx.scale(z, z);
       drawNPC(ctx, t, 0, 0, 0, { freed: t === 'sylvain' || t === 'crystal_memory', sleeping: false, holdingPendant: t === 'pip' });
@@ -1296,6 +1414,21 @@ export function getStickerDataURL(stickerId, unlocked = true, size = 140) {
     } else if (stickerId === 'mural_five') {
       ctx.translate(size * 0.5, size * 0.74); ctx.scale(0.56, 0.56);
       drawNPC(ctx, 'mural_five', 0, 0, 0, { freed: true });
+    } else if (stickerId === 'baby_dragon') {
+      ctx.translate(size * 0.5, size * 0.84); ctx.scale(1.45, 1.45);
+      drawNPC(ctx, 'baby_dragon', 0, 0, 0, {});
+    } else if (stickerId === 'unicorn') {
+      ctx.translate(size * 0.46, size * 0.84); ctx.scale(1.05, 1.05);
+      drawNPC(ctx, 'unicorn', 0, 0, 0, {});
+    } else if (stickerId === 'phoenix_chick') {
+      ctx.translate(size * 0.5, size * 0.66); ctx.scale(1.65, 1.65);
+      drawNPC(ctx, 'phoenix_chick', 0, 0, 0, {});
+    } else if (stickerId === 'tempest_griffin') {
+      ctx.translate(size * 0.5, size * 0.82); ctx.scale(0.84, 0.84);
+      drawNPC(ctx, 'tempest_griffin', 0, 0, 0, { sleeping: true });
+    } else if (stickerId === 'five_relics') {
+      ctx.translate(size * 0.5, size * 0.62); ctx.scale(1.32, 1.32);
+      drawNPC(ctx, 'five_relics', 0, 0, 0, {});
     }
     ctx.restore();
     drawStar(ctx, size * 0.82, size * 0.2, 5, 11, 5, '#FFE066', INK, 2);

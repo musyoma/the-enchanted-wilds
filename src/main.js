@@ -4,6 +4,7 @@ import arc01Data from './data/arc-01.json';
 import arc02Data from './data/arc-02.json';
 import arc03Data from './data/arc-03.json';
 import arc04Data from './data/arc-04.json';
+import arc05Data from './data/arc-05.json';
 import { SaveManager } from './engine/SaveManager.js';
 import { AudioManager } from './engine/AudioManager.js';
 import { GameEngine } from './engine/GameEngine.js';
@@ -28,7 +29,8 @@ function bootstrap() {
     'arc-01': arc01Data,
     'arc-02': arc02Data,
     'arc-03': arc03Data,
-    'arc-04': arc04Data
+    'arc-04': arc04Data,
+    'arc-05': arc05Data
   };
 
   const engine = new GameEngine({
