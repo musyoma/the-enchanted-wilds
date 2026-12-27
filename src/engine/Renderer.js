@@ -139,6 +139,27 @@ export class Renderer {
     this.waves.push({ x, y, r: 6, maxR: 34, color: '#FFF3B0', lineWidth: 3.5, life: 0.38, maxLife: 0.38 });
   }
 
+  spawnMagicTouch(x, y) {
+    const palettes = ['#FFE066', '#FFB5A7', '#F9C6D0', '#95D5B2', '#72EFDD', '#C8A2FF'];
+    const ringColor = palettes[Math.floor(Math.random() * palettes.length)];
+    this.waves.push({ x, y, r: 8, maxR: 54, color: ringColor, lineWidth: 4, life: 0.55, maxLife: 0.55 });
+    for (let i = 0; i < 12; i++) {
+      const ang = (Math.PI * 2 * i) / 12 + Math.random() * 0.35;
+      const spd = 35 + Math.random() * 80;
+      const col = palettes[(i + Math.floor(Math.random() * 3)) % palettes.length];
+      this.fxParticles.push({
+        x, y,
+        vx: Math.cos(ang) * spd,
+        vy: Math.sin(ang) * spd - 28,
+        life: 0.65 + Math.random() * 0.45,
+        maxLife: 1.1,
+        r: 3.5 + Math.random() * 4.5,
+        color: col,
+        outline: true
+      });
+    }
+  }
+
   updateFX(dt, time) {
     this.ambientParticles.forEach((p) => {
       p.x += (p.speedX + Math.sin(time + p.phase) * 10) * dt;

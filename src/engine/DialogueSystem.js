@@ -1,6 +1,7 @@
 // DialogueSystem: semi-transparent storybook dialogue card with narrator styling, expressive portraits & typewriter text
 
 import { CHARACTER_MAP, NPC_META } from '../data/characters.js';
+import { getCharacterName, replaceCharacterNames, getLang } from '../data/i18n.js';
 import { getPortraitDataURL } from './CharacterArt.js';
 
 export class DialogueSystem {
@@ -110,7 +111,11 @@ export class DialogueSystem {
     const isNarrator = line.speaker === 'narrator';
     const charMeta = CHARACTER_MAP[line.speaker];
     const npcMeta = NPC_META[line.speaker];
-    const name = charMeta ? charMeta.name : (npcMeta ? npcMeta.name : line.speaker);
+    const name = charMeta
+      ? getCharacterName(line.speaker)
+      : isNarrator
+        ? (getLang() === 'en' ? 'Forest Tale' : 'Kisah Hutan')
+        : (npcMeta ? npcMeta.name : line.speaker);
     const color = charMeta ? charMeta.accent : (npcMeta ? npcMeta.color : '#F4C95D');
 
     this.cardEl.classList.toggle('is-narrator', isNarrator);
@@ -131,11 +136,12 @@ export class DialogueSystem {
       this.voiceStudio.playVoice(line.speaker, this.audio.sfxVolume);
     }
 
-    this.fullText = line.text || '';
+    this.fullText = replaceCharacterNames(line.text || '');
     this.visibleChars = 0;
     this.charTimer = 0;
     this.typingDone = false;
     this.textEl.textContent = '';
+    this.nextEl.innerHTML = getLang() === 'en' ? 'Next ▾' : 'Lanjut ▾';
     this.nextEl.style.visibility = 'hidden';
   }
 

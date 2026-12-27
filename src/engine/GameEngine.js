@@ -2,17 +2,20 @@
 // Ogu-inspired Scenic Sketching, Chapter Cards & Story Bible integration.
 
 import { CHARACTER_MAP } from '../data/characters.js';
+import { DEFAULT_NAMES } from '../data/customization.js';
+import { setCustomNames, setLang, getLang, t } from '../data/i18n.js';
 import { CHAPTERS, SKETCHES } from '../data/world-lore.js';
 import { ARC_ORDER, ACCESSORIES, CAMP_SOUVENIRS, CAMP_VISITORS, CAMP_ZONE } from '../data/family-features.js';
 import { PartySystem } from './PartySystem.js';
 import { Renderer } from './Renderer.js';
 import { DialogueSystem } from './DialogueSystem.js';
-import { setGlobalAccessory } from './CharacterArt.js';
+import { setGlobalAccessory, setGlobalOutfitColors } from './CharacterArt.js';
 
 export class GameEngine {
   constructor({
     canvas, dialogueRoot, arcData, arcs, audioManager, saveManager,
     voiceStudio = null, onAccessoryChange = null,
+    onBedtimeReached = null, onPersonalizationChange = null,
     onHUDUpdate, onToast, onShowCliffhanger, onZoneBanner, onChapterCard
   }) {
     this.arcs = arcs || { [arcData.id]: arcData };
@@ -21,6 +24,9 @@ export class GameEngine {
     this.unlockedArcs = ['arc-01'];
     this.completedArcs = [];
     this.equippedAccessory = null;
+    this.customNames = { ...DEFAULT_NAMES };
+    this.outfitColors = {};
+    this.completedAt = null;
     this.campSouvenirs = {};
     this.campVisitors = [];
     this.campSelectedSouvenir = null;
@@ -32,11 +38,21 @@ export class GameEngine {
     this.save = saveManager;
     this.voiceStudio = voiceStudio;
     this.onAccessoryChange = onAccessoryChange || (() => {});
+    this.onBedtimeReached = onBedtimeReached || (() => {});
+    this.onPersonalizationChange = onPersonalizationChange || (() => {});
     this.onHUDUpdate = onHUDUpdate || (() => {});
     this.onToast = onToast || (() => {});
     this.onShowCliffhanger = onShowCliffhanger || (() => {});
     this.onZoneBanner = onZoneBanner || (() => {});
     this.onChapterCard = onChapterCard || (() => {});
+
+    const settings = this.save.loadSettings();
+    setLang(settings.language || 'id');
+    this.magicTouchEnabled = settings.magicTouch !== false;
+    this.bedtimeMinutes = Number(settings.timerMinutes) || 0;
+    this.bedtimeRemaining = this.bedtimeMinutes * 60;
+    this.bedtimeTriggered = false;
+    this.voiceStudio?.setSlot(this.save.getActiveSlot());
 
     this.party = new PartySystem();
     this.renderer = new Renderer(canvas);
@@ -107,6 +123,9 @@ export class GameEngine {
       this.unlockedArcs = ['arc-01'];
       this.completedArcs = [];
       this.equippedAccessory = null;
+      this.customNames = { ...DEFAULT_NAMES };
+      this.outfitColors = {};
+      this.completedAt = null;
       this.campSouvenirs = {};
       this.stickers = [];
       this.sketches = [];
@@ -122,6 +141,8 @@ export class GameEngine {
       this.arc7Flags = this._createDefaultArc7Flags();
       this.arc8Flags = this._createDefaultArc8Flags();
       setGlobalAccessory(null);
+      setCustomNames(this.customNames);
+      setGlobalOutfitColors({});
       return;
     }
     const unlocked = new Set(['arc-01']);
@@ -153,11 +174,16 @@ export class GameEngine {
     this.unlockedArcs = ARC_ORDER.filter((id) => unlocked.has(id));
     this.completedArcs = ARC_ORDER.filter((id) => completed.has(id));
     this.equippedAccessory = saved.equippedAccessory || null;
+    this.customNames = { ...DEFAULT_NAMES, ...(saved.customNames || {}) };
+    this.outfitColors = saved.outfitColors && typeof saved.outfitColors === 'object' ? { ...saved.outfitColors } : {};
+    this.completedAt = saved.completedAt || null;
     this.campSouvenirs = saved.campSouvenirs && typeof saved.campSouvenirs === 'object' ? { ...saved.campSouvenirs } : {};
     this.stickers = Array.isArray(saved.stickers) ? saved.stickers : [];
     this.sketches = Array.isArray(saved.sketches) ? saved.sketches : [];
     this.sagaCompleted = Boolean(saved.sagaCompleted || completed.has('arc-08'));
     setGlobalAccessory(this.equippedAccessory);
+    setCustomNames(this.customNames);
+    setGlobalOutfitColors(this.outfitColors);
   }
 
   isArcUnlocked(arcId) {
@@ -190,8 +216,114 @@ export class GameEngine {
     }
     if (arcId === 'arc-08') {
       this.sagaCompleted = true;
+      this.completedAt = this.completedAt || new Date().toISOString();
     }
     this.persistSave();
+  }
+
+  // === ULTIMATE FAMILY EDITION APIs (v2.2) ===
+  switchProfileSlot(slotNum) {
+    if (this.mode === 'PLAYING') this.persistSave();
+    this.save.setActiveSlot(slotNum);
+    this.voiceStudio?.setSlot(slotNum);
+    this._hydrateProgressionFromSave(this.save.load());
+    this.onPersonalizationChange();
+    this.onAccessoryChange(this.equippedAccessory);
+    this.onToast(t('slot_switched', { slot: slotNum }), false);
+    this.emitHUD();
+  }
+
+  updatePersonalization({ customNames, outfitColors }) {
+    this.customNames = setCustomNames(customNames);
+    this.outfitColors = outfitColors && typeof outfitColors === 'object' ? { ...outfitColors } : {};
+    setGlobalOutfitColors(this.outfitColors);
+    this.persistMetaOnly();
+    this.onPersonalizationChange();
+    this.onAccessoryChange(this.equippedAccessory);
+    this.audio.playSFX('switch');
+    this.onToast(t('saved_personalize'), true);
+    this.emitHUD();
+  }
+
+  setLanguage(lang) {
+    const next = setLang(lang);
+    this.save.saveSettings({ language: next });
+    this.onPersonalizationChange();
+    this.emitHUD();
+  }
+
+  setMagicTouch(enabled) {
+    this.magicTouchEnabled = Boolean(enabled);
+    this.save.saveSettings({ magicTouch: this.magicTouchEnabled });
+    this.emitHUD();
+  }
+
+  setBedtimeTimer(minutes) {
+    const m = [0, 15, 30].includes(Number(minutes)) ? Number(minutes) : 0;
+    this.bedtimeMinutes = m;
+    this.bedtimeRemaining = m * 60;
+    this.bedtimeTriggered = false;
+    this.save.saveSettings({ timerMinutes: m });
+    this.emitHUD();
+  }
+
+  extendBedtime(extraMinutes = 15) {
+    this.bedtimeMinutes = extraMinutes;
+    this.bedtimeRemaining = extraMinutes * 60;
+    this.bedtimeTriggered = false;
+    this.mode = 'PLAYING';
+    this.audio.playSFX('button');
+    this.emitHUD();
+  }
+
+  triggerMagicTouch(screenX, screenY) {
+    if (!this.magicTouchEnabled) return;
+    this.audio.unlock();
+    const w = this.renderer.screenToWorld(screenX, screenY, this.cam);
+    this.renderer.spawnMagicTouch(w.x, w.y);
+    this.audio.playSFX('magic_touch');
+  }
+
+  exportProgressJSON() {
+    try {
+      const slot = this.save.getActiveSlot();
+      if (this.mode === 'PLAYING') this.persistSave();
+      const json = this.save.exportSlotJSON(slot);
+      const blob = new Blob([json], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.download = `the-enchanted-wilds-slot-${slot}.json`;
+      link.href = url;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 500);
+      this.audio.playSFX('shutter');
+      this.onToast(t('export_ok'), true);
+      return true;
+    } catch {
+      return false;
+    }
+  }
+
+  importProgressJSON(jsonText) {
+    const slot = this.save.getActiveSlot();
+    const res = this.save.importSlotJSON(jsonText, slot);
+    if (!res.ok) {
+      this.audio.playSFX('bounce');
+      this.onToast(t('import_fail'), false);
+      return false;
+    }
+    const settings = this.save.loadSettings();
+    setLang(settings.language || 'id');
+    this.magicTouchEnabled = settings.magicTouch !== false;
+    this._hydrateProgressionFromSave(this.save.load(slot));
+    this.onPersonalizationChange();
+    this.onAccessoryChange(this.equippedAccessory);
+    this.audio.playSFX('puzzle_solve');
+    this.onToast(t('import_ok', { slot }), true);
+    this.emitHUD();
+    return true;
   }
 
   getUnlockedAccessories() {
@@ -222,6 +354,9 @@ export class GameEngine {
         unlockedArcs: this.unlockedArcs,
         completedArcs: this.completedArcs,
         equippedAccessory: this.equippedAccessory,
+        customNames: this.customNames,
+        outfitColors: this.outfitColors,
+        completedAt: this.completedAt,
         campSouvenirs: this.campSouvenirs,
         sagaCompleted: this.sagaCompleted
       });
@@ -657,9 +792,13 @@ export class GameEngine {
     this.unlockedArcs = ['arc-01'];
     this.completedArcs = [];
     this.equippedAccessory = null;
+    this.completedAt = null;
     this.campSouvenirs = {};
     setGlobalAccessory(null);
     this.onAccessoryChange(null);
+    // Keep family's custom names & outfit colors on New Adventure!
+    setCustomNames(this.customNames);
+    setGlobalOutfitColors(this.outfitColors);
     this.stage = 1;
     this.stickers = [];
     this.sketches = [];
@@ -895,6 +1034,9 @@ export class GameEngine {
       unlockedArcs: this.unlockedArcs,
       completedArcs: this.completedArcs,
       equippedAccessory: this.equippedAccessory,
+      customNames: this.customNames,
+      outfitColors: this.outfitColors,
+      completedAt: this.completedAt,
       campSouvenirs: this.campSouvenirs,
       zoneId: this.zoneId,
       stage: this.stage,
@@ -1182,7 +1324,12 @@ export class GameEngine {
     if ((this.mode !== 'PLAYING' && this.mode !== 'CAMP') || this.dialogue.isActive()) return;
     const w = this.renderer.screenToWorld(screenX, screenY, this.cam);
     this.tapTarget = { x: w.x, y: w.y };
-    this.renderer.spawnTapRing(w.x, w.y);
+    if (this.magicTouchEnabled) {
+      this.renderer.spawnMagicTouch(w.x, w.y);
+      this.audio.playSFX('magic_touch');
+    } else {
+      this.renderer.spawnTapRing(w.x, w.y);
+    }
     this.idleTimer = 0;
     this.pipHelper.active = false;
   }
@@ -3741,6 +3888,21 @@ export class GameEngine {
       return;
     }
 
+    if ((this.mode === 'PLAYING' || this.mode === 'CAMP') && this.bedtimeMinutes > 0 && !this.bedtimeTriggered) {
+      this.bedtimeRemaining -= dt;
+      if (this.bedtimeRemaining <= 0) {
+        this.bedtimeRemaining = 0;
+        this.bedtimeTriggered = true;
+        this.persistMetaOnly();
+        if (this.mode === 'PLAYING') this.persistSave();
+        this.mode = 'BEDTIME';
+        this.audio.playSFX('heal');
+        this.onBedtimeReached();
+        this.emitHUD();
+        return;
+      }
+    }
+
     if (this.mode === 'CAMP') {
       const mv = this._getMoveVector();
       const { moved, spawnDust } = this.party.update(dt, mv.x, mv.y, (x, y, r) => {
@@ -4580,6 +4742,11 @@ export class GameEngine {
       equippedAccessory: this.equippedAccessory,
       campSouvenirCount: this.getUnlockedCampSouvenirs().length,
       photoMode: this.photoMode,
+      sagaCompleted: this.sagaCompleted,
+      activeSlot: this.save.getActiveSlot(),
+      bedtimeLabel: (this.bedtimeMinutes > 0 && !this.bedtimeTriggered)
+        ? `${String(Math.floor(this.bedtimeRemaining / 60)).padStart(2, '0')}:${String(Math.floor(this.bedtimeRemaining % 60)).padStart(2, '0')}`
+        : null,
       bossInfo
     });
   }

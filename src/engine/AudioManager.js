@@ -373,6 +373,13 @@ export class AudioManager {
         this._tone(392, 523.25, 0.1, 'triangle', 0.2);
         this._tone(659.25, 783.99, 0.08, 'sine', 0.12, 0.04);
         break;
+      case 'magic_touch': {
+        const notes = [523.25, 587.33, 659.25, 783.99, 880, 1046.5];
+        const f = notes[Math.floor(Math.random() * notes.length)];
+        this._tone(f, f * 1.02, 0.22, 'sine', 0.11);
+        this._tone(f * 1.5, f * 1.52, 0.18, 'triangle', 0.055, 0.04);
+        break;
+      }
       default:
         this._tone(440, 520, 0.12, 'sine', 0.15);
         break;

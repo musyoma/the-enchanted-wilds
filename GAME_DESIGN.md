@@ -102,3 +102,16 @@ Pembaruan v2.1 menambahkan penguncian progres berurutan dan 5 fitur interaktif k
 4. **Lemari Kostum & Aksesori (7 Reward):** Tab `👗 Aksesori` membuka aksesori kosmetik secara berurutan (Pin Bunga Hutan, Jepit Kerang Kristal, Pita Pasir Emas, Lentera Mini Gua, Sayap Peri Mini, Bintang Cahaya Emas, Mahkota The Five Guardians) yang langsung tampil pada sprite Overworld 4 arah dan Potret Dialog.
 5. **Mode Foto Kenangan (Storybook Photo Mode):** Tombol kamera `📷` di HUD dan Kemah Penjaga menyembunyikan seluruh kontrol UI, menampilkan pilihan pose (`Senang`, `Kaget`, `Penasaran`, `Tegas`) & bingkai kartu pos `"The Enchanted Wilds"`, serta menyimpan foto sebagai file **PNG**.
 6. **Dekorasi Kemah Penjaga (Cozy Camp Hub):** Dapat diakses dari Layar Judul, Pause, atau Peta 8 Wilayah. Menampilkan 8 suvenir utama dari Arc yang sudah tamat (dapat digeser / *drag & tap-to-place*) bersama hewan-hewan teman yang berkunjung dan berjalan santai di sekitar api unggun.
+
+---
+
+## 8. Fitur Ultimate Family Edition (v2.2)
+
+1. **3 Slot Profil Keluarga & Ekspor/Impor JSON:** Slot 1, 2, dan 3 independen di Layar Judul (migrasi otomatis *save* v2.1 ke Slot 1), lengkap dengan tombol **Ekspor (.json)** dan **Impor (.json)** di menu Pengaturan untuk cadangan atau pindah perangkat.
+2. **Personalisasi 5 Penjaga (Nama Kustom & 4 Warna Pastel):** Ubah nama (maks. 12 karakter, tersinkron lewat `getCharacterName()` & `replaceCharacterNames()` di seluruh dialog, HUD, Dongeng/TTS, Mode Foto, Epilog, & Sertifikat) serta pilih 4 palet warna pastel baju/kerudung per karakter tanpa mengubah kulit `#FCE0C5` & outline `#3E2C27`.
+3. **Sertifikat Penjaga Cilik (PNG):** Kanvas sertifikat berbingkai emas (`1200×840`) yang mencantumkan 5 nama kustom, potret sesuai warna baju & aksesori aktif, serta tanggal tamat Arc 8.
+4. **Bedtime Timer (Ramah Orang Tua):** Opsi `Mati` / `15m` / `30m` dengan indikator waktu mungil di HUD dan layar istirahat lembut bersama kelinci Pip + tombol `+15 Menit (Orang Tua)`.
+5. **Sentuh Ajaib (Mode Balita 1–3 Th):** Toggle aktif/nonaktif untuk efek kelopak, bintang, & dentingan lembut di setiap sentuhan area kosong kanvas.
+6. **Buku Mewarnai dari Sketsa Jurnal:** Setiap sketsa yang sudah terbuka (dari 40 sketsa) memiliki tombol **Warnai** (12 warna pastel, *Kuas*, *Isi/Flood-fill*, *Undo*, *Reset*, & **Simpan PNG**).
+7. **Mode Bilingual (`ID / EN`) + TTS:** Sakelar bahasa di Layar Judul & Pengaturan yang langsung menyinkronkan label UI, Buku Dongeng, dan `speechSynthesis` (`id-ID` / `en-US`).
+8. **Tombol "Pasang di HP" (Install PWA):** Memicu `beforeinstallprompt` di Android/Chrome atau menampilkan panduan 2 langkah di iOS/Safari; otomatis tersembunyi jika sudah berjalan sebagai PWA *standalone*.

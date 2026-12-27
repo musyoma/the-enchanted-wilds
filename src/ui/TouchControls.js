@@ -4,10 +4,14 @@
 // Pause menu & Arc 2 Cliffhanger card.
 
 import { CHARACTERS } from '../data/characters.js';
+import { DEFAULT_NAMES, OUTFIT_PALETTES } from '../data/customization.js';
+import { t, getLang, getCharacterName, replaceCharacterNames, getLocalizedStoryEntry } from '../data/i18n.js';
 import { PROLOGUE_SLIDES, SKETCHES, WORLD_ARCS } from '../data/world-lore.js';
 import { STORYBOOK_ENTRIES, ACCESSORIES, CAMP_SOUVENIRS } from '../data/family-features.js';
 import { getPortraitDataURL, getStickerDataURL } from '../engine/CharacterArt.js';
 import { getSketchDataURL, getWorldMapDataURL, getPrologueArtDataURL } from '../engine/EnvironmentArt.js';
+import { downloadCertificatePNG } from '../engine/CertificateArt.js';
+import { ColoringBook } from './ColoringBook.js';
 
 export class TouchControls {
   constructor({ hudRoot, overlayRoot, toastRoot, engine, audioManager, saveManager, voiceStudio = null, arcData }) {
@@ -25,9 +29,25 @@ export class TouchControls {
     this.joyMaxRadius = 38;
     this.lastJournalSeen = 0;
     this.ttsState = { activeArcId: null, paraIdx: -1, paused: false };
+    this.deferredInstallPrompt = null;
 
     this._buildHUD();
     this._bindGlobalInputs();
+  }
+
+  setInstallPrompt(e) {
+    this.deferredInstallPrompt = e || null;
+  }
+
+  _isStandalonePWA() {
+    try {
+      return Boolean(
+        window.matchMedia?.('(display-mode: standalone)')?.matches ||
+        window.navigator?.standalone === true
+      );
+    } catch {
+      return false;
+    }
   }
 
   _buildHUD() {
@@ -73,10 +93,11 @@ export class TouchControls {
     this.questBanner = document.createElement('div');
     this.questBanner.className = 'quest-banner';
     this.questBanner.innerHTML = `
-      <div class="quest-stage"><span>Tahap 1/9</span></div>
+      <div class="quest-stage"><span>Tahap 1/9</span><em id="hud-timer" class="hud-timer is-hidden"></em></div>
       <div class="quest-text">Ikuti kelinci Pip!</div>
     `;
     this.questStageEl = this.questBanner.querySelector('.quest-stage span');
+    this.hudTimerEl = this.questBanner.querySelector('#hud-timer');
     this.questTextEl = this.questBanner.querySelector('.quest-text');
     this.questBanner.addEventListener('click', () => {
       this.audio.unlock();
@@ -285,10 +306,27 @@ export class TouchControls {
   }
 
   refreshSwitchPortraits() {
+    this.refreshPersonalizationUI();
+  }
+
+  refreshPersonalizationUI() {
     CHARACTERS.forEach((char) => {
       const btn = this.switchButtons[char.id];
-      const img = btn?.querySelector('img');
-      if (img) img.src = getPortraitDataURL(char.id, 'senang', 96);
+      if (!btn) return;
+      const customName = getCharacterName(char.id);
+      const palId = this.engine.outfitColors?.[char.id];
+      const pal = (OUTFIT_PALETTES[char.id] || []).find((p) => p.id === palId);
+      const ring = pal?.overrides?.ringColor || char.ringColor || char.accent;
+      btn.style.boxShadow = `inset 0 0 0 3px ${ring}`;
+      btn.setAttribute('aria-label', `${getLang() === 'en' ? 'Select' : 'Pilih'} ${customName}`);
+      btn.title = `${customName} (${char.age} ${getLang() === 'en' ? 'yo' : 'th'})`;
+      const img = btn.querySelector('img');
+      if (img) {
+        img.src = getPortraitDataURL(char.id, 'senang', 96);
+        img.alt = customName;
+      }
+      const tag = btn.querySelector('.char-tag');
+      if (tag) tag.textContent = customName;
     });
   }
 
@@ -413,8 +451,16 @@ export class TouchControls {
     });
 
     if (hud.quest) {
-      this.questStageEl.textContent = `${hud.quest.hintIcon} Tahap ${hud.quest.stage}/9`;
-      this.questTextEl.textContent = hud.quest.title;
+      this.questStageEl.textContent = `${hud.quest.hintIcon} ${t('stage_label', { s: hud.quest.stage })}`;
+      this.questTextEl.textContent = replaceCharacterNames(hud.quest.title);
+    }
+    if (this.hudTimerEl) {
+      if (hud.bedtimeLabel) {
+        this.hudTimerEl.textContent = `⏰ ${hud.bedtimeLabel}`;
+        this.hudTimerEl.classList.remove('is-hidden');
+      } else {
+        this.hudTimerEl.classList.add('is-hidden');
+      }
     }
 
     const totalFound = hud.journalTotalCount ?? hud.stickerCount;
@@ -440,7 +486,9 @@ export class TouchControls {
     const hasAction = Boolean(hud.interactLabel);
     this.actionBtn.classList.toggle('is-ready', hasAction);
     this.actionIconEl.textContent = hud.interactLabel?.includes('🎨') ? '🎨' : hasAction ? '✋' : '💬';
-    this.actionLabelEl.textContent = hud.interactLabel?.includes('🎨') ? 'Sketsa' : hasAction ? 'Aksi' : 'Sapa';
+    this.actionLabelEl.textContent = hud.interactLabel?.includes('🎨')
+      ? t('sketch_label')
+      : hasAction ? t('action_label') : t('greet_label');
 
     if (hud.bossInfo) {
       this.bossBarEl.classList.remove('is-hidden');
@@ -498,44 +546,130 @@ export class TouchControls {
 
   openTitle() {
     this.engine.setMode('TITLE');
-    const saved = this.save.load();
-    const hasSave = this.save.hasSave();
-    const savedArcLabel = saved?.arcId === 'arc-08' ? ' (Arc 8)' : saved?.arcId === 'arc-07' ? ' (Arc 7)' : saved?.arcId === 'arc-06' ? ' (Arc 6)' : saved?.arcId === 'arc-05' ? ' (Arc 5)' : saved?.arcId === 'arc-04' ? ' (Arc 4)' : saved?.arcId === 'arc-03' ? ' (Arc 3)' : saved?.arcId === 'arc-02' ? ' (Arc 2)' : '';
-    const titleBadgeText = saved?.sagaCompleted
-      ? '👑 FAMILY DELUXE • FULL 8 ARCS'
-      : 'FAMILY DELUXE EDITION • 8-ARC SAGA';
-    const portraitsHTML = CHARACTERS.map((c) => `
-      <div class="title-cast-avatar" title="${c.name} (${c.age} th) — ${c.roleId}">
-        <img src="${getPortraitDataURL(c.id, 'senang', 96)}" alt="${c.name}" />
-      </div>
-    `).join('');
+    const lang = getLang();
+    const activeSlot = this.save.getActiveSlot();
+    const saved = this.save.load(activeSlot);
+    const hasSave = this.save.hasSave(activeSlot);
+    const sagaDone = Boolean(saved?.sagaCompleted || this.engine.sagaCompleted);
+    const savedArcLabel = saved?.arcId ? ` (Arc ${saved.arcId.replace('arc-0', '').replace('arc-', '')})` : '';
+    const titleBadgeText = sagaDone ? t('badge_done') : t('badge_default');
+
+    const slotsHTML = this.save.getAllSlotSummaries().map((info) => {
+      const isActive = info.slot === activeSlot;
+      const meta = info.empty
+        ? t('slot_empty')
+        : `${info.completed ? '👑 ' : ''}Arc ${info.arcNum} • ${info.stickers}/35`;
+      return `
+        <button class="slot-pill ${isActive ? 'is-active' : ''}" data-slot="${info.slot}" type="button">
+          <strong>${t('slot_label')} ${info.slot}</strong>
+          <span>${meta}</span>
+        </button>
+      `;
+    }).join('');
+
+    const portraitsHTML = CHARACTERS.map((c) => {
+      const nm = getCharacterName(c.id);
+      return `
+        <button class="title-cast-avatar title-cast-btn" type="button" title="${nm} — ${t('btn_personalize')}">
+          <img src="${getPortraitDataURL(c.id, 'senang', 96)}" alt="${nm}" />
+        </button>
+      `;
+    }).join('');
+
+    const showInstall = !this._isStandalonePWA();
 
     this.overlayRoot.innerHTML = `
       <div class="overlay-screen title-backdrop">
         <div class="title-card">
-          <div class="title-badge ${saved?.sagaCompleted ? 'is-gold-badge' : ''}">${titleBadgeText}</div>
+          <div class="title-top-bar">
+            <div class="title-badge ${sagaDone ? 'is-gold-badge' : ''}">${titleBadgeText}</div>
+            <div class="lang-toggle" role="group" aria-label="Language">
+              <button class="lang-btn ${lang === 'id' ? 'is-active' : ''}" data-lang="id" type="button">🇮🇩 ID</button>
+              <button class="lang-btn ${lang === 'en' ? 'is-active' : ''}" data-lang="en" type="button">🇬🇧 EN</button>
+            </div>
+          </div>
           <h1 class="title-heading">The Enchanted Wilds</h1>
-          <p class="title-sub">Petualangan Lengkap 8 Wilayah • 5 Penjaga Cilik</p>
+          <p class="title-sub">${t('title_sub')}</p>
           <div class="title-cast">${portraitsHTML}</div>
+          <div class="slot-bar">${slotsHTML}</div>
           <div class="title-actions">
-            ${hasSave ? `<button id="btn-continue" class="sb-btn sb-btn-primary" type="button">▶ Lanjutkan${savedArcLabel}</button>` : ''}
-            <button id="btn-new" class="sb-btn ${hasSave ? 'sb-btn-sage' : 'sb-btn-primary'}" type="button">✨ Mulai Petualangan</button>
-            <button id="btn-title-camp" class="sb-btn" type="button">⛺ Kemah Penjaga</button>
-            <button id="btn-title-journal" class="sb-btn" type="button">🗺️ Jurnal & Peta</button>
+            ${hasSave ? `<button id="btn-continue" class="sb-btn sb-btn-primary" type="button">${t('btn_continue')}${savedArcLabel}</button>` : ''}
+            <button id="btn-new" class="sb-btn ${hasSave ? 'sb-btn-sage' : 'sb-btn-primary'}" type="button">${t('btn_new')}</button>
+            <button id="btn-title-camp" class="sb-btn" type="button">${t('btn_camp')}</button>
+            <button id="btn-title-journal" class="sb-btn" type="button">${t('btn_journal')}</button>
+            <button id="btn-title-personalize" class="sb-btn" type="button">${t('btn_personalize')}</button>
+            ${sagaDone ? `<button id="btn-title-cert" class="sb-btn sb-btn-primary" type="button">${t('btn_cert')}</button>` : ''}
+            ${showInstall ? `<button id="btn-title-install" class="sb-btn sb-btn-sage" type="button">${t('btn_install')}</button>` : ''}
           </div>
           <div class="volume-row">
             <label class="volume-control">
-              🎵 Musik
+              ${t('music')}
               <input id="title-bgm" type="range" min="0" max="1" step="0.05" value="${this.audio.bgmVolume}" />
             </label>
             <label class="volume-control">
-              🔔 Efek
+              ${t('sfx')}
               <input id="title-sfx" type="range" min="0" max="1" step="0.05" value="${this.audio.sfxVolume}" />
             </label>
           </div>
         </div>
       </div>
     `;
+
+    this.overlayRoot.querySelectorAll('.lang-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        this.audio.unlock(); this.audio.playSFX('button');
+        this.engine.setLanguage(btn.dataset.lang);
+        this.openTitle();
+      });
+    });
+
+    this.overlayRoot.querySelectorAll('.slot-pill').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const s = Number(btn.dataset.slot);
+        if (s === activeSlot) return;
+        this.audio.unlock(); this.audio.playSFX('switch');
+        this.engine.switchProfileSlot(s);
+        this.openTitle();
+      });
+    });
+
+    this.overlayRoot.querySelectorAll('.title-cast-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        this.audio.unlock(); this.audio.playSFX('button');
+        this.openPersonalize('TITLE');
+      });
+    });
+
+    this.overlayRoot.querySelector('#btn-title-personalize').addEventListener('click', () => {
+      this.audio.unlock(); this.audio.playSFX('button');
+      this.openPersonalize('TITLE');
+    });
+
+    this.overlayRoot.querySelector('#btn-title-cert')?.addEventListener('click', () => {
+      this.audio.unlock(); this.audio.playSFX('shutter');
+      if (downloadCertificatePNG({
+        accessory: this.engine.equippedAccessory,
+        completedDate: this.engine.completedAt,
+        lang: getLang()
+      })) {
+        this.showToast(t('cert_downloaded'), true);
+      }
+    });
+
+    this.overlayRoot.querySelector('#btn-title-install')?.addEventListener('click', async () => {
+      this.audio.unlock(); this.audio.playSFX('button');
+      if (this.deferredInstallPrompt) {
+        try {
+          this.deferredInstallPrompt.prompt();
+          await this.deferredInstallPrompt.userChoice;
+          this.deferredInstallPrompt = null;
+        } catch {
+          this.openPWAGuide();
+        }
+      } else {
+        this.openPWAGuide();
+      }
+    });
 
     this.overlayRoot.querySelector('#btn-continue')?.addEventListener('click', () => {
       this.audio.unlock(); this.audio.playSFX('button');
@@ -555,6 +689,137 @@ export class TouchControls {
       this.openJournal('TITLE', 'map');
     });
     this._bindVolumeSliders('#title-bgm', '#title-sfx');
+  }
+
+  openPWAGuide() {
+    this.overlayRoot.innerHTML = `
+      <div class="overlay-screen">
+        <div class="modal-card pwa-guide-card">
+          <h2 class="modal-title">${t('pwa_title')}</h2>
+          <div class="pwa-guide-steps">
+            <p>${t('pwa_ios_1')}</p>
+            <p>${t('pwa_ios_2')}</p>
+          </div>
+          <div class="modal-actions">
+            <button id="btn-pwa-ok" class="sb-btn sb-btn-primary" type="button">${t('pwa_ok')}</button>
+          </div>
+        </div>
+      </div>
+    `;
+    this.overlayRoot.querySelector('#btn-pwa-ok').addEventListener('click', () => {
+      this.audio.playSFX('button');
+      this.openTitle();
+    });
+  }
+
+  openPersonalize(returnMode = 'TITLE') {
+    const draftNames = {};
+    const draftOutfits = {};
+    CHARACTERS.forEach((c) => {
+      draftNames[c.id] = getCharacterName(c.id);
+      draftOutfits[c.id] = this.engine.outfitColors?.[c.id] || 'default';
+    });
+
+    const rowsHTML = CHARACTERS.map((c) => {
+      const pals = OUTFIT_PALETTES[c.id] || [];
+      const swatches = pals.map((p) => `
+        <button class="swatch-btn ${draftOutfits[c.id] === p.id ? 'is-active' : ''}" data-char="${c.id}" data-pal="${p.id}" type="button" style="background:${p.swatch}" title="${getLang() === 'en' ? p.nameEn : p.nameId}"></button>
+      `).join('');
+      return `
+        <div class="personalize-row" data-char="${c.id}">
+          <img class="pers-avatar" data-avatar="${c.id}" src="${getPortraitDataURL(c.id, 'senang', 96, this.engine.equippedAccessory, draftOutfits[c.id])}" alt="${draftNames[c.id]}" />
+          <div class="pers-fields">
+            <input class="pers-name-input" data-name="${c.id}" type="text" maxlength="12" value="${draftNames[c.id]}" placeholder="${DEFAULT_NAMES[c.id]}" aria-label="${c.name}" />
+            <div class="swatch-row">${swatches}</div>
+          </div>
+        </div>
+      `;
+    }).join('');
+
+    this.overlayRoot.innerHTML = `
+      <div class="overlay-screen">
+        <div class="modal-card personalize-card">
+          <h2 class="modal-title">${t('personalize_title')}</h2>
+          <p class="modal-subtitle">${t('personalize_sub')}</p>
+          <div class="personalize-grid">${rowsHTML}</div>
+          <div class="modal-actions">
+            <button id="btn-pers-save" class="sb-btn sb-btn-primary" type="button">${t('btn_save')}</button>
+            <button id="btn-pers-reset" class="sb-btn" type="button">${t('btn_reset_names')}</button>
+            <button id="btn-pers-back" class="sb-btn" type="button">${t('btn_back')}</button>
+          </div>
+        </div>
+      </div>
+    `;
+
+    this.overlayRoot.querySelectorAll('.swatch-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const cid = btn.dataset.char;
+        const pid = btn.dataset.pal;
+        draftOutfits[cid] = pid;
+        this.audio.playSFX('button');
+        this.overlayRoot.querySelectorAll(`.swatch-btn[data-char="${cid}"]`).forEach((b) => {
+          b.classList.toggle('is-active', b === btn);
+        });
+        const img = this.overlayRoot.querySelector(`.pers-avatar[data-avatar="${cid}"]`);
+        if (img) img.src = getPortraitDataURL(cid, 'senang', 96, this.engine.equippedAccessory, pid);
+      });
+    });
+
+    this.overlayRoot.querySelector('#btn-pers-reset').addEventListener('click', () => {
+      this.audio.playSFX('button');
+      CHARACTERS.forEach((c) => {
+        draftNames[c.id] = DEFAULT_NAMES[c.id];
+        const inp = this.overlayRoot.querySelector(`.pers-name-input[data-name="${c.id}"]`);
+        if (inp) inp.value = DEFAULT_NAMES[c.id];
+      });
+    });
+
+    const goBack = () => {
+      if (returnMode === 'TITLE') this.openTitle();
+      else if (returnMode === 'PAUSE') this.openPause();
+      else if (returnMode === 'WARDROBE') this.openJournal('PLAYING', 'wardrobe');
+      else if (returnMode === 'CAMP_WARDROBE') this.openJournal('CAMP', 'wardrobe');
+      else { this.closeOverlay(); this.engine.setMode('PLAYING'); }
+    };
+
+    this.overlayRoot.querySelector('#btn-pers-save').addEventListener('click', () => {
+      CHARACTERS.forEach((c) => {
+        const inp = this.overlayRoot.querySelector(`.pers-name-input[data-name="${c.id}"]`);
+        draftNames[c.id] = inp ? inp.value : DEFAULT_NAMES[c.id];
+      });
+      this.engine.updatePersonalization({ customNames: draftNames, outfitColors: draftOutfits });
+      goBack();
+    });
+
+    this.overlayRoot.querySelector('#btn-pers-back').addEventListener('click', () => {
+      this.audio.playSFX('button');
+      goBack();
+    });
+  }
+
+  openBedtimeOverlay() {
+    this.overlayRoot.innerHTML = `
+      <div class="overlay-screen">
+        <div class="modal-card bedtime-card">
+          <img class="bedtime-pip" src="${getPortraitDataURL('pip', 'senang', 140)}" alt="Pip" />
+          <div class="bedtime-zzz">Zzz...</div>
+          <h2 class="modal-title">${t('bedtime_title')}</h2>
+          <p class="modal-subtitle">${t('bedtime_msg')}</p>
+          <div class="modal-actions">
+            <button id="btn-bed-title" class="sb-btn sb-btn-primary" type="button">${t('btn_title')}</button>
+            <button id="btn-bed-extend" class="sb-btn sb-btn-sage" type="button">${t('bedtime_extend')}</button>
+          </div>
+        </div>
+      </div>
+    `;
+    this.overlayRoot.querySelector('#btn-bed-title').addEventListener('click', () => {
+      this.audio.playSFX('button');
+      this.openTitle();
+    });
+    this.overlayRoot.querySelector('#btn-bed-extend').addEventListener('click', () => {
+      this.closeOverlay();
+      this.engine.extendBedtime(15);
+    });
   }
 
   openPrologue(slideIndex = 0) {
@@ -633,20 +898,22 @@ export class TouchControls {
       if (this.ttsState.activeArcId !== entry.arcId) return;
       if (idx >= paras.length) {
         this._stopTTS();
-        this.showToast('📚 Selesai membacakan cerita!', true);
+        this.showToast(t('tts_done'), true);
         return;
       }
       this.ttsState.paraIdx = idx;
       cardEl.querySelectorAll('.story-para').forEach((el) => {
         el.classList.toggle('is-reading', Number(el.dataset.pidx) === idx);
       });
-      if (statusEl) statusEl.textContent = `🔊 Membacakan paragraf ${idx + 1} dari ${paras.length}...`;
+      if (statusEl) statusEl.textContent = t('tts_reading', { i: idx + 1, total: paras.length });
 
+      const langCode = getLang() === 'en' ? 'en-US' : 'id-ID';
       const utt = new SpeechSynthesisUtterance(paras[idx]);
-      utt.lang = 'id-ID';
+      utt.lang = langCode;
       utt.rate = 0.9;
       utt.pitch = 1.04;
-      if (idVoice) utt.voice = idVoice;
+      const matchedVoice = voices.find((v) => v.lang && v.lang.toLowerCase().startsWith(getLang()));
+      if (matchedVoice) utt.voice = matchedVoice;
       utt.onend = () => {
         if (this.ttsState.activeArcId === entry.arcId && !this.ttsState.paused) {
           speakIdx(idx + 1);
@@ -711,9 +978,9 @@ export class TouchControls {
             return `
               <div class="sketch-slot ${unlocked ? 'is-unlocked' : ''}">
                 <img class="sketch-art" src="${getSketchDataURL(sk.id, unlocked, 260, 145)}" alt="${sk.title}" />
-                <div class="sticker-name">${sk.icon} ${unlocked ? sk.title : 'Sketsa Terkunci'}</div>
-                <div class="sketch-meta">${unlocked ? `Oleh ${sk.artist} • ${sk.location}` : sk.hint}</div>
-                ${unlocked ? `<div class="sticker-desc">${sk.loreText}</div>` : ''}
+                <div class="sticker-name">${sk.icon} ${unlocked ? sk.title : (getLang() === 'en' ? 'Locked Sketch' : 'Sketsa Terkunci')}</div>
+                <div class="sketch-meta">${unlocked ? `${getLang() === 'en' ? 'By' : 'Oleh'} ${replaceCharacterNames(sk.artist)} • ${sk.location}` : replaceCharacterNames(sk.hint)}</div>
+                ${unlocked ? `<div class="sticker-desc">${replaceCharacterNames(sk.loreText)}</div><button class="sb-btn sb-btn-primary sketch-color-btn" data-sketch="${sk.id}" type="button" style="margin-top:6px;padding:4px 12px;font-size:11px;">${t('btn_color_sketch')}</button>` : ''}
               </div>
             `;
           }).join('')}
@@ -722,7 +989,8 @@ export class TouchControls {
     } else if (activeTab === 'storybook') {
       bodyHTML = `
         <div class="storybook-list">
-          ${STORYBOOK_ENTRIES.map((entry) => {
+          ${STORYBOOK_ENTRIES.map((rawEntry) => {
+            const entry = getLocalizedStoryEntry(rawEntry, getLang());
             const unlocked = completedArcIds.includes(entry.arcId);
             if (!unlocked) {
               return `
@@ -731,7 +999,7 @@ export class TouchControls {
                     <span class="arc-status">🔒 Arc ${entry.arcNum}</span>
                     <strong>${entry.title}</strong>
                   </div>
-                  <div class="sticker-desc">🔒 Selesaikan seluruh 9 tahap di Arc ${entry.arcNum} untuk membuka kisah bergambar ini!</div>
+                  <div class="sticker-desc">${t('story_locked', { n: entry.arcNum })}</div>
                 </div>
               `;
             }
@@ -744,9 +1012,9 @@ export class TouchControls {
                     <h3 class="storybook-title">${entry.title}</h3>
                     <div class="sketch-meta">${entry.subtitle}</div>
                     <div class="tts-controls">
-                      <button class="sb-btn sb-btn-primary tts-play-btn" data-arc="${entry.arcId}" type="button">🔊 Bacakan Cerita</button>
-                      <button class="sb-btn tts-pause-btn" data-arc="${entry.arcId}" type="button">⏸️ Jeda</button>
-                      <button class="sb-btn tts-stop-btn" type="button">⏹️ Berhenti</button>
+                      <button class="sb-btn sb-btn-primary tts-play-btn" data-arc="${entry.arcId}" type="button">${t('tts_play')}</button>
+                      <button class="sb-btn tts-pause-btn" data-arc="${entry.arcId}" type="button">${t('tts_pause')}</button>
+                      <button class="sb-btn tts-stop-btn" type="button">${t('tts_stop')}</button>
                     </div>
                     <div class="tts-status" aria-live="polite"></div>
                   </div>
@@ -760,21 +1028,27 @@ export class TouchControls {
         </div>
       `;
     } else if (activeTab === 'wardrobe') {
-      const previewRow = CHARACTERS.map((c) => `
-        <div class="wardrobe-avatar" title="${c.name}">
-          <img src="${getPortraitDataURL(c.id, 'senang', 96, equippedAcc)}" alt="${c.name}" />
-          <span>${c.name}</span>
-        </div>
-      `).join('');
+      const previewRow = CHARACTERS.map((c) => {
+        const nm = getCharacterName(c.id);
+        return `
+          <div class="wardrobe-avatar" title="${nm}">
+            <img src="${getPortraitDataURL(c.id, 'senang', 96, equippedAcc)}" alt="${nm}" />
+            <span>${nm}</span>
+          </div>
+        `;
+      }).join('');
 
       bodyHTML = `
-        <div class="wardrobe-preview">${previewRow}</div>
+        <div class="wardrobe-preview">
+          ${previewRow}
+          <button id="btn-wardrobe-personalize" class="sb-btn sb-btn-primary" type="button" style="padding:4px 12px;font-size:11px;align-self:center;">${t('btn_personalize')}</button>
+        </div>
         <div class="wardrobe-grid">
           <div class="wardrobe-card ${!equippedAcc ? 'is-equipped' : 'is-unlocked'}">
             <div class="wardrobe-icon">✨</div>
-            <div class="sticker-name">Tanpa Aksesori</div>
-            <div class="sticker-desc">Tampilan asli lima penjaga cilik.</div>
-            <button class="sb-btn ${!equippedAcc ? 'sb-btn-sage' : 'sb-btn-primary'} wardrobe-btn" data-acc="" type="button">${!equippedAcc ? 'Dipakai ✓' : 'Pakai'}</button>
+            <div class="sticker-name">${t('no_acc')}</div>
+            <div class="sticker-desc">${t('no_acc_desc')}</div>
+            <button class="sb-btn ${!equippedAcc ? 'sb-btn-sage' : 'sb-btn-primary'} wardrobe-btn" data-acc="" type="button">${!equippedAcc ? t('equipped') : t('equip')}</button>
           </div>
           ${ACCESSORIES.map((acc) => {
             const unlocked = unlockedAccIds.includes(acc.id);
@@ -782,10 +1056,10 @@ export class TouchControls {
             return `
               <div class="wardrobe-card ${active ? 'is-equipped' : unlocked ? 'is-unlocked' : 'is-locked'}">
                 <div class="wardrobe-icon">${unlocked ? acc.icon : '🔒'}</div>
-                <div class="sticker-name">${unlocked ? acc.name : 'Terkunci'}</div>
+                <div class="sticker-name">${unlocked ? acc.name : (getLang() === 'en' ? 'Locked' : 'Terkunci')}</div>
                 <div class="sticker-desc">${unlocked ? acc.desc : acc.unlockLabel}</div>
                 <button class="sb-btn ${active ? 'sb-btn-sage' : unlocked ? 'sb-btn-primary' : ''} wardrobe-btn" data-acc="${acc.id}" ${unlocked ? '' : 'data-locked="1"'} type="button">
-                  ${active ? 'Dipakai ✓' : unlocked ? 'Pakai' : '🔒 Terkunci'}
+                  ${active ? t('equipped') : unlocked ? t('equip') : t('locked_arc_btn')}
                 </button>
               </div>
             `;
@@ -794,26 +1068,28 @@ export class TouchControls {
       `;
     } else if (activeTab === 'voice') {
       const supported = this.voiceStudio?.isSupported();
+      const slot = this.save.getActiveSlot();
       bodyHTML = `
         <div class="voice-intro">
-          🎙️ Rekam suara reaksi singkat (maks. 4,5 detik) dari Mama, Papa, atau anak-anak untuk masing-masing karakter! Suara otomatis diputar saat <strong>Switch 1-Tap</strong> atau mulai berbicara di dialog.
+          <strong>[${t('slot_label')} ${slot}]</strong> ${t('voice_intro')}
           ${supported ? '' : '<div class="voice-warn">⚠️ Browser ini membatasi perekaman mikrofon, namun kamu tetap bisa memakai SFX bawaan.</div>'}
         </div>
         <div class="voice-grid">
           ${CHARACTERS.map((c) => {
+            const nm = getCharacterName(c.id);
             const hasV = this.voiceStudio?.hasVoice(c.id);
             const meta = this.voiceStudio?.getMeta(c.id);
             return `
               <div class="voice-row" data-char="${c.id}">
-                <img class="voice-avatar" src="${getPortraitDataURL(c.id, 'senang', 84)}" alt="${c.name}" />
+                <img class="voice-avatar" src="${getPortraitDataURL(c.id, 'senang', 84)}" alt="${nm}" />
                 <div class="voice-meta">
-                  <strong>${c.name}</strong>
-                  <span class="voice-status">${hasV ? `✅ Suara Keluarga (${meta?.duration || '?'}s)` : '🔔 SFX Bawaan'}</span>
+                  <strong>${nm}</strong>
+                  <span class="voice-status">${hasV ? t('voice_saved', { d: meta?.duration || '?' }) : t('voice_default')}</span>
                 </div>
                 <div class="voice-actions">
-                  <button class="sb-btn sb-btn-coral voice-rec-btn" data-char="${c.id}" type="button">🔴 Rekam</button>
-                  <button class="sb-btn voice-play-btn" data-char="${c.id}" ${hasV ? '' : 'disabled'} type="button">▶️ Putar</button>
-                  <button class="sb-btn voice-del-btn" data-char="${c.id}" ${hasV ? '' : 'disabled'} type="button">🗑️ Hapus</button>
+                  <button class="sb-btn sb-btn-coral voice-rec-btn" data-char="${c.id}" type="button">${t('voice_rec')}</button>
+                  <button class="sb-btn voice-play-btn" data-char="${c.id}" ${hasV ? '' : 'disabled'} type="button">${t('voice_play')}</button>
+                  <button class="sb-btn voice-del-btn" data-char="${c.id}" ${hasV ? '' : 'disabled'} type="button">${t('voice_del')}</button>
                 </div>
               </div>
             `;
@@ -824,8 +1100,11 @@ export class TouchControls {
       bodyHTML = `
         <div class="worldmap-wrap">
           <div class="map-toolbar">
-            <span class="map-hint">🔒 Wilayah terbuka berurutan — selesaikan Arc sebelumnya untuk membuka Arc baru!</span>
-            <button id="btn-map-camp" class="sb-btn sb-btn-sage" type="button" style="padding:5px 14px;font-size:12px;">⛺ Kemah Penjaga</button>
+            <span class="map-hint">${t('map_hint')}</span>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;">
+              ${this.engine.sagaCompleted ? `<button id="btn-map-cert" class="sb-btn sb-btn-primary" type="button" style="padding:5px 14px;font-size:12px;">${t('btn_cert')}</button>` : ''}
+              <button id="btn-map-camp" class="sb-btn sb-btn-sage" type="button" style="padding:5px 14px;font-size:12px;">${t('btn_camp')}</button>
+            </div>
           </div>
           <img class="worldmap-img" src="${getWorldMapDataURL(currentArcNum, 680, 310, unlockedArcNums, completedArcNums)}" alt="Peta 8 Wilayah The Enchanted Wilds" />
           <div class="arc-list">
@@ -837,12 +1116,12 @@ export class TouchControls {
                   <div class="arc-card-head">
                     <span class="arc-num" style="background:${unlocked ? a.color : '#9A8F85'}">${unlocked ? a.arcNum : '🔒'}</span>
                     <strong>${a.region}</strong>
-                    <span class="arc-status">${completed ? '★ Selesai' : unlocked ? 'Terbuka' : '🔒 Terkunci'}</span>
+                    <span class="arc-status">${completed ? '★ Selesai' : unlocked ? (getLang() === 'en' ? 'Open' : 'Terbuka') : t('locked_arc_btn')}</span>
                   </div>
                   <div class="arc-card-title">${a.title}</div>
-                  <div class="arc-card-desc">${unlocked ? a.summary : `Selesaikan Arc ${a.arcNum - 1} untuk membuka wilayah ini.`}</div>
+                  <div class="arc-card-desc">${unlocked ? replaceCharacterNames(a.summary) : (getLang() === 'en' ? `Complete Arc ${a.arcNum - 1} to unlock.` : `Selesaikan Arc ${a.arcNum - 1} untuk membuka wilayah ini.`)}</div>
                   <button class="sb-btn ${unlocked ? 'sb-btn-primary' : ''} arc-play-btn" data-arc="${a.id}" data-arc-num="${a.arcNum}" data-locked="${unlocked ? '0' : '1'}" type="button" style="margin-top:6px;padding:4px 12px;font-size:11px;">
-                    ${completed ? `🔄 Main Ulang Arc ${a.arcNum}` : unlocked ? `▶ Mainkan Arc ${a.arcNum}` : '🔒 Terkunci'}
+                    ${completed ? t('replay_arc_btn', { n: a.arcNum }) : unlocked ? t('play_arc_btn', { n: a.arcNum }) : t('locked_arc_btn')}
                   </button>
                 </div>
               `;
@@ -856,21 +1135,53 @@ export class TouchControls {
       <div class="overlay-screen">
         <div class="scrapbook-card">
           <div class="scrapbook-header">
-            <h2>📖 Buku Jurnal</h2>
+            <h2>${t('journal_title')}</h2>
             <div class="journal-tabs">
-              <button class="jtab ${activeTab === 'stickers' ? 'is-active' : ''}" data-tab="stickers" type="button">📖 Stiker (${stickerSet.size}/${allStickers.length})</button>
-              <button class="jtab ${activeTab === 'sketches' ? 'is-active' : ''}" data-tab="sketches" type="button">🎨 Sketsa (${sketchSet.size}/${SKETCHES.length})</button>
-              <button class="jtab ${activeTab === 'storybook' ? 'is-active' : ''}" data-tab="storybook" type="button">📚 Dongeng</button>
-              <button class="jtab ${activeTab === 'wardrobe' ? 'is-active' : ''}" data-tab="wardrobe" type="button">👗 Aksesori</button>
-              <button class="jtab ${activeTab === 'voice' ? 'is-active' : ''}" data-tab="voice" type="button">🎙️ Suara</button>
-              <button class="jtab ${activeTab === 'map' ? 'is-active' : ''}" data-tab="map" type="button">🗺️ Peta</button>
+              <button class="jtab ${activeTab === 'stickers' ? 'is-active' : ''}" data-tab="stickers" type="button">${t('tab_stickers')} (${stickerSet.size}/${allStickers.length})</button>
+              <button class="jtab ${activeTab === 'sketches' ? 'is-active' : ''}" data-tab="sketches" type="button">${t('tab_sketches')} (${sketchSet.size}/${SKETCHES.length})</button>
+              <button class="jtab ${activeTab === 'storybook' ? 'is-active' : ''}" data-tab="storybook" type="button">${t('tab_storybook')}</button>
+              <button class="jtab ${activeTab === 'wardrobe' ? 'is-active' : ''}" data-tab="wardrobe" type="button">${t('tab_wardrobe')}</button>
+              <button class="jtab ${activeTab === 'voice' ? 'is-active' : ''}" data-tab="voice" type="button">${t('tab_voice')}</button>
+              <button class="jtab ${activeTab === 'map' ? 'is-active' : ''}" data-tab="map" type="button">${t('tab_map')}</button>
             </div>
-            <button id="btn-close-journal" class="sb-btn sb-btn-primary" type="button">Tutup</button>
+            <button id="btn-close-journal" class="sb-btn sb-btn-primary" type="button">${t('btn_close')}</button>
           </div>
           ${bodyHTML}
         </div>
       </div>
     `;
+
+    // Coloring book button on unlocked sketches
+    this.overlayRoot.querySelectorAll('.sketch-color-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const sk = SKETCHES.find((s) => s.id === btn.dataset.sketch);
+        if (!sk) return;
+        this.audio.playSFX('button');
+        new ColoringBook({
+          overlayRoot: this.overlayRoot,
+          audioManager: this.audio,
+          onToast: (m, g) => this.showToast(m, g),
+          sketch: sk,
+          onClose: () => this.openJournal(returnMode, 'sketches')
+        });
+      });
+    });
+
+    this.overlayRoot.querySelector('#btn-wardrobe-personalize')?.addEventListener('click', () => {
+      this.audio.playSFX('button');
+      this.openPersonalize(returnMode === 'CAMP' ? 'CAMP_WARDROBE' : 'WARDROBE');
+    });
+
+    this.overlayRoot.querySelector('#btn-map-cert')?.addEventListener('click', () => {
+      this.audio.playSFX('shutter');
+      if (downloadCertificatePNG({
+        accessory: this.engine.equippedAccessory,
+        completedDate: this.engine.completedAt,
+        lang: getLang()
+      })) {
+        this.showToast(t('cert_downloaded'), true);
+      }
+    });
 
     // Map tab handlers (Strict Sequential Arc Lock + Camp Hub button)
     this.overlayRoot.querySelector('#btn-map-camp')?.addEventListener('click', () => {
@@ -898,7 +1209,8 @@ export class TouchControls {
     // Storybook TTS handlers
     this.overlayRoot.querySelectorAll('.tts-play-btn').forEach((btn) => {
       btn.addEventListener('click', () => {
-        const entry = STORYBOOK_ENTRIES.find((e) => e.arcId === btn.dataset.arc);
+        const rawEntry = STORYBOOK_ENTRIES.find((e) => e.arcId === btn.dataset.arc);
+        const entry = rawEntry ? getLocalizedStoryEntry(rawEntry, getLang()) : null;
         const cardEl = btn.closest('.storybook-card');
         if (entry && cardEl) this._playStoryTTS(entry, cardEl);
       });
@@ -997,33 +1309,96 @@ export class TouchControls {
 
   openPause() {
     this.engine.setMode('PAUSED');
+    const lang = getLang();
+    const timer = this.engine.bedtimeMinutes || 0;
+    const magic = this.engine.magicTouchEnabled;
+    const slot = this.save.getActiveSlot();
     this.overlayRoot.innerHTML = `
       <div class="overlay-screen">
-        <div class="modal-card">
-          <h2 class="modal-title">⏸️ Istirahat Sejenak</h2>
-          <p class="modal-subtitle">Progres cerita, stiker, dan sketsa tersimpan otomatis!</p>
+        <div class="modal-card pause-card">
+          <h2 class="modal-title">${t('pause_title')} (${t('slot_label')} ${slot})</h2>
+          <p class="modal-subtitle">${t('pause_sub')}</p>
           <div class="volume-row">
-            <label class="volume-control">🎵 Musik <input id="pause-bgm" type="range" min="0" max="1" step="0.05" value="${this.audio.bgmVolume}" /></label>
-            <label class="volume-control">🔔 Efek <input id="pause-sfx" type="range" min="0" max="1" step="0.05" value="${this.audio.sfxVolume}" /></label>
+            <label class="volume-control">${t('music')} <input id="pause-bgm" type="range" min="0" max="1" step="0.05" value="${this.audio.bgmVolume}" /></label>
+            <label class="volume-control">${t('sfx')} <input id="pause-sfx" type="range" min="0" max="1" step="0.05" value="${this.audio.sfxVolume}" /></label>
           </div>
-          <div class="guide-grid">
-            <div class="guide-item">🕹️ Joystick / Ketuk Tanah / WASD: Jalan</div>
-            <div class="guide-item">👧 Ketuk Potret / 1–5: Ganti Karakter</div>
-            <div class="guide-item">✨ Tombol Kanan / Spasi: Kekuatan</div>
-            <div class="guide-item">🎨 Aksi / E / Enter: Bicara & Sketsa</div>
+          <div class="settings-group">
+            <div class="setting-row">
+              <span>${t('lang_label')}</span>
+              <div class="lang-toggle">
+                <button class="lang-btn ${lang === 'id' ? 'is-active' : ''}" data-lang="id" type="button">🇮🇩 ID</button>
+                <button class="lang-btn ${lang === 'en' ? 'is-active' : ''}" data-lang="en" type="button">🇬🇧 EN</button>
+              </div>
+            </div>
+            <div class="setting-row">
+              <span>${t('timer_label')}</span>
+              <div class="timer-pills">
+                <button class="toggle-chip ${timer === 0 ? 'is-active' : ''}" data-timer="0" type="button">${t('timer_off')}</button>
+                <button class="toggle-chip ${timer === 15 ? 'is-active' : ''}" data-timer="15" type="button">15m</button>
+                <button class="toggle-chip ${timer === 30 ? 'is-active' : ''}" data-timer="30" type="button">30m</button>
+              </div>
+            </div>
+            <div class="setting-row">
+              <span>${t('magic_touch_label')}</span>
+              <button id="btn-toggle-magic" class="toggle-chip ${magic ? 'is-active' : ''}" type="button">${magic ? t('on') : t('off')}</button>
+            </div>
           </div>
           <div class="modal-actions">
-            <button id="btn-resume" class="sb-btn sb-btn-primary" type="button">▶ Lanjut Main</button>
-            <button id="btn-pause-journal" class="sb-btn sb-btn-sage" type="button">📖 Buku Jurnal</button>
-            <button id="btn-pause-voice" class="sb-btn" type="button">🎙️ Studio Suara</button>
-            <button id="btn-pause-camp" class="sb-btn" type="button">⛺ Kemah Penjaga</button>
-            <button id="btn-to-title" class="sb-btn" type="button">🏠 Layar Judul</button>
-            <button id="btn-reset" class="sb-btn sb-btn-coral" type="button">🔄 Reset Progres</button>
+            <button id="btn-resume" class="sb-btn sb-btn-primary" type="button">${t('btn_resume')}</button>
+            <button id="btn-pause-personalize" class="sb-btn" type="button">${t('btn_personalize')}</button>
+            <button id="btn-pause-journal" class="sb-btn sb-btn-sage" type="button">${t('journal_title')}</button>
+            <button id="btn-pause-voice" class="sb-btn" type="button">${t('btn_studio')}</button>
+            <button id="btn-pause-camp" class="sb-btn" type="button">${t('btn_camp')}</button>
+            <button id="btn-export-json" class="sb-btn" type="button">${t('btn_export')}</button>
+            <button id="btn-import-json" class="sb-btn" type="button">${t('btn_import')}</button>
+            <input id="import-file-input" type="file" accept=".json,application/json" style="display:none;" />
+            <button id="btn-to-title" class="sb-btn" type="button">${t('btn_title')}</button>
+            <button id="btn-reset" class="sb-btn sb-btn-coral" type="button">${t('btn_reset_slot')}</button>
           </div>
         </div>
       </div>
     `;
     this._bindVolumeSliders('#pause-bgm', '#pause-sfx');
+    this.overlayRoot.querySelectorAll('.lang-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        this.audio.playSFX('button');
+        this.engine.setLanguage(btn.dataset.lang);
+        this.openPause();
+      });
+    });
+    this.overlayRoot.querySelectorAll('[data-timer]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        this.audio.playSFX('button');
+        this.engine.setBedtimeTimer(Number(btn.dataset.timer));
+        this.openPause();
+      });
+    });
+    this.overlayRoot.querySelector('#btn-toggle-magic').addEventListener('click', () => {
+      this.audio.playSFX('magic_touch');
+      this.engine.setMagicTouch(!this.engine.magicTouchEnabled);
+      this.openPause();
+    });
+    this.overlayRoot.querySelector('#btn-pause-personalize').addEventListener('click', () => {
+      this.audio.playSFX('button'); this.openPersonalize('PAUSE');
+    });
+    this.overlayRoot.querySelector('#btn-export-json').addEventListener('click', () => {
+      this.engine.exportProgressJSON();
+    });
+    const fileInput = this.overlayRoot.querySelector('#import-file-input');
+    this.overlayRoot.querySelector('#btn-import-json').addEventListener('click', () => {
+      fileInput?.click();
+    });
+    fileInput?.addEventListener('change', (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        if (this.engine.importProgressJSON(String(reader.result || ''))) {
+          this.openPause();
+        }
+      };
+      reader.readAsText(file);
+    });
     this.overlayRoot.querySelector('#btn-resume').addEventListener('click', () => {
       this.audio.playSFX('button'); this.closeOverlay(); this.engine.setMode('PLAYING');
     });
@@ -1041,10 +1416,10 @@ export class TouchControls {
     });
     this.overlayRoot.querySelector('#btn-reset').addEventListener('click', () => {
       this.audio.playSFX('button');
-      if (window.confirm('Yakin ingin mereset semua progres? Hanya Arc 1 yang akan terbuka kembali.')) {
-        this.save.clearProgress();
+      if (window.confirm(t('confirm_reset', { slot }))) {
+        this.save.clearProgress(slot);
         this.engine._hydrateProgressionFromSave(null);
-        this.refreshSwitchPortraits();
+        this.refreshPersonalizationUI();
         this.closeOverlay();
         this.openTitle();
       }
@@ -1057,44 +1432,57 @@ export class TouchControls {
       const allStickers = this.engine.getAllStickers();
       const stickerCount = this.engine.stickers.length;
       const sketchCount = this.engine.sketches.length;
-      const portraitsHTML = CHARACTERS.map((c) => `
-        <div class="title-cast-avatar finale-avatar" title="${c.name} (${c.age} th) — ${c.roleId}">
-          <img src="${getPortraitDataURL(c.id, 'senang', 96)}" alt="${c.name}" />
-        </div>
-      `).join('');
+      const portraitsHTML = CHARACTERS.map((c) => {
+        const nm = getCharacterName(c.id);
+        return `
+          <div class="title-cast-avatar finale-avatar" title="${nm}">
+            <img src="${getPortraitDataURL(c.id, 'senang', 96)}" alt="${nm}" />
+          </div>
+        `;
+      }).join('');
 
       this.overlayRoot.innerHTML = `
         <div class="overlay-screen finale-backdrop">
           <div class="modal-card finale-card">
             <div class="title-badge is-gold-badge">👑 Tamat • The Five Guardians</div>
-            <h2 class="modal-title finale-title">The Enchanted Wilds Pulih!</h2>
+            <h2 class="modal-title finale-title">${t('finale_title')}</h2>
             <div class="title-cast finale-cast">${portraitsHTML}</div>
             <p class="modal-subtitle finale-story">
-              Shadow King kini pulih sebagai <strong>Penjaga Pertama</strong> dan menobatkan Aisy, Salma, Mikayla, Fatima, dan Kana sebagai <strong>The Five Guardians of the Enchanted Wilds</strong>.<br />
-              Melalui Pintu Pohon Raksasa, kelimanya pulang membawa kenangan hangat & persahabatan abadi... namun liontin Kana kembali berkilau pelan!
+              ${replaceCharacterNames('Shadow King kini pulih sebagai <strong>Penjaga Pertama</strong> dan menobatkan Aisy, Salma, Mikayla, Fatima, dan Kana sebagai <strong>The Five Guardians of the Enchanted Wilds</strong>.')}<br />
+              ${replaceCharacterNames('Melalui Pintu Pohon Raksasa, kelimanya pulang membawa kenangan hangat & persahabatan abadi... namun liontin Kana kembali berkilau pelan!')}
             </p>
             <div class="finale-stats">
-              <span>📖 Stiker ${stickerCount}/${allStickers.length}</span>
-              <span>🎨 Sketsa ${sketchCount}/${SKETCHES.length}</span>
+              <span>📖 ${t('slot_stickers')} ${stickerCount}/${allStickers.length}</span>
+              <span>🎨 ${t('sketch_label')} ${sketchCount}/${SKETCHES.length}</span>
               <span>🗺️ 8/8 Arc</span>
               <span>✨ 5 Pusaka Emas</span>
             </div>
             <div class="finale-tbc">
-              “Petualangan kalian belum berakhir...”<br />
+              ${t('finale_tbc')}<br />
               <strong>— TO BE CONTINUED —</strong>
             </div>
-            <div class="finale-credits">
-              Terima kasih telah menemani Aisy, Salma, Mikayla, Fatima, dan Kana menjaga cahaya hutan!
-            </div>
+            <div class="finale-credits">${t('finale_credits')}</div>
             <div class="modal-actions finale-actions">
-              <button id="btn-end-map" class="sb-btn sb-btn-primary" type="button">🗺️ Pilih Ulang Arc</button>
-              <button id="btn-end-journal" class="sb-btn sb-btn-sage" type="button">📖 Buku Jurnal</button>
-              <button id="btn-end-explore" class="sb-btn" type="button">✨ Jelajahi Ruang Cahaya</button>
-              <button id="btn-end-title" class="sb-btn" type="button">🏠 Layar Judul</button>
+              <button id="btn-end-cert" class="sb-btn sb-btn-primary" type="button">${t('btn_cert')}</button>
+              <button id="btn-end-map" class="sb-btn sb-btn-sage" type="button">🗺️ Pilih Ulang Arc</button>
+              <button id="btn-end-journal" class="sb-btn" type="button">${t('journal_title')}</button>
+              <button id="btn-end-explore" class="sb-btn" type="button">✨ Jelajahi</button>
+              <button id="btn-end-title" class="sb-btn" type="button">${t('btn_title')}</button>
             </div>
           </div>
         </div>
       `;
+
+      this.overlayRoot.querySelector('#btn-end-cert').addEventListener('click', () => {
+        this.audio.playSFX('shutter');
+        if (downloadCertificatePNG({
+          accessory: this.engine.equippedAccessory,
+          completedDate: this.engine.completedAt,
+          lang: getLang()
+        })) {
+          this.showToast(t('cert_downloaded'), true);
+        }
+      });
 
       this.overlayRoot.querySelector('#btn-end-map').addEventListener('click', () => {
         this.audio.playSFX('button'); this.openJournal('PLAYING', 'map');

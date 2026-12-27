@@ -4,15 +4,31 @@
 // Uniform skin palette across ALL 5 sisters: #FCE0C5, shadow #F3C6A5, blush #F7B2AD, outline #3E2C27.
 
 import { CHARACTER_MAP, SKIN_PALETTE } from '../data/characters.js';
+import { OUTFIT_PALETTES } from '../data/customization.js';
 
 const portraitCache = new Map();
 const stickerCache = new Map();
 const INK = SKIN_PALETTE.outline;
 let globalAccessory = null;
+let globalOutfitColors = {};
 
 export function setGlobalAccessory(accId) {
   globalAccessory = accId || null;
   portraitCache.clear();
+}
+
+export function setGlobalOutfitColors(map) {
+  globalOutfitColors = map && typeof map === 'object' ? { ...map } : {};
+  portraitCache.clear();
+}
+
+function getEffectiveMeta(charId, outfitOverride = undefined) {
+  const base = CHARACTER_MAP[charId];
+  if (!base) return null;
+  const palId = outfitOverride !== undefined ? outfitOverride : globalOutfitColors[charId];
+  if (!palId || palId === 'default') return base;
+  const pal = (OUTFIT_PALETTES[charId] || []).find((p) => p.id === palId);
+  return pal?.overrides ? { ...base, ...pal.overrides } : base;
 }
 
 function drawAccessoryBehind(ctx, accessory, dir, animTime, headY) {
@@ -287,7 +303,7 @@ function drawEyesAndMouth(ctx, dir, expression, yOffset, chubby = false, blink =
 }
 
 export function drawCharacter(ctx, charId, x, y, options = {}) {
-  const meta = CHARACTER_MAP[charId];
+  const meta = getEffectiveMeta(charId, options.outfitPalette);
   if (!meta) return;
 
   const {
@@ -1549,7 +1565,7 @@ export function drawNPC(ctx, type, x, y, animTime = 0, state = {}) {
   ctx.restore();
 }
 
-export function drawPortrait(ctx, speakerId, expression = 'senang', size = 128, accessoryOverride = undefined) {
+export function drawPortrait(ctx, speakerId, expression = 'senang', size = 128, accessoryOverride = undefined, outfitOverride = undefined) {
   ctx.save();
   ctx.clearRect(0, 0, size, size);
 
@@ -1573,7 +1589,7 @@ export function drawPortrait(ctx, speakerId, expression = 'senang', size = 128, 
     return;
   }
 
-  const meta = CHARACTER_MAP[speakerId];
+  const meta = getEffectiveMeta(speakerId, outfitOverride);
   const bg = ctx.createRadialGradient(size * 0.5, size * 0.4, size * 0.1, size * 0.5, size * 0.5, size * 0.55);
   if (meta) {
     bg.addColorStop(0, '#FFFDF7');
@@ -1597,7 +1613,8 @@ export function drawPortrait(ctx, speakerId, expression = 'senang', size = 128, 
       animTime: 0,
       hasGear: false,
       expression,
-      accessory: accessoryOverride !== undefined ? accessoryOverride : globalAccessory
+      accessory: accessoryOverride !== undefined ? accessoryOverride : globalAccessory,
+      outfitPalette: outfitOverride
     });
   } else {
     const npcMap = {
@@ -1646,15 +1663,16 @@ export function drawPortrait(ctx, speakerId, expression = 'senang', size = 128, 
   ctx.restore();
 }
 
-export function getPortraitDataURL(speakerId, expression = 'senang', size = 128, accessoryOverride = undefined) {
+export function getPortraitDataURL(speakerId, expression = 'senang', size = 128, accessoryOverride = undefined, outfitOverride = undefined) {
   const acc = accessoryOverride !== undefined ? accessoryOverride : globalAccessory;
-  const key = `${speakerId}_${expression}_${size}_${acc || 'none'}`;
+  const palId = outfitOverride !== undefined ? outfitOverride : (globalOutfitColors[speakerId] || 'default');
+  const key = `${speakerId}_${expression}_${size}_${acc || 'none'}_${palId}`;
   if (portraitCache.has(key)) return portraitCache.get(key);
   const canvas = document.createElement('canvas');
   canvas.width = size;
   canvas.height = size;
   const ctx = canvas.getContext('2d');
-  drawPortrait(ctx, speakerId, expression, size, acc);
+  drawPortrait(ctx, speakerId, expression, size, acc, palId);
   const url = canvas.toDataURL('image/png');
   portraitCache.set(key, url);
   return url;

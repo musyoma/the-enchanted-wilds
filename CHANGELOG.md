@@ -4,6 +4,20 @@ Semua perubahan penting pada proyek **The Enchanted Wilds** dicatat di dokumen i
 
 ---
 
+## [2.2.0] — Ultimate Family Edition
+
+### Fitur Personalisasi & Keluarga Baru
+- **3 Slot Profil Keluarga & Backup JSON (`SaveManager.js`, `VoiceStudio.js`, `TouchControls.js`):** Mendukung **Slot 1, Slot 2, Slot 3** independen di Layar Judul (migrasi otomatis *save* v2.1 ke Slot 1) dengan pemisahan rekaman suara *IndexedDB* per slot, serta tombol **Ekspor (.json)** dan **Impor (.json)** di menu Pengaturan.
+- **Ubah Nama & 4 Palet Warna Pastel 5 Penjaga (`src/data/customization.js`, `CharacterArt.js`, `DialogueSystem.js`, `TouchControls.js`):** Modal **Personalisasi 5 Penjaga** (diakses dari Layar Judul, Lemari Aksesori, & Pause) untuk mengganti nama (maks. 12 huruf + *Reset ke Nama Asli*) yang tersinkron di seluruh game, serta 4 pilihan warna baju/kerudung pastel per karakter (tetap menjaga kulit `#FCE0C5` & outline `#3E2C27`).
+- **Sertifikat Penjaga Cilik PNG (`src/engine/CertificateArt.js`):** Setelah menamatkan Arc 8 (tersedia di Layar Ending, Layar Judul, & Peta), pemain dapat mengunduh sertifikat emas `1200×840` PNG berisi 5 nama kustom, potret sesuai warna baju & aksesori aktif, dan tanggal tamat.
+- **Bedtime Timer Ramah Orang Tua (`GameEngine.js`, `TouchControls.js`):** Pilihan timer `Mati` / `15 Menit` / `30 Menit` dengan indikator waktu kecil di sudut HUD; otomatis *Auto-Save* & menampilkan layar istirahat lembut bersama kelinci Pip saat waktu habis (plus opsi `+15 Menit`).
+- **Sentuh Ajaib / Mode Balita 1–3 Tahun (`Renderer.js`, `AudioManager.js`, `GameEngine.js`):** Toggle *Sentuh Ajaib* (default: Aktif) yang memunculkan letupan partikel pastel ceria + dentingan lembut `magic_touch` saat mengetuk area kosong kanvas tanpa mengganggu arah jalan.
+- **Buku Mewarnai dari Sketsa Jurnal (`src/ui/ColoringBook.js`):** Setiap sketsa terbuka di tab **`🎨 Sketsa`** memiliki tombol **Warnai** dengan 12 warna pastel, *Kuas* besar lembut, *Isi (tap-to-fill)*, *Undo*, *Reset*, dan unduhan PNG.
+- **Mode Bilingual `ID / EN` + TTS (`src/data/i18n.js`, `TouchControls.js`):** Sakelar bahasa `ID / EN` di Layar Judul & Pengaturan yang otomatis menyesuaikan label UI, **Buku Dongeng**, dan suara `speechSynthesis` (`id-ID` / `en-US`).
+- **Tombol "Pasang di HP" (Install PWA) (`src/main.js`, `TouchControls.js`):** Mendukung `beforeinstallprompt` untuk instalasi langsung di Android/Chrome, panduan 2 langkah di iOS/Safari, dan otomatis sembunyi saat sudah mode *standalone*.
+
+---
+
 ## [2.1.0] — Family Deluxe Edition
 
 ### Fitur Baru & Peningkatan Keluarga

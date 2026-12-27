@@ -17,7 +17,23 @@ export class VoiceStudio {
     this.tickTimer = null;
     this.currentAudio = null;
     this.maxSeconds = 4.5;
+    this.activeSlot = 1;
     this.initialized = false;
+  }
+
+  setSlot(slotNum) {
+    this.activeSlot = slotNum === 2 || slotNum === 3 ? slotNum : 1;
+  }
+
+  _scopedKey(charId) {
+    return `slot${this.activeSlot}:${charId}`;
+  }
+
+  _resolveKey(charId) {
+    const scoped = this._scopedKey(charId);
+    if (this.urls.has(scoped)) return scoped;
+    if (this.activeSlot === 1 && this.urls.has(charId)) return charId;
+    return scoped;
   }
 
   isSupported() {
@@ -118,11 +134,11 @@ export class VoiceStudio {
   }
 
   hasVoice(charId) {
-    return this.urls.has(charId);
+    return this.urls.has(this._resolveKey(charId));
   }
 
   getMeta(charId) {
-    return this.meta.get(charId) || null;
+    return this.meta.get(this._resolveKey(charId)) || null;
   }
 
   async startRecording(charId, { onTick, onDone, onError } = {}) {
@@ -170,8 +186,9 @@ export class VoiceStudio {
       this.recordingCharId = null;
 
       if (blob.size > 0) {
-        const rec = { charId, blob, mimeType, duration: Number(elapsed.toFixed(1)), updatedAt: Date.now() };
-        this._setCache(charId, blob, rec.duration, rec.updatedAt);
+        const key = this._scopedKey(charId);
+        const rec = { charId: key, blob, mimeType, duration: Number(elapsed.toFixed(1)), updatedAt: Date.now() };
+        this._setCache(key, blob, rec.duration, rec.updatedAt);
         await this._putRecord(rec);
         onDone?.(charId, rec);
       } else {
@@ -233,7 +250,7 @@ export class VoiceStudio {
   }
 
   playVoice(charId, volume = 0.85) {
-    const url = this.urls.get(charId);
+    const url = this.urls.get(this._resolveKey(charId));
     if (!url) return false;
     try {
       if (this.currentAudio) {
@@ -251,12 +268,13 @@ export class VoiceStudio {
   }
 
   async deleteVoice(charId) {
-    const oldUrl = this.urls.get(charId);
+    const key = this._resolveKey(charId);
+    const oldUrl = this.urls.get(key);
     if (oldUrl) {
       try { URL.revokeObjectURL(oldUrl); } catch {}
     }
-    this.urls.delete(charId);
-    this.meta.delete(charId);
-    await this._deleteRecord(charId);
+    this.urls.delete(key);
+    this.meta.delete(key);
+    await this._deleteRecord(key);
   }
 }

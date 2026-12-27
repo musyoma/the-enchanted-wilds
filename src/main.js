@@ -30,6 +30,17 @@ function bootstrap() {
   const voiceStudio = new VoiceStudio();
   voiceStudio.init();
   let ui = null;
+  let deferredInstallPrompt = null;
+
+  window.addEventListener('beforeinstallprompt', (e) => {
+    e.preventDefault();
+    deferredInstallPrompt = e;
+    ui?.setInstallPrompt(e);
+  });
+  window.addEventListener('appinstalled', () => {
+    deferredInstallPrompt = null;
+    ui?.setInstallPrompt(null);
+  });
 
   const arcs = {
     'arc-01': arc01Data,
@@ -51,6 +62,8 @@ function bootstrap() {
     saveManager,
     voiceStudio,
     onAccessoryChange: () => ui?.refreshSwitchPortraits(),
+    onPersonalizationChange: () => ui?.refreshPersonalizationUI(),
+    onBedtimeReached: () => ui?.openBedtimeOverlay(),
     onHUDUpdate: (hud) => ui?.updateHUD(hud),
     onToast: (msg, isGold) => ui?.showToast(msg, isGold),
     onShowCliffhanger: () => ui?.openCliffhanger(),
@@ -68,6 +81,7 @@ function bootstrap() {
     voiceStudio,
     arcData: arc01Data
   });
+  if (deferredInstallPrompt) ui.setInstallPrompt(deferredInstallPrompt);
 
   const unlockAudio = () => {
     audioManager.unlock();
