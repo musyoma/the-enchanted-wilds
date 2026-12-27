@@ -1454,3 +1454,425 @@ body,
   padding: clamp(6px, 1vh, 9px) clamp(12px, 2vw, 18px);
   font-size: clamp(11.5px, 1.6vw, 14px);
 }
+
+/* ==================== FAMILY DELUXE EDITION (v2.1) ==================== */
+.hud-top-row.is-hidden,
+.camp-bar.is-hidden,
+.photo-bar.is-hidden {
+  display: none !important;
+}
+
+/* Locked Arc cards in Peta 8 Wilayah */
+.arc-card.is-locked {
+  opacity: 0.68;
+  background: #EFE8DA;
+  border: 2px dashed rgba(62, 44, 39, 0.45);
+}
+
+.arc-card.is-locked .arc-status {
+  background: rgba(62, 44, 39, 0.16);
+  color: var(--ink-soft);
+}
+
+.map-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.map-hint {
+  font-size: clamp(10.5px, 1.5vw, 12px);
+  font-weight: 700;
+  color: var(--ink-soft);
+}
+
+/* Cozy Camp Hub Top Bar */
+.camp-bar {
+  position: absolute;
+  top: calc(var(--safe-top) + 8px);
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 6px 10px;
+  max-width: min(96vw, 760px);
+  padding: 6px 12px;
+  background: rgba(255, 248, 235, 0.94);
+  border: 3px solid var(--ink);
+  border-radius: 999px;
+  box-shadow: 0 4px 0 rgba(62, 44, 39, 0.3);
+  pointer-events: auto;
+  z-index: 20;
+}
+
+.camp-title {
+  font-size: clamp(12px, 1.8vw, 15px);
+  font-weight: 800;
+  color: var(--ink);
+  white-space: nowrap;
+}
+
+.camp-title small {
+  background: var(--sage);
+  color: #FFFDF7;
+  padding: 1px 7px;
+  border-radius: 999px;
+  font-size: 10px;
+  margin-left: 4px;
+}
+
+.camp-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.camp-chip,
+.photo-chip {
+  font-family: var(--font-story);
+  font-size: clamp(10.5px, 1.45vw, 12.5px);
+  font-weight: 800;
+  color: var(--ink);
+  background: var(--parchment);
+  border: 2px solid var(--ink);
+  border-radius: 999px;
+  padding: 4px 10px;
+  cursor: pointer;
+  white-space: nowrap;
+  box-shadow: 0 2px 0 rgba(62, 44, 39, 0.25);
+}
+
+.camp-chip.is-primary,
+.photo-chip.is-primary {
+  background: linear-gradient(180deg, #FFE67D, #F4C95D);
+}
+
+.photo-chip.is-active {
+  background: linear-gradient(180deg, #95D5B2, #52B788);
+  color: #1B3B2B;
+}
+
+/* Storybook Photo Mode Floating Bar */
+.photo-bar {
+  position: absolute;
+  bottom: calc(var(--safe-bottom) + 10px);
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 6px 10px;
+  max-width: min(96vw, 760px);
+  padding: 7px 12px;
+  background: rgba(255, 248, 235, 0.94);
+  border: 3px solid var(--ink);
+  border-radius: 22px;
+  box-shadow: 0 5px 0 rgba(62, 44, 39, 0.34);
+  pointer-events: auto;
+  z-index: 30;
+}
+
+.photo-poses,
+.photo-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 5px;
+}
+
+.photo-flash {
+  position: fixed;
+  inset: 0;
+  background: #FFFFFF;
+  opacity: 0;
+  pointer-events: none;
+  z-index: 80;
+}
+
+.photo-flash.is-flash {
+  animation: cameraFlash 0.45s ease-out;
+}
+
+@keyframes cameraFlash {
+  0% { opacity: 0.9; }
+  100% { opacity: 0; }
+}
+
+/* Storybook TTS Tab */
+.storybook-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.storybook-card {
+  background: #FFFDF7;
+  border: 2.5px solid var(--ink);
+  border-radius: 18px;
+  padding: 10px 12px;
+  text-align: left;
+  box-shadow: 0 3px 0 rgba(62, 44, 39, 0.2);
+}
+
+.storybook-card.is-locked {
+  opacity: 0.72;
+  background: #EFE8DA;
+  border-style: dashed;
+}
+
+.storybook-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 4px;
+}
+
+.storybook-top {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: flex-start;
+}
+
+.storybook-art {
+  width: min(210px, 100%);
+  border-radius: 12px;
+  border: 2.5px solid var(--ink);
+  display: block;
+}
+
+.storybook-info {
+  flex: 1 1 220px;
+}
+
+.storybook-title {
+  margin: 2px 0;
+  font-size: clamp(15px, 2.2vw, 19px);
+  color: var(--ink);
+}
+
+.tts-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.tts-controls .sb-btn {
+  padding: 4px 12px;
+  font-size: 11.5px;
+}
+
+.tts-status {
+  margin-top: 5px;
+  font-size: 11px;
+  font-weight: 800;
+  color: var(--sage-dark);
+  min-height: 14px;
+}
+
+.storybook-paras {
+  margin-top: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.story-para {
+  margin: 0;
+  font-size: clamp(12px, 1.65vw, 14px);
+  line-height: 1.48;
+  color: var(--ink);
+  padding: 4px 8px;
+  border-radius: 10px;
+  transition: background 0.2s ease;
+}
+
+.story-para.is-reading {
+  background: #FFF0B3;
+  outline: 2px solid #F4C95D;
+}
+
+/* Wardrobe Tab */
+.wardrobe-preview {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  background: #FFF5DC;
+  border: 2.5px solid var(--ink);
+  border-radius: 16px;
+  padding: 8px;
+  margin-bottom: 10px;
+}
+
+.wardrobe-avatar {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  font-size: 10px;
+  font-weight: 800;
+  color: var(--ink);
+}
+
+.wardrobe-avatar img {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  border: 2.5px solid var(--ink);
+  background: #FFFDF7;
+}
+
+.wardrobe-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 8px;
+}
+
+.wardrobe-card {
+  background: #FFFDF7;
+  border: 2.5px solid var(--ink);
+  border-radius: 16px;
+  padding: 9px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+
+.wardrobe-card.is-equipped {
+  background: #FFF3C2;
+  box-shadow: 0 3px 0 rgba(62, 44, 39, 0.25);
+}
+
+.wardrobe-card.is-locked {
+  opacity: 0.68;
+  background: #EFE8DA;
+  border-style: dashed;
+}
+
+.wardrobe-icon {
+  font-size: 28px;
+  line-height: 1.1;
+}
+
+.wardrobe-btn {
+  margin-top: auto;
+  padding: 4px 12px;
+  font-size: 11px;
+}
+
+/* Voice Studio Tab */
+.voice-intro {
+  background: #FFF5DC;
+  border: 2px solid rgba(62, 44, 39, 0.35);
+  border-radius: 14px;
+  padding: 8px 12px;
+  font-size: clamp(11px, 1.55vw, 13px);
+  font-weight: 600;
+  color: var(--ink);
+  margin-bottom: 10px;
+}
+
+.voice-warn {
+  margin-top: 4px;
+  color: #B23A48;
+  font-weight: 800;
+}
+
+.voice-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.voice-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  background: #FFFDF7;
+  border: 2.5px solid var(--ink);
+  border-radius: 16px;
+  padding: 7px 12px;
+}
+
+.voice-avatar {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 2.5px solid var(--ink);
+}
+
+.voice-meta {
+  flex: 1 1 120px;
+  display: flex;
+  flex-direction: column;
+  text-align: left;
+  font-size: 13px;
+}
+
+.voice-status {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--ink-soft);
+}
+
+.voice-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.voice-actions .sb-btn {
+  padding: 4px 10px;
+  font-size: 11px;
+}
+
+.voice-actions .sb-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.voice-rec-btn.is-recording {
+  background: #EF476F;
+  color: #FFFDF7;
+  animation: pulseRec 0.9s ease-in-out infinite;
+}
+
+@keyframes pulseRec {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.05); }
+}
+
+/* Mobile landscape tightening so 4 utility buttons & quest banner never overlap switch bar */
+@media (max-width: 720px), (max-height: 420px) {
+  .util-btn {
+    width: 30px;
+    height: 30px;
+    font-size: 14px;
+  }
+  .quest-banner {
+    max-width: 155px;
+    padding: 3px 8px;
+  }
+  .quest-text {
+    font-size: 10px;
+  }
+  .journal-tabs {
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  .camp-bar {
+    border-radius: 18px;
+    padding: 4px 8px;
+  }
+}

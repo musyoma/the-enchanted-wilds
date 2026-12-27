@@ -107,7 +107,9 @@ export function bakeZoneTerrain(zone, healed = false) {
       : { base: '#443C54', mid: '#362F47', hi: '#605573', shade: '#292238', rim: '#1F192B' },
     first_light: healed
       ? { base: '#FFE88A', mid: '#FFD166', hi: '#FFFDF0', shade: '#70E088', rim: '#52B788' }
-      : { base: '#3B3054', mid: '#332A4F', hi: '#584878', shade: '#281F40', rim: '#1E1730' }
+      : { base: '#3B3054', mid: '#332A4F', hi: '#584878', shade: '#281F40', rim: '#1E1730' },
+    // === COZY CAMP HUB (v2.1) ===
+    camp_hub: { base: '#8EC984', mid: '#78B672', hi: '#BCE3A1', shade: '#5D985C', rim: '#3F6F42' }
   };
   const pal = palettes[zone.theme] || palettes.sunlit;
 
@@ -2036,10 +2038,121 @@ export function getSketchDataURL(sketchId, unlocked = true, w = 280, h = 160) {
   return url;
 }
 
+// ==================== COZY CAMP SOUVENIRS (v2.1) ====================
+export function drawCampSouvenir(ctx, souvenirId, x, y, selected = false, animTime = 0) {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.strokeStyle = INK;
+  ctx.lineWidth = 2.4;
+  ctx.lineJoin = 'round';
+  ctx.lineCap = 'round';
+
+  // Soft shadow
+  ctx.fillStyle = 'rgba(46, 36, 30, 0.24)';
+  ctx.beginPath();
+  ctx.ellipse(0, 6, 26, 9, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Cozy wooden pedestal
+  ctx.fillStyle = '#9C6B46';
+  ctx.beginPath();
+  ctx.ellipse(0, 2, 24, 9.5, 0, 0, Math.PI * 2);
+  ctx.fill(); ctx.stroke();
+  ctx.fillStyle = '#C9986E';
+  ctx.beginPath();
+  ctx.ellipse(0, -4, 22, 8.5, 0, 0, Math.PI * 2);
+  ctx.fill(); ctx.stroke();
+
+  if (selected) {
+    ctx.save();
+    ctx.strokeStyle = '#FFE066';
+    ctx.lineWidth = 3.5;
+    ctx.setLineDash([7, 5]);
+    ctx.beginPath();
+    ctx.ellipse(0, 2, 33 + Math.sin(animTime * 5) * 2, 14, 0, animTime * 2, animTime * 2 + Math.PI * 2);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  const bob = Math.sin(animTime * 2.8 + x * 0.03) * 3;
+  ctx.translate(0, -14 + bob);
+
+  if (souvenirId === 'souv_seed') {
+    ctx.fillStyle = '#70E088';
+    ctx.beginPath(); ctx.ellipse(-7, -10, 9, 5, -0.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.ellipse(7, -10, 9, 5, 0.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#FFE066';
+    ctx.beginPath(); ctx.arc(0, 0, 7, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+  } else if (souvenirId === 'souv_crystal') {
+    ctx.fillStyle = '#90E0EF';
+    ctx.beginPath(); ctx.moveTo(0, -24); ctx.lineTo(13, -4); ctx.lineTo(0, 12); ctx.lineTo(-13, -4); ctx.closePath();
+    ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#FFFDF7';
+    ctx.beginPath(); ctx.moveTo(-3, -16); ctx.lineTo(4, -5); ctx.lineTo(-2, 3); ctx.closePath(); ctx.fill();
+  } else if (souvenirId === 'souv_heart') {
+    ctx.fillStyle = '#72EFDD';
+    ctx.beginPath();
+    ctx.moveTo(0, 12); ctx.bezierCurveTo(-20, -2, -16, -22, 0, -9); ctx.bezierCurveTo(16, -22, 20, -2, 0, 12);
+    ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#E8A85A';
+    ctx.beginPath(); ctx.arc(0, -3, 4.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+  } else if (souvenirId === 'souv_dwarven') {
+    const g = ctx.createRadialGradient(0, -6, 2, 0, -6, 22);
+    g.addColorStop(0, 'rgba(76, 224, 210, 0.7)'); g.addColorStop(1, 'rgba(76, 224, 210, 0)');
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, -6, 22, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#4CE0D2';
+    ctx.beginPath(); ctx.roundRect(-10, -18, 20, 22, 6); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#C8A2FF';
+    ctx.fillRect(-12, -21, 24, 5); ctx.strokeRect(-12, -21, 24, 5);
+  } else if (souvenirId === 'souv_relics') {
+    ['#6D597A', '#2A9D8F', '#F28482', '#52B788', '#FFB5A7'].forEach((c, i) => {
+      const a = -Math.PI * 0.85 + i * (Math.PI * 0.175);
+      const px = Math.cos(a) * 14;
+      const py = -8 + Math.sin(a) * 10;
+      ctx.fillStyle = c;
+      ctx.beginPath(); ctx.arc(px, py, 5.2, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    });
+    ctx.fillStyle = '#FFE066';
+    ctx.beginPath(); ctx.arc(0, -2, 6, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+  } else if (souvenirId === 'souv_memory') {
+    ctx.fillStyle = '#FFF3B0';
+    ctx.beginPath(); ctx.roundRect(-9, -18, 18, 22, 5); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#FFD166';
+    ctx.beginPath(); ctx.ellipse(0, -8, 4.5, 6.5, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#495057';
+    ctx.fillRect(-11, -21, 22, 4); ctx.strokeRect(-11, -21, 22, 4);
+  } else if (souvenirId === 'souv_first_light') {
+    const g = ctx.createRadialGradient(0, -8, 3, 0, -8, 26);
+    g.addColorStop(0, 'rgba(255, 244, 158, 0.92)'); g.addColorStop(1, 'rgba(255, 224, 102, 0)');
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, -8, 26, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#FFE066';
+    ctx.beginPath();
+    for (let i = 0; i < 10; i++) {
+      const r = i % 2 === 0 ? 15 : 6.5;
+      const a = -Math.PI / 2 + (i * Math.PI) / 5;
+      if (i === 0) ctx.moveTo(Math.cos(a) * r, -8 + Math.sin(a) * r);
+      else ctx.lineTo(Math.cos(a) * r, -8 + Math.sin(a) * r);
+    }
+    ctx.closePath(); ctx.fill(); ctx.stroke();
+  } else if (souvenirId === 'souv_crown') {
+    ctx.fillStyle = '#F4C95D';
+    ctx.beginPath();
+    ctx.moveTo(-16, 4); ctx.lineTo(-18, -14); ctx.lineTo(-8, -5); ctx.lineTo(0, -19); ctx.lineTo(8, -5); ctx.lineTo(18, -14); ctx.lineTo(16, 4);
+    ctx.closePath(); ctx.fill(); ctx.stroke();
+    ['#6D597A', '#2A9D8F', '#F28482', '#52B788', '#FFB5A7'].forEach((c, i) => {
+      ctx.fillStyle = c;
+      ctx.beginPath(); ctx.arc(-10 + i * 5, -1, 2.2, 0, Math.PI * 2); ctx.fill();
+    });
+  }
+
+  ctx.restore();
+}
+
 // ==================== ILLUSTRATED 8-ARC WORLD MAP ====================
-export function getWorldMapDataURL(currentArcNum = 1, w = 680, h = 340, unlockedArcNums = [1, 2]) {
+export function getWorldMapDataURL(currentArcNum = 1, w = 680, h = 340, unlockedArcNums = [1], completedArcNums = []) {
   const uKey = unlockedArcNums.join(',');
-  const key = `map_${currentArcNum}_${uKey}_${w}x${h}`;
+  const cKey = completedArcNums.join(',');
+  const key = `map_${currentArcNum}_${uKey}_${cKey}_${w}x${h}`;
   if (mapCache.has(key)) return mapCache.get(key);
 
   const canvas = document.createElement('canvas');
@@ -2106,7 +2219,8 @@ export function getWorldMapDataURL(currentArcNum = 1, w = 680, h = 340, unlocked
     const py = a.mapPos.y * h;
     const active = a.arcNum === currentArcNum;
     const unlocked = unlockedArcNums.includes(a.arcNum);
-    if (active || unlocked) {
+    const completed = completedArcNums.includes(a.arcNum);
+    if (unlocked && (active || completed)) {
       const g = ctx.createRadialGradient(px, py, 6, px, py, active ? 34 : 25);
       g.addColorStop(0, active ? 'rgba(255, 224, 102, 0.95)' : 'rgba(114, 239, 221, 0.65)');
       g.addColorStop(1, 'rgba(255, 224, 102, 0)');
@@ -2115,24 +2229,52 @@ export function getWorldMapDataURL(currentArcNum = 1, w = 680, h = 340, unlocked
       ctx.arc(px, py, active ? 34 : 25, 0, Math.PI * 2);
       ctx.fill();
     }
-    ctx.fillStyle = a.color;
-    ctx.strokeStyle = INK;
-    ctx.lineWidth = active ? 3.5 : 2.5;
+    ctx.fillStyle = unlocked ? a.color : '#9A8F85';
+    ctx.strokeStyle = unlocked ? INK : 'rgba(62, 44, 39, 0.55)';
+    ctx.lineWidth = active && unlocked ? 3.5 : 2.5;
     ctx.beginPath();
-    ctx.arc(px, py, active ? 18 : 14, 0, Math.PI * 2);
+    ctx.arc(px, py, active && unlocked ? 18 : 14, 0, Math.PI * 2);
     ctx.fill();
     ctx.stroke();
 
-    ctx.fillStyle = INK;
-    ctx.font = `800 ${active ? 15 : 12}px Fredoka, sans-serif`;
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    ctx.fillText(String(a.arcNum), px, py + 1);
+    if (unlocked) {
+      ctx.fillStyle = INK;
+      ctx.font = `800 ${active ? 15 : 12}px Fredoka, sans-serif`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(String(a.arcNum), px, py + 1);
+
+      if (completed) {
+        ctx.fillStyle = '#FFE066';
+        ctx.strokeStyle = INK;
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.arc(px + 12, py - 11, 6.2, 0, Math.PI * 2);
+        ctx.fill(); ctx.stroke();
+        ctx.fillStyle = INK;
+        ctx.font = '800 8px Fredoka, sans-serif';
+        ctx.fillText('★', px + 12, py - 10.5);
+      }
+    } else {
+      // Crisp hand-drawn padlock icon on locked nodes
+      ctx.strokeStyle = '#FFF8EB';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(px, py - 2.5, 4.2, Math.PI, 0);
+      ctx.stroke();
+      ctx.fillStyle = '#FFF8EB';
+      ctx.beginPath();
+      ctx.roundRect(px - 5.2, py - 2.5, 10.4, 8, 2);
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(62, 44, 39, 0.65)';
+      ctx.lineWidth = 1.2;
+      ctx.stroke();
+    }
 
     // Compact label pill
     ctx.font = '700 10px Fredoka, sans-serif';
-    ctx.fillStyle = '#FFFDF7';
-    ctx.strokeStyle = INK;
+    ctx.fillStyle = unlocked ? '#FFFDF7' : 'rgba(245, 238, 224, 0.72)';
+    ctx.strokeStyle = unlocked ? INK : 'rgba(62, 44, 39, 0.52)';
     ctx.lineWidth = 3;
     ctx.strokeText(a.region, px, py + 28);
     ctx.fillText(a.region, px, py + 28);

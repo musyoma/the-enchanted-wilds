@@ -10,6 +10,7 @@ import arc07Data from './data/arc-07.json';
 import arc08Data from './data/arc-08.json';
 import { SaveManager } from './engine/SaveManager.js';
 import { AudioManager } from './engine/AudioManager.js';
+import { VoiceStudio } from './engine/VoiceStudio.js';
 import { GameEngine } from './engine/GameEngine.js';
 import { TouchControls } from './ui/TouchControls.js';
 
@@ -26,6 +27,8 @@ function bootstrap() {
 
   const saveManager = new SaveManager();
   const audioManager = new AudioManager(saveManager.loadSettings());
+  const voiceStudio = new VoiceStudio();
+  voiceStudio.init();
   let ui = null;
 
   const arcs = {
@@ -46,6 +49,8 @@ function bootstrap() {
     arcs,
     audioManager,
     saveManager,
+    voiceStudio,
+    onAccessoryChange: () => ui?.refreshSwitchPortraits(),
     onHUDUpdate: (hud) => ui?.updateHUD(hud),
     onToast: (msg, isGold) => ui?.showToast(msg, isGold),
     onShowCliffhanger: () => ui?.openCliffhanger(),
@@ -60,6 +65,7 @@ function bootstrap() {
     engine,
     audioManager,
     saveManager,
+    voiceStudio,
     arcData: arc01Data
   });
 
@@ -77,7 +83,7 @@ function bootstrap() {
   engine.start();
   ui.openTitle();
 
-  window.__GAME__ = { engine, ui, audio: audioManager, save: saveManager };
+  window.__GAME__ = { engine, ui, audio: audioManager, save: saveManager, voiceStudio };
 
   if ('serviceWorker' in navigator) {
     window.addEventListener('load', () => {

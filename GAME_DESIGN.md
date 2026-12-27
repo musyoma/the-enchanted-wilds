@@ -89,3 +89,16 @@ Kelima anak **selalu berjalan bersama dalam 1 rombongan (*Party Follow*)**. Pema
 - [x] **Fase 2 (Arc 1 Playable):** Implementasi penuh `arc-01.json` (5 lokasi, 9 tahap, 5 teka-teki power, Mini Boss, Main Boss, Buku Jurnal 3 Tab, Prolog 3 Slide, Kartu Bab, Kemah Antar-Arc).
 - [x] **Fase 3 (Polish HP/Tablet):** Pengujian layar *landscape* 640px–1280px, penyesuaian ukuran tombol & bingkai warna switch bar, potret 256×256, dan keseimbangan volume BGM/SFX.
 - [x] **Fase 4 (Ekspansi — Full 8 Arcs Complete!):** Penambahan `arc-02.json` (*Crystal Lake*), `arc-03.json` (*River of Lost Time*), `arc-04.json` (*Whispering Caves*), `arc-05.json` (*The Kingdom of Forgotten Creatures* + Sistem 5 Pusaka), `arc-06.json` (*The Dark Forest of Shadows*), `arc-07.json` (*Celestial Sanctuary*), dan `arc-08.json` (*The Last Guardian — Heart of the Forest* & Epilog *"TO BE CONTINUED"*). Seluruh 8 Arc kini dapat dimainkan & dipilih ulang dari Peta 8 Wilayah!
+
+---
+
+## 7. Fitur Family Deluxe Edition (v2.1)
+
+Pembaruan v2.1 menambahkan penguncian progres berurutan dan 5 fitur interaktif keluarga tanpa merusak Core Engine maupun kompatibilitas *Auto-Save*:
+
+1. **Strict Sequential Arc Lock:** Pemain baru hanya dapat memulai dari Arc 1. Arc 2–8 terkunci (ikon gembok & warna redup di Peta 8 Wilayah serta diblokir di `GameEngine.startArc()`). Arc berikutnya baru terbuka setelah seluruh 9 tahap Arc sebelumnya selesai. Replay tetap bebas untuk seluruh Arc yang sudah terbuka.
+2. **Mode Buku Dongeng + "Bacakan Cerita" (TTS):** Tab `📚 Dongeng` di Buku Jurnal menampilkan kisah bergambar tiap Arc yang sudah selesai, lengkap dengan pembacaan otomatis `speechSynthesis` (`id-ID`, kecepatan `0.9x`), sorotan paragraf aktif, serta tombol Jeda/Lanjut dan Berhenti.
+3. **Studio Suara Keluarga (Custom Voiceover):** Menu `🎙️ Suara` (tersedia di Buku Jurnal & Pause) menggunakan `MediaRecorder API` + `IndexedDB` untuk merekam suara reaksi singkat (maks. 4,5 detik) per karakter (Rekam, Putar Ulang, Hapus). Rekaman otomatis diputar saat *Switch 1-Tap* atau saat karakter mulai berbicara di dialog.
+4. **Lemari Kostum & Aksesori (7 Reward):** Tab `👗 Aksesori` membuka aksesori kosmetik secara berurutan (Pin Bunga Hutan, Jepit Kerang Kristal, Pita Pasir Emas, Lentera Mini Gua, Sayap Peri Mini, Bintang Cahaya Emas, Mahkota The Five Guardians) yang langsung tampil pada sprite Overworld 4 arah dan Potret Dialog.
+5. **Mode Foto Kenangan (Storybook Photo Mode):** Tombol kamera `📷` di HUD dan Kemah Penjaga menyembunyikan seluruh kontrol UI, menampilkan pilihan pose (`Senang`, `Kaget`, `Penasaran`, `Tegas`) & bingkai kartu pos `"The Enchanted Wilds"`, serta menyimpan foto sebagai file **PNG**.
+6. **Dekorasi Kemah Penjaga (Cozy Camp Hub):** Dapat diakses dari Layar Judul, Pause, atau Peta 8 Wilayah. Menampilkan 8 suvenir utama dari Arc yang sudah tamat (dapat digeser / *drag & tap-to-place*) bersama hewan-hewan teman yang berkunjung dan berjalan santai di sekitar api unggun.

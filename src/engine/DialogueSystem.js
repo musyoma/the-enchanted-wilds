@@ -4,9 +4,10 @@ import { CHARACTER_MAP, NPC_META } from '../data/characters.js';
 import { getPortraitDataURL } from './CharacterArt.js';
 
 export class DialogueSystem {
-  constructor(rootEl, audioManager) {
+  constructor(rootEl, audioManager, voiceStudio = null) {
     this.rootEl = rootEl;
     this.audio = audioManager;
+    this.voiceStudio = voiceStudio;
 
     this.active = false;
     this.lines = [];
@@ -125,6 +126,10 @@ export class DialogueSystem {
     this.portraitWrap.classList.remove('pop');
     void this.portraitWrap.offsetWidth;
     this.portraitWrap.classList.add('pop');
+
+    if (charMeta && this.voiceStudio?.hasVoice(line.speaker) && !this.audio?.muted) {
+      this.voiceStudio.playVoice(line.speaker, this.audio.sfxVolume);
+    }
 
     this.fullText = line.text || '';
     this.visibleChars = 0;

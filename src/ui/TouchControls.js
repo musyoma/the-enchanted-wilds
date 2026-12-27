@@ -5,23 +5,26 @@
 
 import { CHARACTERS } from '../data/characters.js';
 import { PROLOGUE_SLIDES, SKETCHES, WORLD_ARCS } from '../data/world-lore.js';
+import { STORYBOOK_ENTRIES, ACCESSORIES, CAMP_SOUVENIRS } from '../data/family-features.js';
 import { getPortraitDataURL, getStickerDataURL } from '../engine/CharacterArt.js';
 import { getSketchDataURL, getWorldMapDataURL, getPrologueArtDataURL } from '../engine/EnvironmentArt.js';
 
 export class TouchControls {
-  constructor({ hudRoot, overlayRoot, toastRoot, engine, audioManager, saveManager, arcData }) {
+  constructor({ hudRoot, overlayRoot, toastRoot, engine, audioManager, saveManager, voiceStudio = null, arcData }) {
     this.hudRoot = hudRoot;
     this.overlayRoot = overlayRoot;
     this.toastRoot = toastRoot;
     this.engine = engine;
     this.audio = audioManager;
     this.save = saveManager;
+    this.voiceStudio = voiceStudio;
     this.arc = arcData;
 
     this.joyPointerId = null;
     this.joyOrigin = { x: 0, y: 0 };
     this.joyMaxRadius = 38;
     this.lastJournalSeen = 0;
+    this.ttsState = { activeArcId: null, paraIdx: -1, paused: false };
 
     this._buildHUD();
     this._bindGlobalInputs();
@@ -98,6 +101,17 @@ export class TouchControls {
       this.openJournal('PLAYING', 'stickers');
     });
 
+    this.photoBtn = document.createElement('button');
+    this.photoBtn.type = 'button';
+    this.photoBtn.className = 'util-btn';
+    this.photoBtn.setAttribute('aria-label', 'Mode Foto Kenangan');
+    this.photoBtn.title = 'Mode Foto Kenangan (Simpan PNG)';
+    this.photoBtn.textContent = '📷';
+    this.photoBtn.addEventListener('click', () => {
+      this.audio.unlock();
+      this.engine.enterPhotoMode();
+    });
+
     this.muteBtn = document.createElement('button');
     this.muteBtn.type = 'button';
     this.muteBtn.className = 'util-btn';
@@ -125,6 +139,7 @@ export class TouchControls {
     });
 
     utilBtns.appendChild(this.stickerBtn);
+    utilBtns.appendChild(this.photoBtn);
     utilBtns.appendChild(this.muteBtn);
     utilBtns.appendChild(this.pauseBtn);
 
@@ -195,11 +210,86 @@ export class TouchControls {
     this.controlsBottom.appendChild(this.joystickZone);
     this.controlsBottom.appendChild(actionPad);
 
+    this.topRowEl = topRow;
     this.hudRoot.appendChild(topRow);
     this.hudRoot.appendChild(this.chapterCardEl);
     this.hudRoot.appendChild(this.zoneBannerEl);
     this.hudRoot.appendChild(this.bossBarEl);
     this.hudRoot.appendChild(this.controlsBottom);
+
+    // === COZY CAMP HUB BAR (v2.1) ===
+    this.campBarEl = document.createElement('div');
+    this.campBarEl.className = 'camp-bar is-hidden';
+    this.campBarEl.innerHTML = `
+      <span class="camp-title">⛺ Kemah Penjaga <small id="camp-souv-count">0/8</small></span>
+      <div class="camp-actions">
+        <button id="camp-btn-wardrobe" class="camp-chip" type="button">👗 Aksesori</button>
+        <button id="camp-btn-photo" class="camp-chip" type="button">📷 Foto</button>
+        <button id="camp-btn-reset" class="camp-chip" type="button">🔄 Rapikan</button>
+        <button id="camp-btn-back" class="camp-chip is-primary" type="button">↩️ Kembali</button>
+      </div>
+    `;
+    this.campCountEl = this.campBarEl.querySelector('#camp-souv-count');
+    this.campBarEl.querySelector('#camp-btn-wardrobe').addEventListener('click', () => {
+      this.audio.playSFX('button');
+      this.openJournal('CAMP', 'wardrobe');
+    });
+    this.campBarEl.querySelector('#camp-btn-photo').addEventListener('click', () => {
+      this.engine.enterPhotoMode();
+    });
+    this.campBarEl.querySelector('#camp-btn-reset').addEventListener('click', () => {
+      this.engine.resetCampSouvenirLayout();
+    });
+    this.campBarEl.querySelector('#camp-btn-back').addEventListener('click', () => {
+      this.audio.playSFX('button');
+      const ret = this.engine.leaveCampHub();
+      if (ret === 'TITLE') this.openTitle();
+    });
+    this.hudRoot.appendChild(this.campBarEl);
+
+    // === STORYBOOK PHOTO MODE BAR (v2.1) ===
+    this.photoFlashEl = document.createElement('div');
+    this.photoFlashEl.className = 'photo-flash';
+    this.hudRoot.appendChild(this.photoFlashEl);
+
+    this.photoBarEl = document.createElement('div');
+    this.photoBarEl.className = 'photo-bar is-hidden';
+    this.photoBarEl.innerHTML = `
+      <div class="photo-poses">
+        <button class="photo-chip" data-pose="senang" type="button">😊 Senang</button>
+        <button class="photo-chip" data-pose="kaget" type="button">😮 Kaget</button>
+        <button class="photo-chip" data-pose="penasaran" type="button">🤔 Penasaran</button>
+        <button class="photo-chip" data-pose="tegas" type="button">😤 Tegas</button>
+      </div>
+      <div class="photo-actions">
+        <button id="photo-btn-frame" class="photo-chip" type="button">🖼️ Bingkai</button>
+        <button id="photo-btn-save" class="photo-chip is-primary" type="button">📸 Simpan Foto</button>
+        <button id="photo-btn-close" class="photo-chip" type="button">✖️ Tutup</button>
+      </div>
+    `;
+    this.photoBarEl.querySelectorAll('[data-pose]').forEach((btn) => {
+      btn.addEventListener('click', () => this.engine.setPhotoPose(btn.dataset.pose));
+    });
+    this.photoFrameBtn = this.photoBarEl.querySelector('#photo-btn-frame');
+    this.photoFrameBtn.addEventListener('click', () => this.engine.cyclePhotoFrame());
+    this.photoBarEl.querySelector('#photo-btn-save').addEventListener('click', () => {
+      this.photoFlashEl.classList.remove('is-flash');
+      void this.photoFlashEl.offsetWidth;
+      this.photoFlashEl.classList.add('is-flash');
+      this.engine.capturePhoto();
+    });
+    this.photoBarEl.querySelector('#photo-btn-close').addEventListener('click', () => {
+      this.engine.exitPhotoMode();
+    });
+    this.hudRoot.appendChild(this.photoBarEl);
+  }
+
+  refreshSwitchPortraits() {
+    CHARACTERS.forEach((char) => {
+      const btn = this.switchButtons[char.id];
+      const img = btn?.querySelector('img');
+      if (img) img.src = getPortraitDataURL(char.id, 'senang', 96);
+    });
   }
 
   _bindJoystick() {
@@ -257,20 +347,63 @@ export class TouchControls {
     });
     window.addEventListener('keyup', (e) => this.engine.setKey(e.code, false));
 
-    this.engine.renderer.canvas.addEventListener('pointerdown', (e) => {
-      if (this.engine.mode !== 'PLAYING' || this.engine.dialogue.isActive()) return;
+    const canvas = this.engine.renderer.canvas;
+    canvas.addEventListener('pointerdown', (e) => {
       const rect = e.target.getBoundingClientRect();
-      this.engine.setTapMove(e.clientX - rect.left, e.clientY - rect.top);
+      const sx = e.clientX - rect.left;
+      const sy = e.clientY - rect.top;
+      if (this.engine.mode === 'CAMP') {
+        if (!this.engine.handleCampPointerDown(sx, sy)) {
+          this.engine.setTapMove(sx, sy);
+        }
+        return;
+      }
+      if (this.engine.mode !== 'PLAYING' || this.engine.dialogue.isActive()) return;
+      this.engine.setTapMove(sx, sy);
+    });
+    canvas.addEventListener('pointermove', (e) => {
+      if (this.engine.mode !== 'CAMP') return;
+      const rect = e.target.getBoundingClientRect();
+      this.engine.handleCampPointerMove(e.clientX - rect.left, e.clientY - rect.top);
+    });
+    canvas.addEventListener('pointerup', () => {
+      if (this.engine.mode === 'CAMP') this.engine.handleCampPointerUp();
+    });
+    canvas.addEventListener('pointercancel', () => {
+      if (this.engine.mode === 'CAMP') this.engine.handleCampPointerUp();
     });
   }
 
   _updateMuteIcon() { this.muteBtn.textContent = this.audio.muted ? '🔇' : '🔊'; }
 
   updateHUD(hud) {
-    const hideHUD = hud.mode !== 'PLAYING';
+    const isPlaying = hud.mode === 'PLAYING';
+    const isCamp = hud.mode === 'CAMP';
+    const isPhoto = hud.mode === 'PHOTO';
+    const hideHUD = !isPlaying && !isCamp && !isPhoto;
     this.hudRoot.classList.toggle('is-hidden', hideHUD);
-    this.controlsBottom.classList.toggle('is-hidden', hud.dialogueActive || hideHUD);
-    if (hideHUD) return;
+    this.topRowEl.classList.toggle('is-hidden', !isPlaying);
+    this.campBarEl.classList.toggle('is-hidden', !isCamp);
+    this.photoBarEl.classList.toggle('is-hidden', !isPhoto);
+    this.controlsBottom.classList.toggle('is-hidden', hud.dialogueActive || !isPlaying);
+    if (isPhoto) {
+      this.bossBarEl.classList.add('is-hidden');
+      this.zoneBannerEl.classList.remove('is-visible');
+      this.chapterCardEl.classList.remove('is-visible');
+      const pm = hud.photoMode || {};
+      this.photoBarEl.querySelectorAll('[data-pose]').forEach((btn) => {
+        btn.classList.toggle('is-active', btn.dataset.pose === (pm.pose || 'senang'));
+      });
+      const frameLabels = { storybook: '🖼️ Dongeng', gold: '👑 Emas', none: '⬜ Polos' };
+      this.photoFrameBtn.textContent = frameLabels[pm.frame || 'storybook'];
+      return;
+    }
+    if (isCamp) {
+      this.bossBarEl.classList.add('is-hidden');
+      if (this.campCountEl) this.campCountEl.textContent = `${hud.campSouvenirCount || 0}/${CAMP_SOUVENIRS.length}`;
+      return;
+    }
+    if (!isPlaying) return;
 
     CHARACTERS.forEach((char) => {
       const btn = this.switchButtons[char.id];
@@ -368,7 +501,9 @@ export class TouchControls {
     const saved = this.save.load();
     const hasSave = this.save.hasSave();
     const savedArcLabel = saved?.arcId === 'arc-08' ? ' (Arc 8)' : saved?.arcId === 'arc-07' ? ' (Arc 7)' : saved?.arcId === 'arc-06' ? ' (Arc 6)' : saved?.arcId === 'arc-05' ? ' (Arc 5)' : saved?.arcId === 'arc-04' ? ' (Arc 4)' : saved?.arcId === 'arc-03' ? ' (Arc 3)' : saved?.arcId === 'arc-02' ? ' (Arc 2)' : '';
-    const titleBadgeText = `${saved?.sagaCompleted ? '👑 ' : ''}FULL 8 ARCS COMPLETE — STORYLINE EDITION`;
+    const titleBadgeText = saved?.sagaCompleted
+      ? '👑 FAMILY DELUXE • FULL 8 ARCS'
+      : 'FAMILY DELUXE EDITION • 8-ARC SAGA';
     const portraitsHTML = CHARACTERS.map((c) => `
       <div class="title-cast-avatar" title="${c.name} (${c.age} th) — ${c.roleId}">
         <img src="${getPortraitDataURL(c.id, 'senang', 96)}" alt="${c.name}" />
@@ -385,6 +520,7 @@ export class TouchControls {
           <div class="title-actions">
             ${hasSave ? `<button id="btn-continue" class="sb-btn sb-btn-primary" type="button">▶ Lanjutkan${savedArcLabel}</button>` : ''}
             <button id="btn-new" class="sb-btn ${hasSave ? 'sb-btn-sage' : 'sb-btn-primary'}" type="button">✨ Mulai Petualangan</button>
+            <button id="btn-title-camp" class="sb-btn" type="button">⛺ Kemah Penjaga</button>
             <button id="btn-title-journal" class="sb-btn" type="button">🗺️ Jurnal & Peta</button>
           </div>
           <div class="volume-row">
@@ -408,6 +544,11 @@ export class TouchControls {
     this.overlayRoot.querySelector('#btn-new').addEventListener('click', () => {
       this.audio.unlock(); this.audio.playSFX('button');
       this.openPrologue(0);
+    });
+    this.overlayRoot.querySelector('#btn-title-camp').addEventListener('click', () => {
+      this.audio.unlock(); this.audio.playSFX('button');
+      this.closeOverlay();
+      this.engine.enterCampHub('TITLE');
     });
     this.overlayRoot.querySelector('#btn-title-journal').addEventListener('click', () => {
       this.audio.unlock(); this.audio.playSFX('button');
@@ -462,7 +603,68 @@ export class TouchControls {
     });
   }
 
+  _stopTTS() {
+    try {
+      if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+      }
+    } catch {}
+    this.ttsState = { activeArcId: null, paraIdx: -1, paused: false };
+    this.overlayRoot.querySelectorAll('.story-para.is-reading').forEach((el) => el.classList.remove('is-reading'));
+    this.overlayRoot.querySelectorAll('.tts-status').forEach((el) => { el.textContent = ''; });
+  }
+
+  _playStoryTTS(entry, cardEl) {
+    if (typeof window === 'undefined' || !('speechSynthesis' in window)) {
+      this.showToast('Maaf, fitur Bacakan Cerita belum didukung di browser ini.', false);
+      return;
+    }
+    this._stopTTS();
+    const synth = window.speechSynthesis;
+    const statusEl = cardEl.querySelector('.tts-status');
+    const paras = entry.paragraphs || [];
+    if (!paras.length) return;
+
+    this.ttsState = { activeArcId: entry.arcId, paraIdx: 0, paused: false };
+    const voices = synth.getVoices ? synth.getVoices() : [];
+    const idVoice = voices.find((v) => v.lang && v.lang.toLowerCase().startsWith('id')) || null;
+
+    const speakIdx = (idx) => {
+      if (this.ttsState.activeArcId !== entry.arcId) return;
+      if (idx >= paras.length) {
+        this._stopTTS();
+        this.showToast('📚 Selesai membacakan cerita!', true);
+        return;
+      }
+      this.ttsState.paraIdx = idx;
+      cardEl.querySelectorAll('.story-para').forEach((el) => {
+        el.classList.toggle('is-reading', Number(el.dataset.pidx) === idx);
+      });
+      if (statusEl) statusEl.textContent = `🔊 Membacakan paragraf ${idx + 1} dari ${paras.length}...`;
+
+      const utt = new SpeechSynthesisUtterance(paras[idx]);
+      utt.lang = 'id-ID';
+      utt.rate = 0.9;
+      utt.pitch = 1.04;
+      if (idVoice) utt.voice = idVoice;
+      utt.onend = () => {
+        if (this.ttsState.activeArcId === entry.arcId && !this.ttsState.paused) {
+          speakIdx(idx + 1);
+        }
+      };
+      utt.onerror = () => {
+        if (this.ttsState.activeArcId === entry.arcId) this._stopTTS();
+      };
+      try { synth.speak(utt); } catch { this._stopTTS(); }
+    };
+
+    speakIdx(0);
+  }
+
   openJournal(returnMode = 'PLAYING', activeTab = 'stickers') {
+    this._stopTTS();
+    this.voiceStudio?.stopRecording();
+
     if (returnMode === 'PLAYING') {
       this.engine.setMode('SCRAPBOOK');
       this.lastJournalSeen = this.engine.stickers.length + this.engine.sketches.length;
@@ -478,7 +680,12 @@ export class TouchControls {
     }
     const allStickers = this.engine.getAllStickers();
     const currentArcNum = this.engine.arc?.arcNum || 1;
-    const unlockedArcNums = [1, 2, 3, 4, 5, 6, 7, 8];
+    const unlockedArcIds = this.engine.unlockedArcs || ['arc-01'];
+    const completedArcIds = this.engine.completedArcs || [];
+    const unlockedArcNums = WORLD_ARCS.filter((a) => unlockedArcIds.includes(a.id)).map((a) => a.arcNum);
+    const completedArcNums = WORLD_ARCS.filter((a) => completedArcIds.includes(a.id)).map((a) => a.arcNum);
+    const unlockedAccIds = this.engine.getUnlockedAccessories();
+    const equippedAcc = this.engine.equippedAccessory;
 
     let bodyHTML = '';
     if (activeTab === 'stickers') {
@@ -512,23 +719,134 @@ export class TouchControls {
           }).join('')}
         </div>
       `;
+    } else if (activeTab === 'storybook') {
+      bodyHTML = `
+        <div class="storybook-list">
+          ${STORYBOOK_ENTRIES.map((entry) => {
+            const unlocked = completedArcIds.includes(entry.arcId);
+            if (!unlocked) {
+              return `
+                <div class="storybook-card is-locked">
+                  <div class="storybook-head">
+                    <span class="arc-status">🔒 Arc ${entry.arcNum}</span>
+                    <strong>${entry.title}</strong>
+                  </div>
+                  <div class="sticker-desc">🔒 Selesaikan seluruh 9 tahap di Arc ${entry.arcNum} untuk membuka kisah bergambar ini!</div>
+                </div>
+              `;
+            }
+            return `
+              <div class="storybook-card is-unlocked" data-story-arc="${entry.arcId}">
+                <div class="storybook-top">
+                  <img class="storybook-art" src="${getSketchDataURL(entry.sketchId, true, 240, 130)}" alt="${entry.title}" />
+                  <div class="storybook-info">
+                    <div class="title-badge">${entry.badge}</div>
+                    <h3 class="storybook-title">${entry.title}</h3>
+                    <div class="sketch-meta">${entry.subtitle}</div>
+                    <div class="tts-controls">
+                      <button class="sb-btn sb-btn-primary tts-play-btn" data-arc="${entry.arcId}" type="button">🔊 Bacakan Cerita</button>
+                      <button class="sb-btn tts-pause-btn" data-arc="${entry.arcId}" type="button">⏸️ Jeda</button>
+                      <button class="sb-btn tts-stop-btn" type="button">⏹️ Berhenti</button>
+                    </div>
+                    <div class="tts-status" aria-live="polite"></div>
+                  </div>
+                </div>
+                <div class="storybook-paras">
+                  ${entry.paragraphs.map((p, idx) => `<p class="story-para" data-pidx="${idx}">${p}</p>`).join('')}
+                </div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      `;
+    } else if (activeTab === 'wardrobe') {
+      const previewRow = CHARACTERS.map((c) => `
+        <div class="wardrobe-avatar" title="${c.name}">
+          <img src="${getPortraitDataURL(c.id, 'senang', 96, equippedAcc)}" alt="${c.name}" />
+          <span>${c.name}</span>
+        </div>
+      `).join('');
+
+      bodyHTML = `
+        <div class="wardrobe-preview">${previewRow}</div>
+        <div class="wardrobe-grid">
+          <div class="wardrobe-card ${!equippedAcc ? 'is-equipped' : 'is-unlocked'}">
+            <div class="wardrobe-icon">✨</div>
+            <div class="sticker-name">Tanpa Aksesori</div>
+            <div class="sticker-desc">Tampilan asli lima penjaga cilik.</div>
+            <button class="sb-btn ${!equippedAcc ? 'sb-btn-sage' : 'sb-btn-primary'} wardrobe-btn" data-acc="" type="button">${!equippedAcc ? 'Dipakai ✓' : 'Pakai'}</button>
+          </div>
+          ${ACCESSORIES.map((acc) => {
+            const unlocked = unlockedAccIds.includes(acc.id);
+            const active = equippedAcc === acc.id;
+            return `
+              <div class="wardrobe-card ${active ? 'is-equipped' : unlocked ? 'is-unlocked' : 'is-locked'}">
+                <div class="wardrobe-icon">${unlocked ? acc.icon : '🔒'}</div>
+                <div class="sticker-name">${unlocked ? acc.name : 'Terkunci'}</div>
+                <div class="sticker-desc">${unlocked ? acc.desc : acc.unlockLabel}</div>
+                <button class="sb-btn ${active ? 'sb-btn-sage' : unlocked ? 'sb-btn-primary' : ''} wardrobe-btn" data-acc="${acc.id}" ${unlocked ? '' : 'data-locked="1"'} type="button">
+                  ${active ? 'Dipakai ✓' : unlocked ? 'Pakai' : '🔒 Terkunci'}
+                </button>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      `;
+    } else if (activeTab === 'voice') {
+      const supported = this.voiceStudio?.isSupported();
+      bodyHTML = `
+        <div class="voice-intro">
+          🎙️ Rekam suara reaksi singkat (maks. 4,5 detik) dari Mama, Papa, atau anak-anak untuk masing-masing karakter! Suara otomatis diputar saat <strong>Switch 1-Tap</strong> atau mulai berbicara di dialog.
+          ${supported ? '' : '<div class="voice-warn">⚠️ Browser ini membatasi perekaman mikrofon, namun kamu tetap bisa memakai SFX bawaan.</div>'}
+        </div>
+        <div class="voice-grid">
+          ${CHARACTERS.map((c) => {
+            const hasV = this.voiceStudio?.hasVoice(c.id);
+            const meta = this.voiceStudio?.getMeta(c.id);
+            return `
+              <div class="voice-row" data-char="${c.id}">
+                <img class="voice-avatar" src="${getPortraitDataURL(c.id, 'senang', 84)}" alt="${c.name}" />
+                <div class="voice-meta">
+                  <strong>${c.name}</strong>
+                  <span class="voice-status">${hasV ? `✅ Suara Keluarga (${meta?.duration || '?'}s)` : '🔔 SFX Bawaan'}</span>
+                </div>
+                <div class="voice-actions">
+                  <button class="sb-btn sb-btn-coral voice-rec-btn" data-char="${c.id}" type="button">🔴 Rekam</button>
+                  <button class="sb-btn voice-play-btn" data-char="${c.id}" ${hasV ? '' : 'disabled'} type="button">▶️ Putar</button>
+                  <button class="sb-btn voice-del-btn" data-char="${c.id}" ${hasV ? '' : 'disabled'} type="button">🗑️ Hapus</button>
+                </div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      `;
     } else {
       bodyHTML = `
         <div class="worldmap-wrap">
-          <img class="worldmap-img" src="${getWorldMapDataURL(currentArcNum, 680, 310, unlockedArcNums)}" alt="Peta 8 Wilayah The Enchanted Wilds" />
+          <div class="map-toolbar">
+            <span class="map-hint">🔒 Wilayah terbuka berurutan — selesaikan Arc sebelumnya untuk membuka Arc baru!</span>
+            <button id="btn-map-camp" class="sb-btn sb-btn-sage" type="button" style="padding:5px 14px;font-size:12px;">⛺ Kemah Penjaga</button>
+          </div>
+          <img class="worldmap-img" src="${getWorldMapDataURL(currentArcNum, 680, 310, unlockedArcNums, completedArcNums)}" alt="Peta 8 Wilayah The Enchanted Wilds" />
           <div class="arc-list">
-            ${WORLD_ARCS.map((a) => `
-              <div class="arc-card ${a.status === 'playable' ? 'is-active' : ''}">
-                <div class="arc-card-head">
-                  <span class="arc-num" style="background:${a.color}">${a.arcNum}</span>
-                  <strong>${a.region}</strong>
-                  <span class="arc-status">${a.status === 'playable' ? 'Playable' : 'Segera'}</span>
+            ${WORLD_ARCS.map((a) => {
+              const unlocked = unlockedArcIds.includes(a.id);
+              const completed = completedArcIds.includes(a.id);
+              return `
+                <div class="arc-card ${unlocked ? 'is-active' : 'is-locked'}" data-arc="${a.id}" data-arc-num="${a.arcNum}">
+                  <div class="arc-card-head">
+                    <span class="arc-num" style="background:${unlocked ? a.color : '#9A8F85'}">${unlocked ? a.arcNum : '🔒'}</span>
+                    <strong>${a.region}</strong>
+                    <span class="arc-status">${completed ? '★ Selesai' : unlocked ? 'Terbuka' : '🔒 Terkunci'}</span>
+                  </div>
+                  <div class="arc-card-title">${a.title}</div>
+                  <div class="arc-card-desc">${unlocked ? a.summary : `Selesaikan Arc ${a.arcNum - 1} untuk membuka wilayah ini.`}</div>
+                  <button class="sb-btn ${unlocked ? 'sb-btn-primary' : ''} arc-play-btn" data-arc="${a.id}" data-arc-num="${a.arcNum}" data-locked="${unlocked ? '0' : '1'}" type="button" style="margin-top:6px;padding:4px 12px;font-size:11px;">
+                    ${completed ? `🔄 Main Ulang Arc ${a.arcNum}` : unlocked ? `▶ Mainkan Arc ${a.arcNum}` : '🔒 Terkunci'}
+                  </button>
                 </div>
-                <div class="arc-card-title">${a.title}</div>
-                <div class="arc-card-desc">${a.summary}</div>
-                ${a.status === 'playable' ? `<button class="sb-btn sb-btn-primary arc-play-btn" data-arc="${a.id}" type="button" style="margin-top:6px;padding:4px 12px;font-size:11px;">▶ Mainkan Arc ${a.arcNum}</button>` : ''}
-              </div>
-            `).join('')}
+              `;
+            }).join('')}
           </div>
         </div>
       `;
@@ -542,7 +860,10 @@ export class TouchControls {
             <div class="journal-tabs">
               <button class="jtab ${activeTab === 'stickers' ? 'is-active' : ''}" data-tab="stickers" type="button">📖 Stiker (${stickerSet.size}/${allStickers.length})</button>
               <button class="jtab ${activeTab === 'sketches' ? 'is-active' : ''}" data-tab="sketches" type="button">🎨 Sketsa (${sketchSet.size}/${SKETCHES.length})</button>
-              <button class="jtab ${activeTab === 'map' ? 'is-active' : ''}" data-tab="map" type="button">🗺️ Peta 8 Arc</button>
+              <button class="jtab ${activeTab === 'storybook' ? 'is-active' : ''}" data-tab="storybook" type="button">📚 Dongeng</button>
+              <button class="jtab ${activeTab === 'wardrobe' ? 'is-active' : ''}" data-tab="wardrobe" type="button">👗 Aksesori</button>
+              <button class="jtab ${activeTab === 'voice' ? 'is-active' : ''}" data-tab="voice" type="button">🎙️ Suara</button>
+              <button class="jtab ${activeTab === 'map' ? 'is-active' : ''}" data-tab="map" type="button">🗺️ Peta</button>
             </div>
             <button id="btn-close-journal" class="sb-btn sb-btn-primary" type="button">Tutup</button>
           </div>
@@ -551,12 +872,109 @@ export class TouchControls {
       </div>
     `;
 
+    // Map tab handlers (Strict Sequential Arc Lock + Camp Hub button)
+    this.overlayRoot.querySelector('#btn-map-camp')?.addEventListener('click', () => {
+      this.audio.unlock();
+      this.audio.playSFX('button');
+      this.closeOverlay();
+      this.engine.enterCampHub(returnMode === 'TITLE' ? 'TITLE' : 'PLAYING');
+    });
+
     this.overlayRoot.querySelectorAll('.arc-play-btn').forEach((btn) => {
       btn.addEventListener('click', () => {
         this.audio.unlock();
+        if (btn.dataset.locked === '1') {
+          const prev = Math.max(1, Number(btn.dataset.arcNum) - 1);
+          this.audio.playSFX('bounce');
+          this.showToast(`🔒 Selesaikan dulu petualangan di Arc ${prev} untuk membuka wilayah ini!`, false);
+          return;
+        }
         this.audio.playSFX('button');
-        this.closeOverlay();
-        this.engine.startArc(btn.dataset.arc);
+        const started = this.engine.startArc(btn.dataset.arc);
+        if (started) this.closeOverlay();
+      });
+    });
+
+    // Storybook TTS handlers
+    this.overlayRoot.querySelectorAll('.tts-play-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const entry = STORYBOOK_ENTRIES.find((e) => e.arcId === btn.dataset.arc);
+        const cardEl = btn.closest('.storybook-card');
+        if (entry && cardEl) this._playStoryTTS(entry, cardEl);
+      });
+    });
+    this.overlayRoot.querySelectorAll('.tts-pause-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        if (typeof window === 'undefined' || !('speechSynthesis' in window)) return;
+        const synth = window.speechSynthesis;
+        if (!this.ttsState.activeArcId) return;
+        if (synth.paused) {
+          synth.resume();
+          this.ttsState.paused = false;
+          btn.textContent = '⏸️ Jeda';
+        } else {
+          synth.pause();
+          this.ttsState.paused = true;
+          btn.textContent = '▶️ Lanjut';
+        }
+      });
+    });
+    this.overlayRoot.querySelectorAll('.tts-stop-btn').forEach((btn) => {
+      btn.addEventListener('click', () => this._stopTTS());
+    });
+
+    // Wardrobe handlers
+    this.overlayRoot.querySelectorAll('.wardrobe-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        if (btn.dataset.locked === '1') {
+          this.audio.playSFX('bounce');
+          this.showToast('🔒 Selesaikan Arc terkait untuk membuka aksesori ini!', false);
+          return;
+        }
+        this.engine.equipAccessory(btn.dataset.acc || null);
+        this.openJournal(returnMode, 'wardrobe');
+      });
+    });
+
+    // Voice Studio handlers
+    this.overlayRoot.querySelectorAll('.voice-rec-btn').forEach((btn) => {
+      btn.addEventListener('click', async () => {
+        const charId = btn.dataset.char;
+        if (!this.voiceStudio) return;
+        if (this.voiceStudio.recordingCharId === charId) {
+          this.voiceStudio.stopRecording();
+          return;
+        }
+        btn.classList.add('is-recording');
+        btn.textContent = '⏹️ Stop (4.5s)';
+        const ok = await this.voiceStudio.startRecording(charId, {
+          onTick: (remain) => { btn.textContent = `⏹️ Stop (${remain.toFixed(1)}s)`; },
+          onDone: () => {
+            this.showToast('✅ Suara keluarga tersimpan!', true);
+            this.openJournal(returnMode, 'voice');
+          },
+          onError: (msg) => {
+            btn.classList.remove('is-recording');
+            btn.textContent = '🔴 Rekam';
+            this.showToast(msg, false);
+          }
+        });
+        if (!ok) {
+          btn.classList.remove('is-recording');
+          btn.textContent = '🔴 Rekam';
+        }
+      });
+    });
+    this.overlayRoot.querySelectorAll('.voice-play-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        this.voiceStudio?.playVoice(btn.dataset.char, this.audio.sfxVolume);
+      });
+    });
+    this.overlayRoot.querySelectorAll('.voice-del-btn').forEach((btn) => {
+      btn.addEventListener('click', async () => {
+        await this.voiceStudio?.deleteVoice(btn.dataset.char);
+        this.showToast('Suara dikembalikan ke SFX bawaan.', false);
+        this.openJournal(returnMode, 'voice');
       });
     });
 
@@ -568,8 +986,11 @@ export class TouchControls {
     });
 
     this.overlayRoot.querySelector('#btn-close-journal').addEventListener('click', () => {
+      this._stopTTS();
+      this.voiceStudio?.stopRecording();
       this.audio.playSFX('button');
       if (returnMode === 'TITLE') this.openTitle();
+      else if (returnMode === 'CAMP') { this.closeOverlay(); this.engine.setMode('CAMP'); }
       else { this.closeOverlay(); this.engine.setMode('PLAYING'); }
     });
   }
@@ -594,8 +1015,10 @@ export class TouchControls {
           <div class="modal-actions">
             <button id="btn-resume" class="sb-btn sb-btn-primary" type="button">▶ Lanjut Main</button>
             <button id="btn-pause-journal" class="sb-btn sb-btn-sage" type="button">📖 Buku Jurnal</button>
+            <button id="btn-pause-voice" class="sb-btn" type="button">🎙️ Studio Suara</button>
+            <button id="btn-pause-camp" class="sb-btn" type="button">⛺ Kemah Penjaga</button>
             <button id="btn-to-title" class="sb-btn" type="button">🏠 Layar Judul</button>
-            <button id="btn-reset" class="sb-btn sb-btn-coral" type="button">🔄 Ulang Arc 1</button>
+            <button id="btn-reset" class="sb-btn sb-btn-coral" type="button">🔄 Reset Progres</button>
           </div>
         </div>
       </div>
@@ -607,13 +1030,23 @@ export class TouchControls {
     this.overlayRoot.querySelector('#btn-pause-journal').addEventListener('click', () => {
       this.audio.playSFX('button'); this.openJournal('PLAYING', 'stickers');
     });
+    this.overlayRoot.querySelector('#btn-pause-voice').addEventListener('click', () => {
+      this.audio.playSFX('button'); this.openJournal('PLAYING', 'voice');
+    });
+    this.overlayRoot.querySelector('#btn-pause-camp').addEventListener('click', () => {
+      this.audio.playSFX('button'); this.closeOverlay(); this.engine.enterCampHub('PLAYING');
+    });
     this.overlayRoot.querySelector('#btn-to-title').addEventListener('click', () => {
       this.audio.playSFX('button'); this.engine.persistSave(); this.openTitle();
     });
     this.overlayRoot.querySelector('#btn-reset').addEventListener('click', () => {
       this.audio.playSFX('button');
-      if (window.confirm('Yakin ingin mengulang petualangan Arc 1 dari awal?')) {
-        this.save.clearProgress(); this.closeOverlay(); this.openPrologue(0);
+      if (window.confirm('Yakin ingin mereset semua progres? Hanya Arc 1 yang akan terbuka kembali.')) {
+        this.save.clearProgress();
+        this.engine._hydrateProgressionFromSave(null);
+        this.refreshSwitchPortraits();
+        this.closeOverlay();
+        this.openTitle();
       }
     });
   }

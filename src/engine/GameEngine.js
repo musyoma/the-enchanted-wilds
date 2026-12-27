@@ -3,22 +3,35 @@
 
 import { CHARACTER_MAP } from '../data/characters.js';
 import { CHAPTERS, SKETCHES } from '../data/world-lore.js';
+import { ARC_ORDER, ACCESSORIES, CAMP_SOUVENIRS, CAMP_VISITORS, CAMP_ZONE } from '../data/family-features.js';
 import { PartySystem } from './PartySystem.js';
 import { Renderer } from './Renderer.js';
 import { DialogueSystem } from './DialogueSystem.js';
+import { setGlobalAccessory } from './CharacterArt.js';
 
 export class GameEngine {
   constructor({
     canvas, dialogueRoot, arcData, arcs, audioManager, saveManager,
+    voiceStudio = null, onAccessoryChange = null,
     onHUDUpdate, onToast, onShowCliffhanger, onZoneBanner, onChapterCard
   }) {
     this.arcs = arcs || { [arcData.id]: arcData };
     this.arcId = arcData ? arcData.id : 'arc-01';
     this.arc = this.arcs[this.arcId] || arcData;
     this.unlockedArcs = ['arc-01'];
+    this.completedArcs = [];
+    this.equippedAccessory = null;
+    this.campSouvenirs = {};
+    this.campVisitors = [];
+    this.campSelectedSouvenir = null;
+    this.campDragging = false;
+    this.campReturnState = null;
+    this.photoMode = { active: false, pose: 'senang', frame: 'storybook', returnMode: 'PLAYING' };
 
     this.audio = audioManager;
     this.save = saveManager;
+    this.voiceStudio = voiceStudio;
+    this.onAccessoryChange = onAccessoryChange || (() => {});
     this.onHUDUpdate = onHUDUpdate || (() => {});
     this.onToast = onToast || (() => {});
     this.onShowCliffhanger = onShowCliffhanger || (() => {});
@@ -27,7 +40,7 @@ export class GameEngine {
 
     this.party = new PartySystem();
     this.renderer = new Renderer(canvas);
-    this.dialogue = new DialogueSystem(dialogueRoot, audioManager);
+    this.dialogue = new DialogueSystem(dialogueRoot, audioManager, voiceStudio);
 
     this.mode = 'TITLE'; // TITLE | PROLOGUE | PLAYING | PAUSED | SCRAPBOOK | CLIFFHANGER
     this.zoneId = this.arc.startZone;
@@ -84,8 +97,306 @@ export class GameEngine {
     this.elapsedTime = 0;
     this.hudThrottle = 0;
 
+    this._hydrateProgressionFromSave(this.save.load());
     this._loadTitleBackdrop();
     this.renderer.resize();
+  }
+
+  _hydrateProgressionFromSave(saved) {
+    if (!saved) {
+      this.unlockedArcs = ['arc-01'];
+      this.completedArcs = [];
+      this.equippedAccessory = null;
+      this.campSouvenirs = {};
+      this.stickers = [];
+      this.sketches = [];
+      this.chaptersSeen = [];
+      this.relicsUpgraded = false;
+      this.sagaCompleted = false;
+      this.flags = this._createDefaultFlags();
+      this.arc2Flags = this._createDefaultArc2Flags();
+      this.arc3Flags = this._createDefaultArc3Flags();
+      this.arc4Flags = this._createDefaultArc4Flags();
+      this.arc5Flags = this._createDefaultArc5Flags();
+      this.arc6Flags = this._createDefaultArc6Flags();
+      this.arc7Flags = this._createDefaultArc7Flags();
+      this.arc8Flags = this._createDefaultArc8Flags();
+      setGlobalAccessory(null);
+      return;
+    }
+    const unlocked = new Set(['arc-01']);
+    const completed = new Set(Array.isArray(saved.completedArcs) ? saved.completedArcs : []);
+    if (Array.isArray(saved.unlockedArcs)) saved.unlockedArcs.forEach((id) => unlocked.add(id));
+
+    // Legacy save migration without breaking existing v1/v2.0 saves
+    const legacyFlags = [
+      ['arc-01', saved.flags?.arcCompleted],
+      ['arc-02', saved.arc2Flags?.arcCompleted],
+      ['arc-03', saved.arc3Flags?.arcCompleted],
+      ['arc-04', saved.arc4Flags?.arcCompleted],
+      ['arc-05', saved.arc5Flags?.arcCompleted],
+      ['arc-06', saved.arc6Flags?.arcCompleted],
+      ['arc-07', saved.arc7Flags?.arcCompleted],
+      ['arc-08', saved.arc8Flags?.arcCompleted || saved.sagaCompleted]
+    ];
+    legacyFlags.forEach(([id, done]) => { if (done) completed.add(id); });
+    if (saved.arcId && ARC_ORDER.includes(saved.arcId)) {
+      const idx = ARC_ORDER.indexOf(saved.arcId);
+      for (let i = 0; i <= idx; i++) unlocked.add(ARC_ORDER[i]);
+    }
+    completed.forEach((id) => {
+      unlocked.add(id);
+      const nextIdx = ARC_ORDER.indexOf(id) + 1;
+      if (nextIdx > 0 && nextIdx < ARC_ORDER.length) unlocked.add(ARC_ORDER[nextIdx]);
+    });
+
+    this.unlockedArcs = ARC_ORDER.filter((id) => unlocked.has(id));
+    this.completedArcs = ARC_ORDER.filter((id) => completed.has(id));
+    this.equippedAccessory = saved.equippedAccessory || null;
+    this.campSouvenirs = saved.campSouvenirs && typeof saved.campSouvenirs === 'object' ? { ...saved.campSouvenirs } : {};
+    this.stickers = Array.isArray(saved.stickers) ? saved.stickers : [];
+    this.sketches = Array.isArray(saved.sketches) ? saved.sketches : [];
+    this.sagaCompleted = Boolean(saved.sagaCompleted || completed.has('arc-08'));
+    setGlobalAccessory(this.equippedAccessory);
+  }
+
+  isArcUnlocked(arcId) {
+    return this.unlockedArcs.includes(arcId);
+  }
+
+  isArcCompleted(arcId) {
+    return this.completedArcs.includes(arcId);
+  }
+
+  completeArc(arcId) {
+    if (!ARC_ORDER.includes(arcId)) return;
+    if (!this.completedArcs.includes(arcId)) {
+      this.completedArcs.push(arcId);
+      this.completedArcs = ARC_ORDER.filter((id) => this.completedArcs.includes(id));
+    }
+    if (!this.unlockedArcs.includes(arcId)) this.unlockedArcs.push(arcId);
+
+    const idx = ARC_ORDER.indexOf(arcId);
+    if (idx >= 0 && idx + 1 < ARC_ORDER.length) {
+      const nextId = ARC_ORDER[idx + 1];
+      if (!this.unlockedArcs.includes(nextId)) {
+        this.unlockedArcs.push(nextId);
+        this.onToast(`🔓 Wilayah Baru Terbuka: Arc ${idx + 2}!`, true);
+      }
+    }
+    const acc = ACCESSORIES.find((a) => a.unlockArc === arcId);
+    if (acc) {
+      this.onToast(`🎀 Aksesori Baru di Lemari: ${acc.name}!`, true);
+    }
+    if (arcId === 'arc-08') {
+      this.sagaCompleted = true;
+    }
+    this.persistSave();
+  }
+
+  getUnlockedAccessories() {
+    return ACCESSORIES.filter((a) => this.completedArcs.includes(a.unlockArc)).map((a) => a.id);
+  }
+
+  equipAccessory(accId) {
+    if (accId && !this.getUnlockedAccessories().includes(accId)) {
+      this.audio.playSFX('bounce');
+      this.onToast('🔒 Selesaikan Arc terkait untuk membuka aksesori ini!', false);
+      return false;
+    }
+    this.equippedAccessory = accId || null;
+    setGlobalAccessory(this.equippedAccessory);
+    this.onAccessoryChange(this.equippedAccessory);
+    this.audio.playSFX('switch');
+    this.renderer.spawnSparkles(this.party.leader.x, this.party.leader.y - 24, '#FFE066', 14);
+    this.persistMetaOnly();
+    this.emitHUD();
+    return true;
+  }
+
+  persistMetaOnly() {
+    const existing = this.save.load();
+    if (existing) {
+      this.save.save({
+        ...existing,
+        unlockedArcs: this.unlockedArcs,
+        completedArcs: this.completedArcs,
+        equippedAccessory: this.equippedAccessory,
+        campSouvenirs: this.campSouvenirs,
+        sagaCompleted: this.sagaCompleted
+      });
+    } else if (this.mode !== 'TITLE' && this.mode !== 'PROLOGUE') {
+      this.persistSave();
+    }
+  }
+
+  // === STORYBOOK PHOTO MODE (v2.1) ===
+  enterPhotoMode() {
+    if (this.mode === 'TITLE' || this.mode === 'PROLOGUE' || this.dialogue.isActive()) return;
+    this.audio.unlock();
+    this.audio.playSFX('button');
+    const returnMode = this.mode === 'CAMP' ? 'CAMP' : 'PLAYING';
+    this.photoMode = { active: true, pose: 'senang', frame: 'storybook', returnMode };
+    this.mode = 'PHOTO';
+    this.tapTarget = null;
+    this.joyVec = { x: 0, y: 0 };
+    this.party.members.forEach((m) => { m.dir = 'down'; m.state = 'idle'; });
+    this.emitHUD();
+  }
+
+  setPhotoPose(pose) {
+    if (!this.photoMode.active) return;
+    this.photoMode.pose = pose;
+    this.audio.playSFX('button');
+    this.emitHUD();
+  }
+
+  cyclePhotoFrame() {
+    if (!this.photoMode.active) return;
+    const order = ['storybook', 'gold', 'none'];
+    const idx = order.indexOf(this.photoMode.frame);
+    this.photoMode.frame = order[(idx + 1) % order.length];
+    this.audio.playSFX('button');
+    this.emitHUD();
+  }
+
+  capturePhoto() {
+    if (!this.photoMode.active) return false;
+    this.render();
+    try {
+      const dataURL = this.renderer.canvas.toDataURL('image/png');
+      const link = document.createElement('a');
+      link.download = 'the-enchanted-wilds-kenangan.png';
+      link.href = dataURL;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      this.audio.playSFX('shutter');
+      this.onToast('📸 Foto kenangan berhasil disimpan!', true);
+      return true;
+    } catch {
+      this.onToast('Maaf, tidak dapat menyimpan foto di browser ini.', false);
+      return false;
+    }
+  }
+
+  exitPhotoMode() {
+    if (!this.photoMode.active) return;
+    this.audio.playSFX('button');
+    const back = this.photoMode.returnMode || 'PLAYING';
+    this.photoMode.active = false;
+    this.mode = back;
+    this.emitHUD();
+  }
+
+  // === COZY CAMP HUB (v2.1) ===
+  enterCampHub(returnTo = 'TITLE') {
+    this.audio.unlock();
+    this.campReturnState = {
+      returnTo,
+      arcId: this.arcId,
+      zoneId: this.zoneId,
+      x: this.party.leader.x,
+      y: this.party.leader.y
+    };
+    this.mode = 'CAMP';
+    this.campSelectedSouvenir = null;
+    this.campDragging = false;
+    this.tapTarget = null;
+    this.joyVec = { x: 0, y: 0 };
+    this.party.resetFormation(CAMP_ZONE.spawn.x, CAMP_ZONE.spawn.y, 'down', { width: CAMP_ZONE.width, height: CAMP_ZONE.height });
+    this.cam.x = 640;
+    this.cam.y = 445;
+    this.campVisitors = CAMP_VISITORS
+      .filter((v) => !v.unlockArc || this.completedArcs.includes(v.unlockArc))
+      .map((v) => ({ ...v, x: v.homeX, y: v.homeY, targetX: v.homeX, targetY: v.homeY, wait: 1 + Math.random() * 2 }));
+    this.audio.playBGM('village');
+    this.emitHUD();
+  }
+
+  leaveCampHub() {
+    this.persistMetaOnly();
+    this.campSelectedSouvenir = null;
+    this.campDragging = false;
+    const ret = this.campReturnState?.returnTo || 'TITLE';
+    if (ret === 'PLAYING' && this.campReturnState) {
+      this.mode = 'PLAYING';
+      const z = this.arc.zones[this.campReturnState.zoneId] || this.getCurrentZone();
+      this.party.resetFormation(this.campReturnState.x, this.campReturnState.y, 'down', { width: z.width, height: z.height });
+      this.audio.playBGM(z.music || 'explore');
+      this.emitHUD();
+      return 'PLAYING';
+    }
+    this.setMode('TITLE');
+    return 'TITLE';
+  }
+
+  getUnlockedCampSouvenirs() {
+    return CAMP_SOUVENIRS
+      .filter((s) => this.completedArcs.includes(s.arcId))
+      .map((s) => {
+        const saved = this.campSouvenirs[s.id];
+        return {
+          ...s,
+          x: typeof saved?.x === 'number' ? saved.x : s.defaultPos.x,
+          y: typeof saved?.y === 'number' ? saved.y : s.defaultPos.y
+        };
+      });
+  }
+
+  resetCampSouvenirLayout() {
+    this.campSouvenirs = {};
+    this.campSelectedSouvenir = null;
+    this.audio.playSFX('place');
+    this.persistMetaOnly();
+    this.onToast('⛺ Tata letak suvenir dirapikan!', true);
+    this.emitHUD();
+  }
+
+  handleCampPointerDown(sx, sy) {
+    if (this.mode !== 'CAMP') return false;
+    const w = this.renderer.screenToWorld(sx, sy, this.cam);
+    const items = this.getUnlockedCampSouvenirs();
+    for (let i = items.length - 1; i >= 0; i--) {
+      const s = items[i];
+      if (Math.hypot(w.x - s.x, w.y - s.y) < 42) {
+        this.campSelectedSouvenir = s.id;
+        this.campDragging = true;
+        this.audio.playSFX('button');
+        return true;
+      }
+    }
+    if (this.campSelectedSouvenir) {
+      const nx = Math.max(165, Math.min(1115, w.x));
+      const ny = Math.max(185, Math.min(720, w.y));
+      this.campSouvenirs[this.campSelectedSouvenir] = { x: Math.round(nx), y: Math.round(ny) };
+      this.renderer.spawnSparkles(nx, ny - 16, '#FFE066', 14);
+      this.audio.playSFX('place');
+      this.campSelectedSouvenir = null;
+      this.campDragging = false;
+      this.persistMetaOnly();
+      return true;
+    }
+    return false;
+  }
+
+  handleCampPointerMove(sx, sy) {
+    if (this.mode !== 'CAMP' || !this.campDragging || !this.campSelectedSouvenir) return false;
+    const w = this.renderer.screenToWorld(sx, sy, this.cam);
+    this.campSouvenirs[this.campSelectedSouvenir] = {
+      x: Math.round(Math.max(165, Math.min(1115, w.x))),
+      y: Math.round(Math.max(185, Math.min(720, w.y)))
+    };
+    return true;
+  }
+
+  handleCampPointerUp() {
+    if (!this.campDragging || !this.campSelectedSouvenir) return;
+    const pos = this.campSouvenirs[this.campSelectedSouvenir];
+    this.campDragging = false;
+    if (pos) this.renderer.spawnSparkles(pos.x, pos.y - 16, '#FFE066', 12);
+    this.audio.playSFX('place');
+    this.persistMetaOnly();
   }
 
   _createDefaultFlags() {
@@ -313,7 +624,12 @@ export class GameEngine {
     this.cam.y = z.props.pip.y + 120;
   }
 
-  getCurrentZone() { return this.arc.zones[this.zoneId]; }
+  getCurrentZone() {
+    if (this.mode === 'CAMP' || (this.mode === 'PHOTO' && this.photoMode.returnMode === 'CAMP')) {
+      return CAMP_ZONE;
+    }
+    return this.arc.zones[this.zoneId];
+  }
 
   getCurrentQuest() {
     return this.arc.quests.find((q) => q.stage === this.stage) || this.arc.quests[this.arc.quests.length - 1];
@@ -339,6 +655,11 @@ export class GameEngine {
     this.arcId = 'arc-01';
     this.arc = this.arcs['arc-01'];
     this.unlockedArcs = ['arc-01'];
+    this.completedArcs = [];
+    this.equippedAccessory = null;
+    this.campSouvenirs = {};
+    setGlobalAccessory(null);
+    this.onAccessoryChange(null);
     this.stage = 1;
     this.stickers = [];
     this.sketches = [];
@@ -380,11 +701,18 @@ export class GameEngine {
 
   startArc(targetArcId) {
     const nextArc = this.arcs[targetArcId];
-    if (!nextArc) return;
+    if (!nextArc) return false;
+    if (!this.isArcUnlocked(targetArcId)) {
+      const idx = ARC_ORDER.indexOf(targetArcId);
+      const prevNum = Math.max(1, idx);
+      this.audio.unlock();
+      this.audio.playSFX('bounce');
+      this.onToast(`🔒 Selesaikan dulu petualangan di Arc ${prevNum} untuk membuka wilayah ini!`, false);
+      return false;
+    }
     this.audio.unlock();
     this.arcId = targetArcId;
     this.arc = nextArc;
-    if (!this.unlockedArcs.includes(targetArcId)) this.unlockedArcs.push(targetArcId);
     this.stage = 1;
     this.mode = 'PLAYING';
 
@@ -467,6 +795,7 @@ export class GameEngine {
     }
     this.persistSave();
     this.emitHUD();
+    return true;
   }
 
   continueGame() {
@@ -476,11 +805,10 @@ export class GameEngine {
       this.startNewGame();
       return;
     }
-    const savedArcId = saved.arcId && this.arcs[saved.arcId] ? saved.arcId : 'arc-01';
+    this._hydrateProgressionFromSave(saved);
+    const savedArcId = saved.arcId && this.arcs[saved.arcId] && this.isArcUnlocked(saved.arcId) ? saved.arcId : 'arc-01';
     this.arcId = savedArcId;
     this.arc = this.arcs[savedArcId];
-    this.unlockedArcs = Array.isArray(saved.unlockedArcs) ? saved.unlockedArcs : [savedArcId];
-    if (!this.unlockedArcs.includes(savedArcId)) this.unlockedArcs.push(savedArcId);
 
     this.stage = saved.stage || 1;
     this.stickers = Array.isArray(saved.stickers) ? saved.stickers : [];
@@ -561,10 +889,13 @@ export class GameEngine {
   }
 
   persistSave() {
-    if (this.mode === 'TITLE' || this.mode === 'PROLOGUE') return;
+    if (this.mode === 'TITLE' || this.mode === 'PROLOGUE' || this.mode === 'CAMP') return;
     this.save.save({
       arcId: this.arcId,
       unlockedArcs: this.unlockedArcs,
+      completedArcs: this.completedArcs,
+      equippedAccessory: this.equippedAccessory,
+      campSouvenirs: this.campSouvenirs,
       zoneId: this.zoneId,
       stage: this.stage,
       stickers: this.stickers,
@@ -820,10 +1151,14 @@ export class GameEngine {
 
   switchLeader(charId) {
     this.audio.unlock();
-    if (this.dialogue.isActive() || this.mode !== 'PLAYING') return;
+    if (this.dialogue.isActive() || (this.mode !== 'PLAYING' && this.mode !== 'CAMP')) return;
     const changed = this.party.switchLeader(charId, (x, y, color) => {
       this.renderer.spawnSparkles(x, y - 16, color, 16);
-      this.audio.playSFX('switch');
+      if (this.voiceStudio?.hasVoice(charId) && !this.audio.muted) {
+        this.voiceStudio.playVoice(charId, this.audio.sfxVolume);
+      } else {
+        this.audio.playSFX('switch');
+      }
     });
     if (changed) {
       this.idleTimer = 0;
@@ -844,7 +1179,7 @@ export class GameEngine {
 
   setTapMove(screenX, screenY) {
     this.audio.unlock();
-    if (this.mode !== 'PLAYING' || this.dialogue.isActive()) return;
+    if ((this.mode !== 'PLAYING' && this.mode !== 'CAMP') || this.dialogue.isActive()) return;
     const w = this.renderer.screenToWorld(screenX, screenY, this.cam);
     this.tapTarget = { x: w.x, y: w.y };
     this.renderer.spawnTapRing(w.x, w.y);
@@ -2536,7 +2871,7 @@ export class GameEngine {
           onInteract: () => {
             this.stage = 9;
             this.flags.arcCompleted = true;
-            this.persistSave();
+            this.completeArc('arc-01');
             this.playDialogue('campfire_cliffhanger', () => {
               this.mode = 'CLIFFHANGER';
               this.onShowCliffhanger();
@@ -2583,7 +2918,7 @@ export class GameEngine {
             this.stage = 9;
             this.arc8Flags.arcCompleted = true;
             this.sagaCompleted = true;
-            this.persistSave();
+            this.completeArc('arc-08');
             this.playDialogue('epilog_return_home', () => {
               this.mode = 'CLIFFHANGER';
               this.onShowCliffhanger();
@@ -2629,7 +2964,7 @@ export class GameEngine {
           onInteract: () => {
             this.stage = 9;
             this.arc7Flags.arcCompleted = true;
-            this.persistSave();
+            this.completeArc('arc-07');
             this.playDialogue('celestial_cliffhanger', () => {
               this.mode = 'CLIFFHANGER';
               this.onShowCliffhanger();
@@ -2649,7 +2984,7 @@ export class GameEngine {
         onInteract: () => {
           this.stage = 9;
           this.arc6Flags.arcCompleted = true;
-          this.persistSave();
+          this.completeArc('arc-06');
           this.playDialogue('shadow_cliffhanger', () => {
             this.mode = 'CLIFFHANGER';
             this.onShowCliffhanger();
@@ -2694,7 +3029,7 @@ export class GameEngine {
           onInteract: () => {
             this.stage = 9;
             this.arc5Flags.arcCompleted = true;
-            this.persistSave();
+            this.completeArc('arc-05');
             this.playDialogue('kingdom_cliffhanger', () => {
               this.mode = 'CLIFFHANGER';
               this.onShowCliffhanger();
@@ -2740,7 +3075,7 @@ export class GameEngine {
           onInteract: () => {
             this.stage = 9;
             this.arc4Flags.arcCompleted = true;
-            this.persistSave();
+            this.completeArc('arc-04');
             this.playDialogue('cave_cliffhanger', () => {
               this.mode = 'CLIFFHANGER';
               this.onShowCliffhanger();
@@ -2797,7 +3132,7 @@ export class GameEngine {
           onInteract: () => {
             this.stage = 9;
             this.arc3Flags.arcCompleted = true;
-            this.persistSave();
+            this.completeArc('arc-03');
             this.playDialogue('time_cliffhanger', () => {
               this.mode = 'CLIFFHANGER';
               this.onShowCliffhanger();
@@ -2870,7 +3205,7 @@ export class GameEngine {
           onInteract: () => {
             this.stage = 9;
             this.arc2Flags.arcCompleted = true;
-            this.persistSave();
+            this.completeArc('arc-02');
             this.playDialogue('mirror_cliffhanger', () => {
               this.mode = 'CLIFFHANGER';
               this.onShowCliffhanger();
@@ -3398,6 +3733,60 @@ export class GameEngine {
       const z = this.getCurrentZone();
       this.cam.x = z.props.pip.x + Math.sin(this.elapsedTime * 0.25) * 45;
       this.cam.y = z.props.pip.y + 130 + Math.cos(this.elapsedTime * 0.2) * 18;
+      return;
+    }
+
+    if (this.mode === 'PHOTO') {
+      this.party.members.forEach((m) => { m.animTime += dt * 1.4; });
+      return;
+    }
+
+    if (this.mode === 'CAMP') {
+      const mv = this._getMoveVector();
+      const { moved, spawnDust } = this.party.update(dt, mv.x, mv.y, (x, y, r) => {
+        let nx = Math.max(150 + r, Math.min(CAMP_ZONE.width - 150 - r, x));
+        let ny = Math.max(175 + r, Math.min(CAMP_ZONE.height - 130 - r, y));
+        const cf = CAMP_ZONE.props.campfire;
+        const dx = nx - cf.x;
+        const dy = ny - cf.y;
+        const d = Math.hypot(dx, dy);
+        if (d < 56 && d > 0.01) {
+          nx = cf.x + (dx / d) * 56;
+          ny = cf.y + (dy / d) * 56;
+        }
+        return { x: nx, y: ny };
+      });
+      if (moved) {
+        this.audio.playSFX('footstep');
+        if (spawnDust) this.renderer.spawnDust(this.party.leader.x, this.party.leader.y);
+      }
+      // Gentle wandering for visiting animal friends
+      this.campVisitors.forEach((v) => {
+        const dx = v.targetX - v.x;
+        const dy = v.targetY - v.y;
+        const dist = Math.hypot(dx, dy);
+        if (dist < 6) {
+          v.wait -= dt;
+          if (v.wait <= 0) {
+            v.targetX = Math.max(210, Math.min(1070, v.homeX + (Math.random() - 0.5) * 150));
+            v.targetY = Math.max(210, Math.min(685, v.homeY + (Math.random() - 0.5) * 110));
+            v.wait = 2.0 + Math.random() * 2.5;
+          }
+        } else {
+          const spd = 28 * dt;
+          v.x += (dx / dist) * Math.min(spd, dist);
+          v.y += (dy / dist) * Math.min(spd, dist);
+        }
+      });
+      const halfW = (this.renderer.width / 2) / this.renderer.scale;
+      const halfH = (this.renderer.height / 2) / this.renderer.scale;
+      const targetX = Math.max(halfW, Math.min(Math.max(halfW, CAMP_ZONE.width - halfW), this.party.leader.x));
+      const targetY = Math.max(halfH, Math.min(Math.max(halfH, CAMP_ZONE.height - halfH), this.party.leader.y - 12));
+      this.cam.x += (targetX - this.cam.x) * Math.min(1, dt * 6);
+      this.cam.y += (targetY - this.cam.y) * Math.min(1, dt * 6);
+      this.interactTarget = null;
+      this.hudThrottle += dt;
+      if (this.hudThrottle >= 0.15) { this.hudThrottle = 0; this.emitHUD(); }
       return;
     }
 
@@ -4188,13 +4577,18 @@ export class GameEngine {
       journalTotalCount: this.stickers.length + this.sketches.length,
       interactLabel: this.interactTarget ? this.interactTarget.label : null,
       relicsUpgraded: this.relicsUpgraded,
+      equippedAccessory: this.equippedAccessory,
+      campSouvenirCount: this.getUnlockedCampSouvenirs().length,
+      photoMode: this.photoMode,
       bossInfo
     });
   }
 
   render() {
+    const z = this.getCurrentZone();
+    const inCamp = this.mode === 'CAMP' || (this.mode === 'PHOTO' && this.photoMode.returnMode === 'CAMP');
     this.renderer.render({
-      zone: this.getCurrentZone(),
+      zone: z,
       cam: this.cam,
       party: this.party,
       flags: this.flags,
@@ -4208,10 +4602,10 @@ export class GameEngine {
       sketches: this.sketches,
       time: this.elapsedTime,
       fadeAlpha: this.fadeAlpha,
-      pipHelper: this.pipHelper,
+      pipHelper: inCamp || this.photoMode.active ? null : this.pipHelper,
       hintChar: this.pipHelper.icon,
-      interactTarget: this.dialogue.isActive() ? null : this.interactTarget,
-      windActive: this.windActive,
+      interactTarget: this.dialogue.isActive() || inCamp || this.photoMode.active ? null : this.interactTarget,
+      windActive: inCamp ? false : this.windActive,
       altarState: this.altarState,
       boarState: this.boarState,
       turtleState: this.turtleState,
@@ -4228,7 +4622,19 @@ export class GameEngine {
       gateState: this.gateState,
       tempestState: this.tempestState,
       finaleState: this.finaleState,
-      relicsUpgraded: this.relicsUpgraded
+      relicsUpgraded: this.relicsUpgraded,
+      equippedAccessory: this.equippedAccessory,
+      campState: inCamp ? {
+        souvenirs: this.getUnlockedCampSouvenirs(),
+        selectedId: this.campSelectedSouvenir,
+        visitors: this.campVisitors
+      } : null,
+      photoMode: this.photoMode.active ? {
+        active: true,
+        pose: this.photoMode.pose,
+        frame: this.photoMode.frame,
+        zoneName: z?.name || 'The Enchanted Wilds'
+      } : null
     });
   }
 }

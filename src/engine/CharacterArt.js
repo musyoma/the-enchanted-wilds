@@ -8,6 +8,127 @@ import { CHARACTER_MAP, SKIN_PALETTE } from '../data/characters.js';
 const portraitCache = new Map();
 const stickerCache = new Map();
 const INK = SKIN_PALETTE.outline;
+let globalAccessory = null;
+
+export function setGlobalAccessory(accId) {
+  globalAccessory = accId || null;
+  portraitCache.clear();
+}
+
+function drawAccessoryBehind(ctx, accessory, dir, animTime, headY) {
+  if (accessory !== 'mini_fairy_wings') return;
+  const flap = Math.sin(animTime * 8) * 0.16;
+  ctx.save();
+  ctx.translate(0, -19);
+  ctx.strokeStyle = INK;
+  ctx.lineWidth = 1.9;
+  [-1, 1].forEach((side) => {
+    ctx.save();
+    ctx.scale(side, 1);
+    ctx.rotate(flap);
+    ctx.fillStyle = 'rgba(249, 198, 224, 0.85)';
+    ctx.beginPath();
+    ctx.ellipse(15, -5, 11, 7, -0.35, 0, Math.PI * 2);
+    ctx.fill(); ctx.stroke();
+    ctx.fillStyle = 'rgba(180, 240, 255, 0.82)';
+    ctx.beginPath();
+    ctx.ellipse(12, 4, 8, 5, 0.25, 0, Math.PI * 2);
+    ctx.fill(); ctx.stroke();
+    ctx.restore();
+  });
+  ctx.restore();
+}
+
+function drawAccessoryFront(ctx, accessory, charId, dir, animTime, headY, headR) {
+  if (!accessory || accessory === 'mini_fairy_wings') return;
+  ctx.save();
+  ctx.strokeStyle = INK;
+  ctx.lineWidth = 1.6;
+  ctx.lineJoin = 'round';
+  ctx.lineCap = 'round';
+
+  if (accessory === 'flower_pin') {
+    const fx = dir === 'left' ? -6 : dir === 'right' ? 6 : -10.5;
+    const fy = headY - 9.5;
+    ctx.fillStyle = '#F28482';
+    for (let i = 0; i < 5; i++) {
+      const a = (i * Math.PI * 2) / 5;
+      ctx.beginPath();
+      ctx.arc(fx + Math.cos(a) * 3.1, fy + Math.sin(a) * 3.1, 2.3, 0, Math.PI * 2);
+      ctx.fill(); ctx.stroke();
+    }
+    ctx.fillStyle = '#FFE066';
+    ctx.beginPath();
+    ctx.arc(fx, fy, 2.4, 0, Math.PI * 2);
+    ctx.fill(); ctx.stroke();
+  } else if (accessory === 'crystal_shell') {
+    const sx = dir === 'left' ? -6 : dir === 'right' ? 6 : -10.5;
+    const sy = headY - 9;
+    ctx.fillStyle = '#72EFDD';
+    ctx.beginPath();
+    ctx.arc(sx, sy + 1, 5.2, Math.PI, 0);
+    ctx.lineTo(sx, sy + 4.5);
+    ctx.closePath();
+    ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#FFFDF7';
+    ctx.beginPath();
+    ctx.arc(sx - 1.5, sy - 0.5, 1.3, 0, Math.PI * 2);
+    ctx.fill();
+  } else if (accessory === 'gold_sand_ribbon') {
+    const ry = headY - headR - 1.5;
+    ctx.fillStyle = '#E8A85A';
+    ctx.beginPath();
+    ctx.ellipse(-6.2, ry, 5.2, 3.2, -0.25, 0, Math.PI * 2);
+    ctx.ellipse(6.2, ry, 5.2, 3.2, 0.25, 0, Math.PI * 2);
+    ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#FFE066';
+    ctx.beginPath();
+    ctx.arc(0, ry, 2.6, 0, Math.PI * 2);
+    ctx.fill(); ctx.stroke();
+  } else if (accessory === 'mini_cave_lantern') {
+    const lx = dir === 'right' ? -18.5 : -18;
+    const ly = headY + 4 + Math.sin(animTime * 3) * 2.2;
+    const g = ctx.createRadialGradient(lx, ly, 1, lx, ly, 12);
+    g.addColorStop(0, 'rgba(76, 224, 210, 0.85)');
+    g.addColorStop(1, 'rgba(76, 224, 210, 0)');
+    ctx.fillStyle = g;
+    ctx.beginPath(); ctx.arc(lx, ly, 12, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#4CE0D2';
+    ctx.beginPath(); ctx.roundRect(lx - 4, ly - 4.5, 8, 9, 2.5); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#C8A2FF';
+    ctx.fillRect(lx - 4.5, ly - 6, 9, 2.5);
+    ctx.strokeRect(lx - 4.5, ly - 6, 9, 2.5);
+  } else if (accessory === 'golden_star_light') {
+    const sy = headY - headR - 6.5 + Math.sin(animTime * 3.2) * 1.5;
+    const g = ctx.createRadialGradient(0, sy, 1, 0, sy, 12);
+    g.addColorStop(0, 'rgba(255, 240, 150, 0.9)');
+    g.addColorStop(1, 'rgba(255, 224, 102, 0)');
+    ctx.fillStyle = g;
+    ctx.beginPath(); ctx.arc(0, sy, 12, 0, Math.PI * 2); ctx.fill();
+    drawStar(ctx, 0, sy, 5, 6.2, 2.9, '#FFE066', INK, 1.5);
+  } else if (accessory === 'guardians_crown') {
+    const cy = headY - headR + 0.5;
+    ctx.fillStyle = '#F4C95D';
+    ctx.beginPath();
+    ctx.moveTo(-9, cy + 3);
+    ctx.lineTo(-10.5, cy - 6);
+    ctx.lineTo(-4.5, cy - 1.5);
+    ctx.lineTo(0, cy - 9.5);
+    ctx.lineTo(4.5, cy - 1.5);
+    ctx.lineTo(10.5, cy - 6);
+    ctx.lineTo(9, cy + 3);
+    ctx.closePath();
+    ctx.fill(); ctx.stroke();
+    ['#6D597A', '#2A9D8F', '#F28482', '#52B788', '#FFB5A7'].forEach((c, i) => {
+      ctx.fillStyle = c;
+      ctx.beginPath();
+      ctx.arc(-6 + i * 3, cy + 0.2, 1.35, 0, Math.PI * 2);
+      ctx.fill();
+    });
+  }
+
+  ctx.restore();
+}
 
 function drawRoundedRect(ctx, x, y, w, h, r) {
   const radius = Math.min(r, w / 2, h / 2);
@@ -177,8 +298,10 @@ export function drawCharacter(ctx, charId, x, y, options = {}) {
     hasGear = true,
     expression = null,
     blink = false,
-    squash = 1
+    squash = 1,
+    accessory = undefined
   } = options;
+  const activeAccessory = accessory !== undefined ? accessory : globalAccessory;
 
   const s = meta.scale * 1.18;
   const isMoving = state === 'walk';
@@ -260,6 +383,8 @@ export function drawCharacter(ctx, charId, x, y, options = {}) {
   ctx.lineCap = 'round';
 
   const legSwing = isMoving && charId !== 'kana' ? Math.sin(animTime * 1.6) * 4.5 : 0;
+
+  drawAccessoryBehind(ctx, activeAccessory, dir, animTime, -36);
 
   // === LEGS / FEET ===
   if (charId === 'kana') {
@@ -542,6 +667,8 @@ export function drawCharacter(ctx, charId, x, y, options = {}) {
     const expr = expression || (isBounce ? 'kaget' : isPower ? 'tegas' : 'senang');
     drawEyesAndMouth(ctx, dir, expr, headY + 2.8, charId === 'kana', blink);
   }
+
+  drawAccessoryFront(ctx, activeAccessory, charId, dir, animTime, headY, headR);
 
   // === HELD MAGICAL ITEMS ===
   if (hasGear || isPower) {
@@ -1422,7 +1549,7 @@ export function drawNPC(ctx, type, x, y, animTime = 0, state = {}) {
   ctx.restore();
 }
 
-export function drawPortrait(ctx, speakerId, expression = 'senang', size = 128) {
+export function drawPortrait(ctx, speakerId, expression = 'senang', size = 128, accessoryOverride = undefined) {
   ctx.save();
   ctx.clearRect(0, 0, size, size);
 
@@ -1469,7 +1596,8 @@ export function drawPortrait(ctx, speakerId, expression = 'senang', size = 128) 
       state: 'idle',
       animTime: 0,
       hasGear: false,
-      expression
+      expression,
+      accessory: accessoryOverride !== undefined ? accessoryOverride : globalAccessory
     });
   } else {
     const npcMap = {
@@ -1518,14 +1646,15 @@ export function drawPortrait(ctx, speakerId, expression = 'senang', size = 128) 
   ctx.restore();
 }
 
-export function getPortraitDataURL(speakerId, expression = 'senang', size = 128) {
-  const key = `${speakerId}_${expression}_${size}`;
+export function getPortraitDataURL(speakerId, expression = 'senang', size = 128, accessoryOverride = undefined) {
+  const acc = accessoryOverride !== undefined ? accessoryOverride : globalAccessory;
+  const key = `${speakerId}_${expression}_${size}_${acc || 'none'}`;
   if (portraitCache.has(key)) return portraitCache.get(key);
   const canvas = document.createElement('canvas');
   canvas.width = size;
   canvas.height = size;
   const ctx = canvas.getContext('2d');
-  drawPortrait(ctx, speakerId, expression, size);
+  drawPortrait(ctx, speakerId, expression, size, acc);
   const url = canvas.toDataURL('image/png');
   portraitCache.set(key, url);
   return url;

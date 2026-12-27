@@ -364,6 +364,15 @@ export class AudioManager {
           this._tone(f * 0.5, f * 0.5, 0.4, 'sine', 0.14, i * 0.075);
         });
         break;
+      case 'shutter':
+        this._tone(880, 1320, 0.045, 'square', 0.14);
+        this._tone(1320, 660, 0.06, 'triangle', 0.18, 0.045);
+        this._tone(1760, 1046, 0.05, 'sine', 0.12, 0.08);
+        break;
+      case 'place':
+        this._tone(392, 523.25, 0.1, 'triangle', 0.2);
+        this._tone(659.25, 783.99, 0.08, 'sine', 0.12, 0.04);
+        break;
       default:
         this._tone(440, 520, 0.12, 'sine', 0.15);
         break;

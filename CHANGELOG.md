@@ -4,6 +4,18 @@ Semua perubahan penting pada proyek **The Enchanted Wilds** dicatat di dokumen i
 
 ---
 
+## [2.1.0] — Family Deluxe Edition
+
+### Fitur Baru & Peningkatan Keluarga
+- **Strict Sequential Arc Lock (`SaveManager.js`, `GameEngine.js`, `EnvironmentArt.js`, `TouchControls.js`):** Pemain baru hanya membuka **Arc 1**. Arc 2–8 terkunci rapat dengan ikon gembok di Peta 8 Wilayah dan penjagaan langsung di `GameEngine.startArc()`. Arc N baru otomatis terbuka setelah seluruh 9 tahap pada Arc N-1 diselesaikan dan disimpan di `localStorage` (`unlockedArcs` & `completedArcs`). Tetap mendukung migrasi aman *Auto-Save* lama dan *replay* bebas untuk Arc yang sudah terbuka.
+- **Mode Buku Dongeng + "Bacakan Cerita" TTS (`src/data/family-features.js`, `TouchControls.js`):** Tab baru **`📚 Dongeng`** di Buku Jurnal menyajikan kisah bergambar tiap Arc yang sudah selesai, lengkap dengan Web Speech API (`speechSynthesis`, `id-ID`, kecepatan ramah anak `0.9x`), sorotan paragraf aktif, serta tombol **Bacakan Cerita**, **Jeda/Lanjut**, dan **Berhenti**.
+- **Studio Suara Keluarga (`src/engine/VoiceStudio.js`, `DialogueSystem.js`, `GameEngine.js`, `TouchControls.js`):** Tab **`🎙️ Suara`** (juga tersedia dari menu **Pause**) memakai `MediaRecorder API` + `IndexedDB` agar orang tua/anak-anak dapat merekam suara reaksi singkat (maks. 4,5 detik) untuk Aisy, Salma, Mikayla, Fatima, dan Kana (**Rekam**, **Putar Ulang**, **Hapus**). Rekaman otomatis diputar saat *Switch 1-Tap* maupun awal dialog karakter.
+- **Lemari Kostum & Aksesori (`CharacterArt.js`, `TouchControls.js`):** Tab **`👗 Aksesori`** dengan 7 aksesori kosmetik yang terbuka otomatis sesuai progres Arc (*Pin Bunga Hutan*, *Jepit Kerang Kristal*, *Pita Pasir Emas*, *Lentera Mini Gua*, *Sayap Peri Mini*, *Bintang Cahaya Emas*, dan *Mahkota The Five Guardians*). Aksesori langsung tampil di sprite *Overworld* 4 arah, potret dialog, dan bar *Switch* dengan tetap mempertahankan outline `#3E2C27` dan kulit `#FCE0C5`.
+- **Mode Foto Kenangan (`Renderer.js`, `GameEngine.js`, `TouchControls.js`, `AudioManager.js`):** Tombol kamera **`📷`** di HUD dan Kemah Penjaga menyembunyikan seluruh kontrol UI, menghadirkan pilihan ekspresi/pose 5 karakter (`Senang`, `Kaget`, `Penasaran`, `Tegas`) serta pilihan bingkai kartu pos ***"The Enchanted Wilds"*** (*Dongeng*, *Emas*, *Polos*), efek kilatan + SFX *shutter*, dan unduhan langsung file **PNG**.
+- **Dekorasi Kemah Penjaga / Cozy Camp Hub (`src/data/family-features.js`, `EnvironmentArt.js`, `Renderer.js`, `GameEngine.js`, `TouchControls.js`):** Area kemah santai yang dapat dikunjungi kapan saja dari Layar Judul, Pause, maupun Peta 8 Wilayah. Menampilkan **8 suvenir utama** dari Arc yang sudah tamat yang dapat digeser (*drag & tap-to-place*) serta dirapikan kembali, ditemani hewan-hewan teman (*Pip*, *Luma*, *Tupai*, *Ikan Cahaya*, *Burung Jam*, *Crystal Sprite*, *Bayi Naga*, *Friendly Wisp*, *Starling*, hingga *Sylvain*) yang berjalan santai di sekitar api unggun.
+
+---
+
 ## [2.0.0] — Grand Finale: Arc 8 *The Last Guardian* (Full 8 Arcs Complete)
 
 ### Fitur & Konten Baru

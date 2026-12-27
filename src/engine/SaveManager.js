@@ -30,6 +30,10 @@ export class SaveManager {
       const parsed = JSON.parse(raw);
       return {
         ...parsed,
+        unlockedArcs: Array.isArray(parsed.unlockedArcs) && parsed.unlockedArcs.length > 0 ? parsed.unlockedArcs : ['arc-01'],
+        completedArcs: Array.isArray(parsed.completedArcs) ? parsed.completedArcs : [],
+        equippedAccessory: parsed.equippedAccessory || null,
+        campSouvenirs: parsed.campSouvenirs && typeof parsed.campSouvenirs === 'object' ? parsed.campSouvenirs : {},
         stickers: Array.isArray(parsed.stickers) ? parsed.stickers : [],
         sketches: Array.isArray(parsed.sketches) ? parsed.sketches : [],
         chaptersSeen: Array.isArray(parsed.chaptersSeen) ? parsed.chaptersSeen : []

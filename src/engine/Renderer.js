@@ -30,7 +30,8 @@ import {
   drawHistoryCrystal,
   drawStarPillar,
   drawMemorySeal,
-  drawReturnTreeDoor
+  drawReturnTreeDoor,
+  drawCampSouvenir
 } from './EnvironmentArt.js';
 
 const INK = '#3E2C27';
@@ -177,7 +178,8 @@ export class Renderer {
     const ctx = this.ctx;
     const {
       zone, cam, party, flags, arc2Flags = {}, arc3Flags = {}, arc4Flags = {}, arc5Flags = {}, arc6Flags = {}, arc7Flags = {}, arc8Flags = {}, sketches = [], time, fadeAlpha,
-      pipHelper, hintChar, interactTarget, windActive, altarState, boarState, turtleState, mirrorState, golemState, chronosState, echoGolemState, muralState, griffinState, councilState, knightState, kingState, sentinelState, gateState, tempestState, finaleState, relicsUpgraded = false
+      pipHelper, hintChar, interactTarget, windActive, altarState, boarState, turtleState, mirrorState, golemState, chronosState, echoGolemState, muralState, griffinState, councilState, knightState, kingState, sentinelState, gateState, tempestState, finaleState, relicsUpgraded = false,
+      equippedAccessory = null, campState = null, photoMode = null
     } = state;
     if (!zone) return;
 
@@ -246,21 +248,23 @@ export class Renderer {
       drawList.push({ y: sp.y, draw: () => drawSketchStone(ctx, sp.x, sp.y, done, time) });
     }
 
-    this._queueZoneObjects(drawList, ctx, zone, flags, arc2Flags, arc3Flags, arc4Flags, arc5Flags, arc6Flags, arc7Flags, arc8Flags, boarState, altarState, turtleState, mirrorState, golemState, chronosState, echoGolemState, muralState, griffinState, councilState, knightState, kingState, sentinelState, gateState, tempestState, finaleState, time);
+    this._queueZoneObjects(drawList, ctx, zone, flags, arc2Flags, arc3Flags, arc4Flags, arc5Flags, arc6Flags, arc7Flags, arc8Flags, boarState, altarState, turtleState, mirrorState, golemState, chronosState, echoGolemState, muralState, griffinState, councilState, knightState, kingState, sentinelState, gateState, tempestState, finaleState, time, campState);
 
-    // Party members (with blinking + squash-stretch + fireflies)
+    // Party members (with blinking + squash-stretch + fireflies + equipped wardrobe accessory)
     party.members.forEach((m, idx) => {
       drawList.push({
         y: m.y,
         draw: () => {
           drawCharacter(ctx, m.id, m.x, m.y, {
-            dir: m.dir,
-            state: m.state,
+            dir: photoMode?.active ? 'down' : m.dir,
+            state: photoMode?.active ? 'idle' : m.state,
             animTime: m.animTime,
             powerGlow: m.powerTimer > 0,
             hasGear: flags.hasGear,
-            blink: m.blinking,
-            squash: m.squash || 1
+            expression: photoMode?.active ? photoMode.pose : null,
+            blink: photoMode?.active ? false : m.blinking,
+            squash: m.squash || 1,
+            accessory: equippedAccessory
           });
           if (idx === 0) {
             ctx.save();
@@ -572,6 +576,10 @@ export class Renderer {
     vig.addColorStop(1, 'rgba(38, 28, 22, 0.22)');
     ctx.fillStyle = vig;
     ctx.fillRect(0, 0, this.width, this.height);
+
+    if (photoMode?.active && photoMode.frame !== 'none') {
+      this._drawPhotoFrame(ctx, photoMode.frame, photoMode.zoneName || zone.name);
+    }
 
     if (fadeAlpha > 0.01) {
       ctx.fillStyle = `rgba(38, 56, 44, ${Math.min(1, fadeAlpha)})`;
@@ -1551,7 +1559,50 @@ export class Renderer {
     }
   }
 
-  _queueZoneObjects(drawList, ctx, zone, flags, arc2Flags, arc3Flags, arc4Flags, arc5Flags, arc6Flags, arc7Flags, arc8Flags, boarState, altarState, turtleState, mirrorState, golemState, chronosState, echoGolemState, muralState, griffinState, councilState, knightState, kingState, sentinelState, gateState, tempestState, finaleState, time) {
+  _queueZoneObjects(drawList, ctx, zone, flags, arc2Flags, arc3Flags, arc4Flags, arc5Flags, arc6Flags, arc7Flags, arc8Flags, boarState, altarState, turtleState, mirrorState, golemState, chronosState, echoGolemState, muralState, griffinState, councilState, knightState, kingState, sentinelState, gateState, tempestState, finaleState, time, campState = null) {
+    // === COZY CAMP HUB (v2.1) ===
+    if (zone.id === 'guardian_camp' && campState) {
+      if (zone.props?.campfire) {
+        drawList.push({
+          y: zone.props.campfire.y,
+          draw: () => drawCampfireAndTent(ctx, zone.props.campfire.x, zone.props.campfire.y, time)
+        });
+      }
+      (campState.souvenirs || []).forEach((s) => {
+        const selected = campState.selectedId === s.id;
+        drawList.push({
+          y: s.y,
+          draw: () => {
+            drawCampSouvenir(ctx, s.id, s.x, s.y, selected, time);
+            if (selected) {
+              ctx.save();
+              ctx.font = '800 12px Fredoka, sans-serif';
+              const label = `${s.icon} ${s.name} • Geser/Ketuk`;
+              const tw = ctx.measureText(label).width + 20;
+              ctx.fillStyle = '#FFF8EB';
+              ctx.strokeStyle = INK;
+              ctx.lineWidth = 2.4;
+              ctx.beginPath();
+              ctx.roundRect(s.x - tw / 2, s.y - 68, tw, 24, 12);
+              ctx.fill(); ctx.stroke();
+              ctx.fillStyle = INK;
+              ctx.textAlign = 'center';
+              ctx.textBaseline = 'middle';
+              ctx.fillText(label, s.x, s.y - 56);
+              ctx.restore();
+            }
+          }
+        });
+      });
+      (campState.visitors || []).forEach((v) => {
+        drawList.push({
+          y: v.y,
+          draw: () => drawNPC(ctx, v.npcType, v.x, v.y, time, { freed: true, rescued: true, awake: true })
+        });
+      });
+      return;
+    }
+
     // === ARC 8 OBJECTS ===
     if (zone.id === 'fading_woods') {
       drawList.push({ y: zone.props.pip.y, draw: () => drawNPC(ctx, 'pip', zone.props.pip.x, zone.props.pip.y, time, { hopping: !arc8Flags.fadingDone }) });
@@ -2144,6 +2195,65 @@ export class Renderer {
       ctx.lineTo(bx + 220, this.height); ctx.lineTo(bx + 60, this.height);
       ctx.closePath();
       ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  _drawPhotoFrame(ctx, frameType, zoneName) {
+    const w = this.width;
+    const h = this.height;
+    const pad = Math.max(12, Math.min(24, Math.min(w, h) * 0.032));
+    const isGold = frameType === 'gold';
+
+    ctx.save();
+    // Outer postcard border
+    ctx.fillStyle = isGold ? '#F7D874' : '#FFF8EB';
+    ctx.fillRect(0, 0, w, pad);
+    ctx.fillRect(0, h - pad * 1.9, w, pad * 1.9);
+    ctx.fillRect(0, 0, pad, h);
+    ctx.fillRect(w - pad, 0, pad, h);
+
+    // Warm hand-drawn ink outlines
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = 4;
+    ctx.strokeRect(2, 2, w - 4, h - 4);
+    ctx.lineWidth = 3;
+    ctx.strokeRect(pad, pad, w - pad * 2, h - pad * 2.9);
+
+    // Corner stars
+    const drawCornerStar = (sx, sy) => {
+      ctx.fillStyle = isGold ? '#FFFDF0' : '#FFE066';
+      ctx.strokeStyle = INK;
+      ctx.lineWidth = 1.8;
+      ctx.beginPath();
+      for (let i = 0; i < 10; i++) {
+        const r = i % 2 === 0 ? 9 : 4;
+        const a = -Math.PI / 2 + (i * Math.PI) / 5;
+        if (i === 0) ctx.moveTo(sx + Math.cos(a) * r, sy + Math.sin(a) * r);
+        else ctx.lineTo(sx + Math.cos(a) * r, sy + Math.sin(a) * r);
+      }
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+    };
+    drawCornerStar(pad + 6, pad + 6);
+    drawCornerStar(w - pad - 6, pad + 6);
+    drawCornerStar(pad + 6, h - pad * 1.9 - 6);
+    drawCornerStar(w - pad - 6, h - pad * 1.9 - 6);
+
+    // Postcard title banner along bottom border
+    ctx.fillStyle = INK;
+    ctx.font = `800 ${Math.max(13, Math.min(20, Math.round(pad * 0.95)))}px Fredoka, sans-serif`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    const bannerText = isGold
+      ? '👑 The Enchanted Wilds — Five Guardians 👑'
+      : '✨ The Enchanted Wilds ✨';
+    ctx.fillText(bannerText, w / 2, h - pad * 1.12);
+    if (zoneName) {
+      ctx.font = `700 ${Math.max(9, Math.min(12, Math.round(pad * 0.54)))}px Fredoka, sans-serif`;
+      ctx.fillStyle = 'rgba(62, 44, 39, 0.78)';
+      ctx.fillText(zoneName, w / 2, h - pad * 0.42);
     }
     ctx.restore();
   }
